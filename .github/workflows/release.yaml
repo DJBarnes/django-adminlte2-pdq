@@ -24,15 +24,15 @@ jobs:
         with:
           python-version: "3.x"
 
-      - name: Install flit
+      - name: Install uv
         run: |
           python -m pip install --upgrade pip
-          python -m pip install flit
+          python -m pip install uv==0.13.7
 
-      # Builds the sdist and wheel with the project's build backend (flit_core).
+      # Builds the sdist and wheel with the project's build backend (flit_core, from pyproject.toml).
       - name: build release distributions
         run: |
-          flit build
+          uv build
 
       # The release's version comes from __version__, not from the tag. Stop if they differ, such as a tag pushed on
       # the wrong commit, before anything is published.
