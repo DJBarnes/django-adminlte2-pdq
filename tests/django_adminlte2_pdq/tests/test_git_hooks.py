@@ -1,5 +1,7 @@
 """
-Tests for the development setup: the Git hooks that run the project's checks (see "Git hooks" in CONTRIBUTING.md).
+Tests for the development setup: the Git hooks that run the project's checks.
+
+See "Git hooks" in .github/CONTRIBUTING.md.
 """
 
 # System Imports.
@@ -55,5 +57,5 @@ class GitHooksTestCase(SimpleTestCase):
                 path = self.hooks_dir / hook
                 self.assertTrue(
                     path.is_file() and PREK_MARKER in path.read_text(encoding="utf-8", errors="replace"),
-                    f"The {hook} Git hook isn't installed. Run `uv run prek install` (see CONTRIBUTING.md).",
+                    f"The {hook} Git hook isn't installed. Run `uv run prek install` (see .github/CONTRIBUTING.md).",
                 )

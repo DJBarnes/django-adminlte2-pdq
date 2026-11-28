@@ -58,7 +58,7 @@ repos:
         language: system
         types: [text]
 
-      # GitHub workflow checks, as in CONTRIBUTING.md.
+      # GitHub workflow checks, as in .github/CONTRIBUTING.md.
       - id: actionlint
         name: actionlint
         entry: uvx --from actionlint-py==1.7.12.25 actionlint
