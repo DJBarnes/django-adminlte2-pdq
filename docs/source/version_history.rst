@@ -1,6 +1,13 @@
 Version History
 ***************
 
+Unreleased
+==========
+
+* Fix the ``with_attrs`` and ``with_data`` filters failing with a
+  ``TypeError`` when their JSON argument is empty, such as a template variable
+  that is an empty string. They now add no attributes.
+
 0.3.1 - Fixes, Footer Version Setting, and Template Examples
 ============================================================
 

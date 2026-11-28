@@ -72,7 +72,7 @@ def with_attrs(field, attrs_as_json=None):
         <input type="text" name="field" attribute-1="value-1" attribute-2="value-2" id="id_field" />
     """
 
-    attrs_as_json = attrs_as_json or {}
+    attrs_as_json = attrs_as_json or "{}"
     attrs = field.field.widget.attrs
     data_attrs = json.loads(attrs_as_json)
     for key, value in data_attrs.items():
@@ -144,7 +144,7 @@ def with_data(field, data_attrs_json=None):
         />
     """
 
-    data_attrs_json = data_attrs_json or {}
+    data_attrs_json = data_attrs_json or "{}"
     attrs = field.field.widget.attrs
     data_attrs = json.loads(data_attrs_json)
     for key, value in data_attrs.items():

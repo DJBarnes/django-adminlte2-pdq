@@ -186,6 +186,18 @@ class TemplateFilterTestCase(TestCase):
                     )
                     self.assertEqual("[][]", template.render(context))
 
+    def test_filter__with_attrs_and_with_data__empty_json(self):
+        """An empty JSON argument, such as a template variable that is an empty string, adds no attributes."""
+        for name in ("with_attrs", "with_data"):
+            for argument in ("", None):
+                with self.subTest(filter=name, argument=argument):
+                    test_form = self.TestForm()
+                    before = str(test_form["test_text"])
+
+                    result = getattr(adminlte_filters, name)(test_form["test_text"], argument)
+
+                    self.assertHTMLEqual(before, str(result))
+
     def test_filter__with_data(self):
         """Tests for the "with_data" filter."""
 
