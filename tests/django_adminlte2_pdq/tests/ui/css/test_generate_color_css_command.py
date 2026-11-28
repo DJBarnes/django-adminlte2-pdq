@@ -23,7 +23,7 @@ class GenerateColorCssCommandTestCase(SimpleTestCase):
 
     def setUp(self):
         super().setUp()
-        self.directory = tempfile.TemporaryDirectory()  # pylint: disable=consider-using-with
+        self.directory = tempfile.TemporaryDirectory()
         self.addCleanup(self.directory.cleanup)
         self.static_dir = Path(self.directory.name) / "static"
 

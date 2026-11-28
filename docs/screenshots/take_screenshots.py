@@ -50,7 +50,7 @@ def screenshot_email():
     if "DOCS_SCREENSHOT_EMAIL" in os.environ:
         return os.environ["DOCS_SCREENSHOT_EMAIL"]
     try:
-        import tomllib  # pylint: disable=import-outside-toplevel
+        import tomllib  # noqa: PLC0415
     except ImportError:  # Python < 3.11.
         return ""
     with open(REPOSITORY_DIR / "pyproject.toml", "rb") as file:

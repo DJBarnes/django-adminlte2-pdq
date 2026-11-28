@@ -51,7 +51,6 @@ class TestLooseAuthenticationMixinsWithLogicBleed(BaseMixinTextCase):
         self.assertEqual(0, len(getattr(settings, "STRICT_POLICY_WHITELIST", [])))
 
         # Verify values imported from constants.py file.
-        # pylint: disable=import-outside-toplevel
         from adminlte2_pdq.constants import (
             LOGIN_REQUIRED,
             STRICT_POLICY,
@@ -341,7 +340,6 @@ class TestLooseAuthenticationMixinsWithLogicBleedInProduction(BaseMixinTextCase)
         self.assertEqual(0, len(getattr(settings, "STRICT_POLICY_WHITELIST", [])))
 
         # Verify values imported from constants.py file.
-        # pylint: disable=import-outside-toplevel
         from adminlte2_pdq.constants import (
             LOGIN_REQUIRED,
             STRICT_POLICY,

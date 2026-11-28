@@ -70,10 +70,10 @@ dynamic = ["version"]
 
 [project.optional-dependencies]
 dev = [
-    "black",
     "coverage",
     "pylint",
     "pylint-django",
+    "ruff",
 ]
 doc = [
     "doc8",
@@ -111,13 +111,73 @@ Homepage = "https://github.com/djbarnes/django-adminlte2-pdq"
 [tool.flit.module]
 name = "adminlte2_pdq"
 
-# "Black" formatter settings.
-[tool.black]
+# "Ruff" formatter and linter settings.
+[tool.ruff]
 line-length = 120
+# The oldest Python to support comes from requires-python.
+# Python files only; code examples in Markdown keep the docs' style.
+extend-exclude = ["*.md", "docs/build"]
+
+[tool.ruff.lint]
+# The Ruff rules that match the pylint checks this project used before Ruff, by family. Pylint still runs the checks
+# Ruff doesn't have (see the pylint settings below).
+select = [
+    # pyflakes, pycodestyle, bugbear, pep8-naming, Ruff's pylint rules, and its Django rules.
+    "F", "E", "W", "B", "N", "PL", "DJ",
+    # The pylint checks that Ruff has in other families.
+    "A001",  # redefined-builtin
+    "ARG001",  # unused-argument
+    "C401", "C402", "C405", "C406", "C416", "C417", "C419",  # consider-using-*-comprehension, use-*-literal, ...
+    "COM818",  # trailing-comma-tuple
+    "D100", "D101", "D103", "D419",  # missing-*-docstring, empty-docstring
+    "FIX001", "FIX002", "FIX003", "FIX004",  # fixme, for FIXME, TODO, XXX, and HACK
+    "G001", "G002", "G004",  # logging-*-interpolation, logging-not-lazy
+    "ISC001",  # implicit-str-concat
+    "PIE790",  # unnecessary-pass, unnecessary-ellipsis
+    "Q000",  # inconsistent-quotes
+    "RET501", "RET502", "RET507", "RET508",  # inconsistent-return-statements, no-else-continue, no-else-break
+    "S102", "S113", "S307",  # exec-used, missing-timeout, eval-used
+    "SIM101", "SIM103", "SIM113", "SIM115", "SIM118", "SIM210", "SIM211", "SIM401",  # consider-*, simplifiable-*
+    "SLF001",  # protected-access
+    "T100",  # forgotten-debug-statement
+    "TID252",  # relative-beyond-top-level
+    "TRY002", "TRY203",  # broad-exception-raised, try-except-raise
+    "UP004", "UP008", "UP025", "UP028", "UP031", "UP032", "UP034",  # useless-object-inheritance, super-with-arguments, ...
+    # Ruff's preview versions of pylint checks this project uses.
+    "PLC2801", "PLE0211", "PLE1141", "PLE4703", "PLR0202", "PLR0203", "PLR1712", "PLW0244", "PLW1514",
+]
+ignore = [
+    # Pylint checks this project turned off: too-many-branches, -arguments, -statements, -positional-arguments.
+    "PLR0912", "PLR0913", "PLR0915", "PLR0917",
+    # Pylint extensions this project never turned on: magic-value-comparison, empty-comment, collapsible-else-if,
+    # eq-without-hash, redefined-loop-name.
+    "PLR2004", "PLR2044", "PLR5501", "PLW1641", "PLW2901",
+    # The middleware's warnings point at the middleware, as before.
+    "B028",
+]
+# Only the preview rules selected by their full code above, not every preview rule.
+preview = true
+explicit-preview-rules = true
+
+[tool.ruff.lint.flake8-unused-arguments]
+# Like pylint's unused-argument, don't report *args and **kwargs.
+ignore-variadic-names = true
+
+[tool.ruff.lint.pep8-naming]
+# Test assertion helpers follow unittest's naming; TestFormSets holds a formset class.
+extend-ignore-names = ["assert*", "TestFormSets"]
+
+[tool.ruff.lint.per-file-ignores]
+# Packages re-export names for imports such as `from adminlte2_pdq.constants import ...`. Pylint doesn't report unused
+# imports in __init__.py files either.
+"__init__.py" = ["F401"]
+# Test views and hooks take arguments they don't use, tests call private helpers, and they import inside test methods
+# to load patched settings.
+"tests/**" = ["ARG001", "PLC0415", "SLF001"]
 
 # Esbonio settings
 [tool.esbonio.sphinx]
-pythonCommand = ["pipenv", "run", "python"]
+pythonCommand = ["uv", "run", "python"]
 
 # endregion Third-Party Package Settings
 
@@ -172,92 +232,163 @@ exclude_also = [
 
 # region Pylint Settings
 
+# Pylint only runs the checks that Ruff doesn't have, most of which need type inference, such as no-member and
+# no-value-for-parameter. Ruff runs the rest (see the Ruff settings above).
+
 [tool.pylint.main]
-# List of plugins (as comma separated values of python module names) to load,
-# usually to register additional checkers.
 load-plugins = ["pylint_django"]
-
-# Good variable names which should always be accepted, separated by a comma.
-good-names = [
-    "pk",
-    "register",
-    "f",
-    "i",
-    "x",
-    "y",
-    "db",
-    "dd",
-    "fs",
-    "by",
-    "ws",
-    "wb",
-    "urlpatterns",
-    "app_name",
-    "logger",
-    "UserModel",
-    "websocket_urlpatterns",
-]
-
-# List of valid names for the first argument in a metaclass class method.
-valid-metaclass-classmethod-first-arg = ["cls"]
+# The oldest supported Python, for the using-*-in-unsupported-version checks.
+py-version = "3.7"
 
 [tool.pylint."django foreign keys referenced by strings"]
 # A module containing Django settings to be used while linting.
 django-settings-module = "tests.django_adminlte2_pdq.django_test_project.settings"
 
-[tool.pylint.format]
-# Regexp for a line that is allowed to be longer than the limit.
-ignore-long-lines = "([^A-Za-z0-9_]https?:\\/\\/\\S+|(\\s|^)def test_|Model .* was already registered)"
-
-# Maximum number of characters on a single line.
-max-line-length = 120
-
 [tool.pylint."messages control"]
-# Disable the message, report, category or checker with the given id(s). You can
-# either give multiple identifiers separated by comma (,) or put this option
-# multiple times (only on the command line, not in the configuration file where
-# it should appear only once). You can also use "--disable=all" to disable
-# everything first and then re-enable specific checks. For example, if you want
-# to run only the similarities checker, you can use "--disable=all
-# --enable=similarities". If you want to run only the classes checker, but have
-# no Warning level messages displayed, use "--disable=all --enable=classes
-# --disable=W".
-disable = [
-    # Default disables
-    "raw-checker-failed",
-    "bad-inline-option",
-    "locally-disabled",
-    "file-ignored",
-    "suppressed-message",
-    "useless-suppression",
-    "deprecated-pragma",
-    "use-implicit-booleaness-not-comparison-to-string",
-    "use-implicit-booleaness-not-comparison-to-zero",
-    "use-symbolic-message-instead",
-    # Project disables
-    "arguments-differ",
-    "broad-exception-caught",
-    "duplicate-code",
-    "no-else-raise",
-    "no-else-return",
-    "signature-differs",
-    "too-few-public-methods",
-    "too-many-ancestors",
-    "too-many-arguments",
-    "too-many-boolean-expressions",
-    "too-many-branches",
-    "too-many-instance-attributes",
-    "too-many-lines",
-    "too-many-locals",
-    "too-many-nested-blocks",
-    "too-many-positional-arguments",
-    "too-many-public-methods",
-    "too-many-statements",
-    "wrong-import-order",
+disable = ["all"]
+enable = [
+    "abstract-class-instantiated",
+    "abstract-method",
+    "access-member-before-definition",
+    "arguments-out-of-order",
+    "arguments-renamed",
+    "assignment-from-no-return",
+    "assignment-from-none",
+    "attribute-defined-outside-init",
+    "bad-chained-comparison",
+    "bad-except-order",
+    "bad-exception-cause",
+    "bad-file-encoding",
+    "bad-format-string-key",
+    "bad-mcs-classmethod-argument",
+    "bad-mcs-method-argument",
+    "bad-reversed-sequence",
+    "bad-thread-instantiation",
+    "catching-non-exception",
+    "class-variable-slots-conflict",
+    "comparison-with-callable",
+    "condition-evals-to-constant",
+    "confusing-with-statement",
+    "consider-using-enumerate",
+    "consider-using-join",
+    "contextmanager-generator-missing-cleanup",
+    "cyclic-import",
+    "declare-non-slot",
+    "deprecated-argument",
+    "deprecated-attribute",
+    "deprecated-class",
+    "deprecated-decorator",
+    "deprecated-method",
+    "deprecated-module",
+    "disallowed-name",
+    "django-not-configured",
+    "duplicate-string-formatting-argument",
+    "fixme",
+    "global-variable-undefined",
+    "hard-coded-auth-user",
+    "http-response-with-content-type-json",
+    "http-response-with-json-dumps",
+    "implicit-flag-alias",
+    "import-error",
+    "imported-auth-user",
+    "inconsistent-mro",
+    "inherit-non-class",
+    "invalid-character-carriage-return",
+    "invalid-class-object",
+    "invalid-enum-extension",
+    "invalid-field-call",
+    "invalid-format-index",
+    "invalid-format-returned",
+    "invalid-getnewargs-ex-returned",
+    "invalid-getnewargs-returned",
+    "invalid-length-hint-returned",
+    "invalid-metaclass",
+    "invalid-overridden-method",
+    "invalid-repr-returned",
+    "invalid-sequence-index",
+    "invalid-slice-index",
+    "invalid-slice-step",
+    "invalid-slots",
+    "invalid-slots-object",
+    "invalid-star-assignment-target",
+    "invalid-unary-operand-type",
+    "invalid-unicode-codec",
+    "isinstance-second-argument-not-valid-type",
+    "kwarg-superseded-by-positional-arg",
+    "logging-format-truncated",
+    "logging-unsupported-format",
+    "method-hidden",
+    "misplaced-format-function",
+    "missing-format-attribute",
+    "missing-kwoa",
+    "missing-parentheses-for-call-in-test",
+    "mixed-line-endings",
+    "model-has-unicode",
+    "model-missing-unicode",
+    "model-no-explicit-unicode",
+    "model-unicode-not-callable",
+    "modelform-uses-exclude",
+    "modified-iterating-dict",
+    "modified-iterating-list",
+    "no-member",
+    "no-name-in-module",
+    "no-value-for-parameter",
+    "non-iterator-returned",
+    "non-parent-init-called",
+    "non-str-assignment-to-dunder-name",
+    "not-a-mapping",
+    "not-an-iterable",
+    "not-async-context-manager",
+    "not-callable",
+    "not-context-manager",
+    "overridden-final-method",
+    "pointless-string-statement",
+    "positional-only-arguments-expected",
+    "possibly-unused-variable",
+    "possibly-used-before-assignment",
+    "preferred-module",
+    "raising-bad-type",
+    "raising-format-tuple",
+    "raising-non-exception",
+    "redefined-outer-name",
+    "redundant-content-type-for-json-response",
+    "redundant-keyword-arg",
+    "redundant-unittest-assert",
+    "shadowed-import",
+    "simplifiable-condition",
+    "simplify-boolean-expression",
+    "subclassed-final-class",
+    "super-init-not-called",
+    "superfluous-parens",
+    "too-many-function-args",
+    "unbalanced-dict-unpacking",
+    "unbalanced-tuple-unpacking",
+    "undefined-loop-variable",
+    "unexpected-keyword-arg",
+    "unexpected-line-ending-format",
+    "unhashable-member",
+    "unnecessary-negation",
+    "unpacking-non-sequence",
+    "unreachable",
+    "unsubscriptable-object",
+    "unsupported-assignment-operation",
+    "unsupported-binary-operation",
+    "unsupported-delete-operation",
+    "unsupported-membership-test",
+    "unused-private-member",
+    "use-implicit-booleaness-not-comparison",
+    "useless-parent-delegation",
+    "using-assignment-expression-in-unsupported-version",
+    "using-constant-test",
+    "using-exception-groups-in-unsupported-version",
+    "using-final-decorator-in-unsupported-version",
+    "using-generic-type-syntax-in-unsupported-version",
+    "using-positional-only-args-in-unsupported-version",
+    "wrong-exception-operation",
 ]
 
 [tool.pylint.miscellaneous]
-# List of note tags to take in consideration, separated by a comma.
-notes = ["DEBUG", "REVIEW", "HACK", "XXX", "L8R", "LOCK", "TODO", "FIXME"]
+# The note tags that Ruff's FIX rules (FIXME, TODO, XXX, HACK) don't cover.
+notes = ["DEBUG", "REVIEW", "L8R", "LOCK"]
 
 # endregion Pylint Settings

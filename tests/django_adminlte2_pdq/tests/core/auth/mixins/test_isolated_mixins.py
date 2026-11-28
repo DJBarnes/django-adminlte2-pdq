@@ -87,7 +87,7 @@ class TestIsolatedMixins(TestCase):
                 return HttpResponse("foobar")
 
         request = self.factory.get("/rand")
-        setattr(request, "user", self.full_user)
+        request.user = self.full_user
         response = TestView.as_view()(request)
 
         self.assertEqual(response.status_code, 200)
@@ -103,7 +103,7 @@ class TestIsolatedMixins(TestCase):
                 return HttpResponse("foobar")
 
         request = self.factory.get("/rand")
-        setattr(request, "user", self.anonymous_user)
+        request.user = self.anonymous_user
         response = TestView.as_view()(request)
 
         self.assertEqual(response.status_code, 200)
@@ -123,7 +123,7 @@ class TestIsolatedMixins(TestCase):
                 return HttpResponse("foobar")
 
         request = self.factory.get("/rand")
-        setattr(request, "user", self.full_user)
+        request.user = self.full_user
         response = TestView.as_view()(request)
 
         self.assertEqual(response.status_code, 200)
@@ -139,7 +139,7 @@ class TestIsolatedMixins(TestCase):
                 return HttpResponse("foobar")
 
         request = self.factory.get("/rand")
-        setattr(request, "user", self.anonymous_user)
+        request.user = self.anonymous_user
         response = TestView.as_view()(request)
 
         self.assertEqual(response.status_code, 302)
@@ -159,7 +159,7 @@ class TestIsolatedMixins(TestCase):
                 return HttpResponse("foobar")
 
         request = self.factory.get("/rand")
-        setattr(request, "user", self.full_user)
+        request.user = self.full_user
         response = TestView.as_view()(request)
 
         self.assertEqual(response.status_code, 200)
@@ -175,7 +175,7 @@ class TestIsolatedMixins(TestCase):
                 return HttpResponse("foobar")
 
         request = self.factory.get("/rand")
-        setattr(request, "user", self.anonymous_user)
+        request.user = self.anonymous_user
         response = TestView.as_view()(request)
 
         self.assertEqual(response.status_code, 302)
@@ -197,7 +197,7 @@ class TestIsolatedMixins(TestCase):
                 return HttpResponse("foobar")
 
         request = self.factory.get("/rand")
-        setattr(request, "user", self.full_user)
+        request.user = self.full_user
         response = TestView.as_view()(request)
 
         self.assertEqual(response.status_code, 200)
@@ -215,7 +215,7 @@ class TestIsolatedMixins(TestCase):
                 return HttpResponse("foobar")
 
         request = self.factory.get("/rand")
-        setattr(request, "user", self.full_user)
+        request.user = self.full_user
         response = TestView.as_view()(request)
 
         self.assertEqual(response.status_code, 200)
@@ -233,7 +233,7 @@ class TestIsolatedMixins(TestCase):
                 return HttpResponse("foobar")
 
         request = self.factory.get("/rand")
-        setattr(request, "user", self.partial_user)
+        request.user = self.partial_user
         response = TestView.as_view()(request)
 
         self.assertEqual(response.status_code, 200)
@@ -251,7 +251,7 @@ class TestIsolatedMixins(TestCase):
                 return HttpResponse("foobar")
 
         request = self.factory.get("/rand")
-        setattr(request, "user", self.none_user)
+        request.user = self.none_user
         response = TestView.as_view()(request)
 
         self.assertEqual(response.status_code, 302)
@@ -272,7 +272,7 @@ class TestIsolatedMixins(TestCase):
 
         with self.assertRaises(TypeError) as cm:
             request = self.factory.get("/rand")
-            setattr(request, "user", self.none_user)
+            request.user = self.none_user
             TestView.as_view()(request)
 
         self.assertEqual(
@@ -297,7 +297,7 @@ class TestIsolatedMixins(TestCase):
                 return HttpResponse("foobar")
 
         request = self.factory.get("/rand")
-        setattr(request, "user", self.full_user)
+        request.user = self.full_user
         response = TestView.as_view()(request)
 
         self.assertEqual(response.status_code, 200)
@@ -315,7 +315,7 @@ class TestIsolatedMixins(TestCase):
                 return HttpResponse("foobar")
 
         request = self.factory.get("/rand")
-        setattr(request, "user", self.full_user)
+        request.user = self.full_user
         response = TestView.as_view()(request)
 
         self.assertEqual(response.status_code, 200)
@@ -333,7 +333,7 @@ class TestIsolatedMixins(TestCase):
                 return HttpResponse("foobar")
 
         request = self.factory.get("/rand")
-        setattr(request, "user", self.partial_user)
+        request.user = self.partial_user
         response = TestView.as_view()(request)
 
         self.assertEqual(response.status_code, 302)
@@ -351,7 +351,7 @@ class TestIsolatedMixins(TestCase):
                 return HttpResponse("foobar")
 
         request = self.factory.get("/rand")
-        setattr(request, "user", self.none_user)
+        request.user = self.none_user
         response = TestView.as_view()(request)
 
         self.assertEqual(response.status_code, 302)
@@ -369,7 +369,7 @@ class TestIsolatedMixins(TestCase):
         with self.assertRaises(ImproperlyConfigured):
 
             request = self.factory.get("/rand")
-            setattr(request, "user", self.full_user)
+            request.user = self.full_user
             TestView.as_view()(request)
 
     def test__permission_required__raises_error_when_permission_is_unknown_type(self):
@@ -388,7 +388,7 @@ class TestIsolatedMixins(TestCase):
 
         with self.assertRaises(TypeError) as cm:
             request = self.factory.get("/rand")
-            setattr(request, "user", self.none_user)
+            request.user = self.none_user
             TestView.as_view()(request)
 
         self.assertEqual(

@@ -67,7 +67,6 @@ class LooseModeAccessTestCase(AccessTestCase):
 
     def test__project_settings_are_loose(self):
         """The test project runs in loose mode, so the loose mode tests don't depend on their patches."""
-        # pylint: disable=import-outside-toplevel
         from django.conf import settings
 
         self.assertFalse(getattr(settings, "ADMINLTE2_USE_LOGIN_REQUIRED", False))

@@ -43,7 +43,7 @@ class TemplateTagAdminMenuTestCase(TestCase):
         user.is_staff = True
         user.pk = 1
         request = RequestFactory().get("/rand/")
-        setattr(request, "user", user)
+        request.user = user
 
         context = Context(
             {
@@ -62,7 +62,7 @@ class TemplateTagAdminMenuTestCase(TestCase):
         user = self.create_user()
         user.is_superuser = True
         request = RequestFactory().get("/rand/")
-        setattr(request, "user", user)
+        request.user = user
 
         context = Context(
             {
@@ -83,7 +83,7 @@ class TemplateTagAdminMenuTestCase(TestCase):
         user.is_superuser = False
         user.pk = 4
         request = RequestFactory().get("/rand/")
-        setattr(request, "user", user)
+        request.user = user
 
         available_apps = [
             {
@@ -128,7 +128,7 @@ class TemplateTagAdminMenuTestCase(TestCase):
         user.is_superuser = False
         user.pk = 4
         request = RequestFactory().get("/rand/")
-        setattr(request, "user", user)
+        request.user = user
 
         available_apps = [
             {
@@ -171,7 +171,7 @@ class TemplateTagAdminMenuTestCase(TestCase):
         user.is_superuser = True
         user.pk = 1
         request = RequestFactory().get("/rand/")
-        setattr(request, "user", user)
+        request.user = user
 
         available_apps = [
             {
@@ -216,7 +216,7 @@ class TemplateTagAdminMenuTestCase(TestCase):
         user = self.create_user()
         user.is_superuser = True
         request = RequestFactory().get("/rand/")
-        setattr(request, "user", user)
+        request.user = user
 
         available_apps = [
             {
@@ -256,7 +256,7 @@ class TemplateTagAdminMenuTestCase(TestCase):
         user = self.create_user()
         user.is_superuser = True
         request = RequestFactory().get("/rand/")
-        setattr(request, "user", user)
+        request.user = user
 
         context = Context(
             {
@@ -277,7 +277,7 @@ class TemplateTagAdminMenuTestCase(TestCase):
         user = self.create_user()
         user.is_superuser = True
         request = RequestFactory().get("/admin/")
-        setattr(request, "user", user)
+        request.user = user
 
         context = Context(
             {
@@ -298,7 +298,7 @@ class TemplateTagAdminMenuTestCase(TestCase):
         user = self.create_user()
         # user.is_superuser = True
         request = RequestFactory().get("/rand/")
-        setattr(request, "user", user)
+        request.user = user
 
         context = Context(
             {
@@ -318,7 +318,7 @@ class TemplateTagAdminMenuTestCase(TestCase):
         user = self.create_user()
         user.is_superuser = True
         request = RequestFactory().get("/rand/")
-        setattr(request, "user", user)
+        request.user = user
         menus = {
             name: [{"text": name, "nodes": [{"route": "#", "text": "Link", "url": "https://example.com"}]}]
             for name in ("ADMINLTE2_MENU_FIRST", "ADMINLTE2_MENU", "ADMINLTE2_MENU_LAST")
@@ -342,7 +342,7 @@ class TemplateTagAdminMenuTestCase(TestCase):
         user = self.create_user()
         user.is_superuser = True
         request = RequestFactory().get("/admin/")
-        setattr(request, "user", user)
+        request.user = user
         template_to_render = Template("{% load admin.admin_menu %}{% render_admin_menu %}")
 
         rendered_template = template_to_render.render(Context({"request": request, "user": user}))
@@ -518,7 +518,7 @@ class TemplateTagAdminMenuTestCase(TestCase):
         user.is_superuser = False
         user.pk = 4
         request = RequestFactory().get("/rand/")
-        setattr(request, "user", user)
+        request.user = user
 
         model = {
             "perms": {
@@ -550,7 +550,7 @@ class TemplateTagAdminMenuTestCase(TestCase):
         user.is_superuser = False
         user.pk = 4
         request = RequestFactory().get("/rand/")
-        setattr(request, "user", user)
+        request.user = user
 
         model = {
             "perms": {
@@ -594,7 +594,7 @@ class TemplateTagAdminMenuTestCase(TestCase):
         user.is_superuser = False
         user.pk = 4
         request = RequestFactory().get("/rand/")
-        setattr(request, "user", user)
+        request.user = user
 
         model = {
             "perms": {
@@ -651,7 +651,7 @@ class TemplateTagAdminMenuTestCase(TestCase):
         user.is_superuser = False
         user.pk = 4
         request = RequestFactory().get("/rand/")
-        setattr(request, "user", user)
+        request.user = user
 
         model = {
             "perms": {
@@ -684,7 +684,7 @@ class TemplateTagAdminMenuTestCase(TestCase):
         user.is_superuser = False
         user.pk = 4
         request = RequestFactory().get("/rand/")
-        setattr(request, "user", user)
+        request.user = user
 
         model = {
             "perms": {

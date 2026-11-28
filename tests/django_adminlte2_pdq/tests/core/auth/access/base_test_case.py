@@ -425,7 +425,7 @@ class AccessTestCase(IntegrationTestCase):
             else:
                 self.assertAdminPdqData(response, is_empty=True)
 
-    def assertAdminPdqData(  # pylint:disable=invalid-name
+    def assertAdminPdqData(
         self,
         response,
         is_empty=False,

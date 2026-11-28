@@ -15,7 +15,7 @@ from django.test import TestCase
 
 
 # Module Variables.
-UserModel = get_user_model()  # pylint: disable=invalid-name
+UserModel = get_user_model()
 
 NO_SESSION_MIDDLEWARE = copy(settings.MIDDLEWARE)
 NO_SESSION_MIDDLEWARE.remove("django.contrib.sessions.middleware.SessionMiddleware")

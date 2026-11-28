@@ -24,9 +24,11 @@ pipenv run python runtests.py --with-coverage [--less-than-100]
 # Full matrix (Python/Django versions, docs build, warnings-as-errors against Django main)
 tox
 
-# Format / lint (black line length is 120)
-pipenv run black .
-pipenv run pylint adminlte2_pdq
+# Format / lint (line length 120; settings in pyproject.toml). Ruff runs the pylint checks it has; pylint runs only
+# the ones Ruff doesn't (mostly type inference, such as no-member), on the package and the tests.
+pipenv run ruff format .
+pipenv run ruff check .
+pipenv run pylint adminlte2_pdq tests
 
 # Docs (Sphinx, reStructuredText in docs/source). CI builds them with -W, so warnings fail.
 pipenv run sphinx-build -WE docs/source docs/build

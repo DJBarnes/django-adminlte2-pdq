@@ -86,7 +86,7 @@ class TestIsolatedDecorators(TestCase):
             return HttpResponse("foobar")
 
         request = self.factory.get("/rand")
-        setattr(request, "user", self.full_user)
+        request.user = self.full_user
         response = a_view(request)
 
         self.assertEqual(response.status_code, 200)
@@ -99,7 +99,7 @@ class TestIsolatedDecorators(TestCase):
             return HttpResponse("foobar")
 
         request = self.factory.get("/rand")
-        setattr(request, "user", self.anonymous_user)
+        request.user = self.anonymous_user
         response = a_view(request)
 
         self.assertEqual(response.status_code, 200)
@@ -116,7 +116,7 @@ class TestIsolatedDecorators(TestCase):
             return HttpResponse("foobar")
 
         request = self.factory.get("/rand")
-        setattr(request, "user", self.full_user)
+        request.user = self.full_user
         response = a_view(request)
 
         self.assertEqual(response.status_code, 200)
@@ -129,7 +129,7 @@ class TestIsolatedDecorators(TestCase):
             return HttpResponse("foobar")
 
         request = self.factory.get("/rand")
-        setattr(request, "user", self.anonymous_user)
+        request.user = self.anonymous_user
         response = a_view(request)
 
         self.assertEqual(response.status_code, 302)
@@ -146,7 +146,7 @@ class TestIsolatedDecorators(TestCase):
             return HttpResponse("foobar")
 
         request = self.factory.get("/rand")
-        setattr(request, "user", self.full_user)
+        request.user = self.full_user
         response = a_view(request)
 
         self.assertEqual(response.status_code, 200)
@@ -159,7 +159,7 @@ class TestIsolatedDecorators(TestCase):
             return HttpResponse("foobar")
 
         request = self.factory.get("/rand")
-        setattr(request, "user", self.anonymous_user)
+        request.user = self.anonymous_user
         response = a_view(request)
 
         self.assertEqual(response.status_code, 302)
@@ -176,7 +176,7 @@ class TestIsolatedDecorators(TestCase):
             return HttpResponse("foobar")
 
         request = self.factory.get("/rand")
-        setattr(request, "user", self.full_user)
+        request.user = self.full_user
         response = a_view(request)
 
         self.assertEqual(response.status_code, 200)
@@ -193,7 +193,7 @@ class TestIsolatedDecorators(TestCase):
             return HttpResponse("foobar")
 
         request = self.factory.get("/rand")
-        setattr(request, "user", self.full_user)
+        request.user = self.full_user
         response = a_view(request)
 
         self.assertEqual(response.status_code, 200)
@@ -210,7 +210,7 @@ class TestIsolatedDecorators(TestCase):
             return HttpResponse("foobar")
 
         request = self.factory.get("/rand")
-        setattr(request, "user", self.partial_user)
+        request.user = self.partial_user
         response = a_view(request)
 
         self.assertEqual(response.status_code, 200)
@@ -227,7 +227,7 @@ class TestIsolatedDecorators(TestCase):
             return HttpResponse("foobar")
 
         request = self.factory.get("/rand")
-        setattr(request, "user", self.none_user)
+        request.user = self.none_user
         response = a_view(request)
 
         self.assertEqual(response.status_code, 302)
@@ -246,7 +246,7 @@ class TestIsolatedDecorators(TestCase):
         with self.assertRaises(PermissionDenied):
 
             request = self.factory.get("/rand")
-            setattr(request, "user", self.none_user)
+            request.user = self.none_user
             response = a_view(request)
 
             self.assertEqual(response.status_code, 302)
@@ -282,7 +282,7 @@ class TestIsolatedDecorators(TestCase):
             return HttpResponse("foobar")
 
         request = self.factory.get("/rand")
-        setattr(request, "user", self.full_user)
+        request.user = self.full_user
         response = a_view(request)
 
         self.assertEqual(response.status_code, 200)
@@ -299,7 +299,7 @@ class TestIsolatedDecorators(TestCase):
             return HttpResponse("foobar")
 
         request = self.factory.get("/rand")
-        setattr(request, "user", self.full_user)
+        request.user = self.full_user
         response = a_view(request)
 
         self.assertEqual(response.status_code, 200)
@@ -316,7 +316,7 @@ class TestIsolatedDecorators(TestCase):
             return HttpResponse("foobar")
 
         request = self.factory.get("/rand")
-        setattr(request, "user", self.partial_user)
+        request.user = self.partial_user
         response = a_view(request)
 
         self.assertEqual(response.status_code, 302)
@@ -333,7 +333,7 @@ class TestIsolatedDecorators(TestCase):
             return HttpResponse("foobar")
 
         request = self.factory.get("/rand")
-        setattr(request, "user", self.none_user)
+        request.user = self.none_user
         response = a_view(request)
 
         self.assertEqual(response.status_code, 302)
@@ -352,7 +352,7 @@ class TestIsolatedDecorators(TestCase):
         with self.assertRaises(PermissionDenied):
 
             request = self.factory.get("/rand")
-            setattr(request, "user", self.none_user)
+            request.user = self.none_user
             response = a_view(request)
 
             self.assertEqual(response.status_code, 302)

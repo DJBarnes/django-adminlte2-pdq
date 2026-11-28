@@ -187,13 +187,11 @@ class SidebarMenuHelpersTestCase(SidebarMenuBaseTestCase):
 
     def test__default_routes_are_registered_function__works_when_routes_are_registered(self):
         """Test default routes are registered function works when routes are registered"""
-        # pylint:disable=protected-access
         self.assertTrue(sidebar_menu._default_routes_are_registered())
 
     @override_settings(ROOT_URLCONF="tests.django_adminlte2_pdq.django_test_project.urls_empty")
     def test__default_routes_are_registered_function__fails_when_routes_are_not_registered(self):
         """Test default routes are registered function fails when routes are not registered"""
-        # pylint:disable=protected-access
         self.assertFalse(sidebar_menu._default_routes_are_registered())
 
     # endregion Demo Url
@@ -382,7 +380,6 @@ class SidebarMenuHelpersTestCase(SidebarMenuBaseTestCase):
 
     def test__determine_node_active_status(self):
         """A node is active when the request path starts with its url, or matches it exactly if required."""
-        # pylint:disable=protected-access
         for name, (path, exact_required, expected) in ACTIVE_STATUS.items():
             with self.subTest(path=name):
                 node = {"url": "/home/", "text": "Sample1", "icon": "fa fa-group"}

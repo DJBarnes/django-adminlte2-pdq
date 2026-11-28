@@ -20,8 +20,8 @@ django = "*"                    # Core Django package.
  ##
 [dev-packages]
 # Syntax formatting and checking dependencies.
-black="*"                       # "Uncompromising" Python code formatter.
-pylint = "*"                    # Linter for Python syntax. Must be run in console via "pylint" command.
+ruff = "*"                      # Formatter and linter.
+pylint = "*"                    # Runs the lint checks Ruff doesn't have.
 pylint-django = "*"             # Improves code analysis for Django projects.
 
 # Testing/Pytest dependencies.

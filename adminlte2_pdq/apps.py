@@ -12,4 +12,4 @@ class AdminLte2PdqConfig(AppConfig):
 
     def ready(self):
         # Importing the module registers its checks.
-        from adminlte2_pdq import checks  # pylint: disable=import-outside-toplevel,unused-import
+        from adminlte2_pdq import checks  # noqa: F401, PLC0415

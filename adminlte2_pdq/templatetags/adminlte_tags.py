@@ -375,9 +375,8 @@ def get_time_widget():
     return TIME_WIDGET
 
 
-# pylint:disable=unused-argument
 @register.simple_tag(takes_context=True)
-def get_avatar_url(context, user=None, email=None, size=None, default="mp"):
+def get_avatar_url(context, user=None, email=None, size=None, default="mp"):  # noqa: ARG001
     """
     Get a gravatar image url.
     If no image is found, gravatar will return an image based on the 'default'

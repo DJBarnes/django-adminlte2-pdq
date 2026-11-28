@@ -588,7 +588,7 @@ def _bootstrap_button_rules(name):
     )
 
 
-def _component_rules(name, color=None):  # pylint: disable=too-many-statements,too-many-branches
+def _component_rules(name, color=None):
     """Yield (component, rule) pairs for one class name.
 
     Classes that AdminLTE or Bootstrap already define get rules that reproduce their stock look.

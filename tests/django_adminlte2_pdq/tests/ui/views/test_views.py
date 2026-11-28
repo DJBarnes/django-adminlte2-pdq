@@ -18,7 +18,7 @@ from adminlte2_pdq import views
 from adminlte2_pdq.constants import PACKAGE_PAGE_ROUTES
 
 
-UserModel = get_user_model()  # pylint: disable=invalid-name
+UserModel = get_user_model()
 MOCK_SITE = {"name": "Website", "domain": "www.example.com"}
 
 
