@@ -45,6 +45,8 @@ Work in Progress pull requests are also welcome to get feedback early on, or if 
 - **Before a commit**, on the files in the commit: Ruff format and lint, cspell, trailing whitespace and final newlines, YAML, TOML, and JSON syntax, merge conflict markers, large files, and actionlint and zizmor for the GitHub workflows.
 - **Before a push**, on the whole project: pylint, the docs build (with warnings as errors), and the check that the generated CSS matches its generators.
 
+A test checks that the hooks are installed, so the test suite doesn't pass on a machine without them. It skips itself in CI, which runs the same checks in its lint job, and outside a Git checkout.
+
 The tests don't run as a hook, because they take about 45 seconds; CI runs them on every pull request. To run the hooks by hand: `uv run prek run --all-files` and `uv run prek run --all-files --stage pre-push`. cspell needs Node.js.
 
 ## Tests
