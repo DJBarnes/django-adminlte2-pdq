@@ -24,6 +24,11 @@ uv run python runtests.py --with-coverage [--less-than-100]
 # Full matrix (Python/Django versions, docs build, warnings-as-errors against Django main)
 tox
 
+# Git hooks (prek, .pre-commit-config.yaml): install once; run all of them by hand.
+uv run prek install
+uv run prek run --all-files                      # pre-commit hooks: ruff, cspell, file hygiene, workflow checks
+uv run prek run --all-files --stage pre-push     # pre-push hooks: pylint, docs build, generated CSS
+
 # Format / lint (line length 120; settings in pyproject.toml). Ruff runs the pylint checks it has; pylint runs only
 # the ones Ruff doesn't (mostly type inference, such as no-member), on the package and the tests.
 uv run ruff format .

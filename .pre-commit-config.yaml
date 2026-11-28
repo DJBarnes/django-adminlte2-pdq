@@ -1,0 +1,102 @@
+# Git hooks, run by prek (https://prek.j178.dev/), a faster drop-in for pre-commit.
+#
+# Set up once, after `uv sync --all-extras`:
+#
+#     uv run prek install
+#
+# The pre-commit hooks check the files in each commit. The pre-push hooks run the slower checks on the whole project
+# before a push. To run them by hand: `uv run prek run --all-files` and `uv run prek run --all-files --stage pre-push`.
+
+default_install_hook_types: [pre-commit, pre-push]
+default_stages: [pre-commit]
+
+# Third-party files, kept as their authors released them.
+exclude: ^adminlte2_pdq/static/third-party/
+
+repos:
+  # File hygiene.
+  - repo: builtin
+    hooks:
+      - id: trailing-whitespace
+        stages: [pre-commit]
+        args: [--markdown-linebreak-ext=md]
+      - id: end-of-file-fixer
+        stages: [pre-commit]
+      - id: mixed-line-ending
+        args: [--fix=lf]
+        # Windows batch files keep their Windows line endings.
+        exclude: \.bat$
+      - id: check-yaml
+      - id: check-toml
+      - id: check-json
+        # cspell.json has comments, which JSON doesn't allow. cspell checks it.
+        exclude: ^cspell\.json$
+      - id: check-merge-conflict
+      - id: check-added-large-files
+        stages: [pre-commit]
+        args: [--maxkb=1024]
+
+  - repo: local
+    hooks:
+      # Ruff, with the version and settings from the project's environment (pyproject.toml).
+      - id: ruff-format
+        name: ruff format
+        entry: uv run ruff format
+        language: system
+        types_or: [python, pyi]
+
+      - id: ruff-check
+        name: ruff check
+        entry: uv run ruff check --fix
+        language: system
+        types_or: [python, pyi]
+
+      # Spelling, with the words in cspell.json. Needs Node.js.
+      - id: cspell
+        name: cspell
+        entry: npx --yes cspell@8.19.4 --no-progress --no-summary --no-must-find-files
+        language: system
+        types: [text]
+
+      # GitHub workflow checks, as in CONTRIBUTING.md.
+      - id: actionlint
+        name: actionlint
+        entry: uvx --from actionlint-py==1.7.12.25 actionlint
+        language: system
+        files: ^\.github/workflows/
+
+      - id: zizmor
+        name: zizmor
+        entry: uvx zizmor==1.30.1 --offline
+        language: system
+        files: ^\.github/workflows/
+
+      # Before a push: the checks that need the whole project.
+
+      # The pylint checks that Ruff doesn't have. They need the whole project (cyclic-import), so not only the
+      # changed files.
+      - id: pylint
+        name: pylint
+        entry: uv run pylint adminlte2_pdq tests
+        language: system
+        pass_filenames: false
+        stages: [pre-push]
+        types: [python]
+
+      # The docs build, with warnings as errors, as in CI.
+      - id: docs
+        name: docs build
+        entry: uv run sphinx-build -WEq docs/source docs/build
+        language: system
+        pass_filenames: false
+        stages: [pre-push]
+        always_run: true
+
+      # The committed generated CSS matches its generators' output.
+      - id: generated-css
+        name: generated CSS is up to date
+        entry: uv run pytest -q -p no:cacheprovider tests/django_adminlte2_pdq/tests/ui/css -k committed_css_matches_generator
+        language: system
+        pass_filenames: false
+        stages: [pre-push]
+        files: ^adminlte2_pdq/(generate_color_css|dark_css)\.py$|^adminlte2_pdq/(css_source|static/adminlte2_pdq/css)/

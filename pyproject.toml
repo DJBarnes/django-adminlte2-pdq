@@ -73,6 +73,7 @@ dev = [
     # Colors the output of runtests.py.
     "colorama",
     "coverage",
+    "prek",
     "pylint",
     "pylint-django",
     "ruff",

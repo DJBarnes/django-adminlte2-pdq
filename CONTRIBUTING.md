@@ -20,6 +20,7 @@ We'd also love PRs. If you're thinking of a large PR, we advise opening up an is
 1. [Fork][fork] and clone the repository.
 1. Install [uv](https://docs.astral.sh/uv/getting-started/installation/).
 1. Create the virtual environment (`.venv/`) with the dependencies: `uv sync --all-extras`. The project doesn't pin its development dependencies (`uv.lock` isn't committed), so run `uv sync --all-extras --upgrade` now and then to update them to their latest versions.
+1. Install the Git hooks: `uv run prek install` (see [Git hooks](#git-hooks)).
 1. Make sure the tests pass on your machine: `uv run python runtests.py`.
 1. Ensure you are able to run tests with code coverage: `uv run python runtests.py --with-coverage`.
 1. Create a new branch: `git checkout -b my-branch-name`.
@@ -36,6 +37,15 @@ Here are a few things you can do that will increase the likelihood of your pull 
 - Write a [good commit message](http://tbaggery.com/2008/04/19/a-note-about-git-commit-messages.html).
 
 Work in Progress pull requests are also welcome to get feedback early on, or if there is something blocking you.
+
+## Git hooks
+
+[prek](https://prek.j178.dev/) runs checks from `.pre-commit-config.yaml` before each commit and push. Install them once with `uv run prek install`.
+
+- **Before a commit**, on the files in the commit: Ruff format and lint, cspell, trailing whitespace and final newlines, YAML, TOML, and JSON syntax, merge conflict markers, large files, and actionlint and zizmor for the GitHub workflows.
+- **Before a push**, on the whole project: pylint, the docs build (with warnings as errors), and the check that the generated CSS matches its generators.
+
+The tests don't run as a hook, because they take about 45 seconds; CI runs them on every pull request. To run the hooks by hand: `uv run prek run --all-files` and `uv run prek run --all-files --stage pre-push`. cspell needs Node.js.
 
 ## Tests
 
