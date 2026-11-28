@@ -7,7 +7,7 @@ Firefox (with Selenium).
 
 Run it from the repository root, with the dev packages installed:
 
-    pipenv run pytest docs/screenshots/take_screenshots.py
+    uv run pytest docs/screenshots/take_screenshots.py
 
 Environment variables:
 

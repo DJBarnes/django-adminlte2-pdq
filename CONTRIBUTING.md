@@ -18,11 +18,10 @@ We'd also love PRs. If you're thinking of a large PR, we advise opening up an is
 ## Submitting a pull request
 
 1. [Fork][fork] and clone the repository.
-1. Configure and install Pipenv: `python -m pip install pipenv`.
-1. Create a virtual environment using pipenv for the latest supported version of python.
-1. Configure and install the dependencies: `pipenv sync --dev`.
-1. Make sure the tests pass on your machine: `pipenv run python runtests.py`.
-1. Ensure you are able to run tests with code coverage: `pipenv run python runtests.py --with-coverage`.
+1. Install [uv](https://docs.astral.sh/uv/getting-started/installation/).
+1. Create the virtual environment (`.venv/`) with the dependencies: `uv sync --all-extras`. The project doesn't pin its development dependencies (`uv.lock` isn't committed), so run `uv sync --all-extras --upgrade` now and then to update them to their latest versions.
+1. Make sure the tests pass on your machine: `uv run python runtests.py`.
+1. Ensure you are able to run tests with code coverage: `uv run python runtests.py --with-coverage`.
 1. Create a new branch: `git checkout -b my-branch-name`.
 1. Make your change, add tests, and make sure the tests still pass.
 1. Push to your fork and [submit a pull request][pr].
@@ -30,7 +29,7 @@ We'd also love PRs. If you're thinking of a large PR, we advise opening up an is
 
 Here are a few things you can do that will increase the likelihood of your pull request being accepted:
 
-- Format and lint your code with [Ruff][style] (`ruff format .` and `ruff check .`), and check it with pylint (`pylint adminlte2_pdq tests`). Ruff runs most checks; pylint runs only the ones Ruff doesn't have. Settings are in `pyproject.toml`.
+- Format and lint your code with [Ruff][style] (`uv run ruff format .` and `uv run ruff check .`), and check it with pylint (`uv run pylint adminlte2_pdq tests`). Ruff runs most checks; pylint runs only the ones Ruff doesn't have. Settings are in `pyproject.toml`.
 - Write and update tests.
 - Verify new functionality and tests do not reduce test coverage.
 - Keep your changes as focused as possible. If there are multiple changes you would like to make that are not dependent upon each other, consider submitting them as separate pull requests.
@@ -50,8 +49,8 @@ The test project in `tests/django_adminlte2_pdq/django_test_project/` has one te
 To run one file or one test:
 
 ```bash
-pipenv run pytest tests/django_adminlte2_pdq/tests/core/menu/test_helpers.py
-pipenv run pytest "tests/django_adminlte2_pdq/tests/core/auth/access/test_strict_mode.py::StrictModeAccessTestCase::test__strict_mode"
+uv run pytest tests/django_adminlte2_pdq/tests/core/menu/test_helpers.py
+uv run pytest "tests/django_adminlte2_pdq/tests/core/auth/access/test_strict_mode.py::StrictModeAccessTestCase::test__strict_mode"
 ```
 
 To run the full matrix of Python and Django versions, run `tox`.
@@ -89,7 +88,7 @@ Add project terms, such as template variable names, to the `words` list in `cspe
 The screenshots on the templates docs page (`docs/img/template/`) are taken by `docs/screenshots/take_screenshots.py`. Each example's template is a file under `docs/screenshots/templates/`, which the docs include, so the code in the docs is the code in the screenshot. When you change an example, or a template that shows in the screenshots, take them again:
 
 ```bash
-pipenv run pytest docs/screenshots/take_screenshots.py
+uv run pytest docs/screenshots/take_screenshots.py
 ```
 
 It needs Firefox. If Selenium doesn't find a usable Firefox or geckodriver, set `FIREFOX_BINARY` and `GECKODRIVER`; the file's docstring has the paths for the snap Firefox on Ubuntu. The logged-in user's gravatar comes from the first author's email in `pyproject.toml`; set `DOCS_SCREENSHOT_EMAIL` to use another one. Running it twice gives the same files, so `git diff` shows only the screenshots that changed.
