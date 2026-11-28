@@ -367,7 +367,6 @@ class TestIsolatedMixins(TestCase):
                 return HttpResponse("foobar")
 
         with self.assertRaises(ImproperlyConfigured):
-
             request = self.factory.get("/rand")
             request.user = self.full_user
             TestView.as_view()(request)

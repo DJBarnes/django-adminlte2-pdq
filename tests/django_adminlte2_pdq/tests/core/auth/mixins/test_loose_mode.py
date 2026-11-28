@@ -70,7 +70,6 @@ class TestLooseAuthenticationMixinsWithLogicBleed(BaseMixinTextCase):
         # Invalid mixin used for Loose mode. Should raise error for all user types.
         for user_instance, user_str in self.user_list__full:
             with self.subTest(user=user_str):
-
                 with self.assertRaises(ImproperlyConfigured) as err:
                     self.assertGetResponse(
                         # View setup.
@@ -87,7 +86,6 @@ class TestLooseAuthenticationMixinsWithLogicBleed(BaseMixinTextCase):
         # Should fail and redirect to login for anyone unauthenticated.
         for user_instance, user_str in self.user_list__unauthenticated:
             with self.subTest(user=user_str):
-
                 #  Verify we get the expected page.
                 response = self.assertGetResponse(
                     # View setup.
@@ -112,7 +110,6 @@ class TestLooseAuthenticationMixinsWithLogicBleed(BaseMixinTextCase):
         # Should succeed and load as expected for all authenticated users.
         for user_instance, user_str in self.user_list__authenticated:
             with self.subTest(user=user_str):
-
                 #  Verify we get the expected page.
                 response = self.assertGetResponse(
                     # View setup.
@@ -141,7 +138,6 @@ class TestLooseAuthenticationMixinsWithLogicBleed(BaseMixinTextCase):
         # Invalid mixin used for Loose mode. Should raise error for all user types.
         for user_instance, user_str in self.user_list__full:
             with self.subTest(user=user_str):
-
                 with self.assertRaises(ImproperlyConfigured) as err:
                     self.assertGetResponse(
                         # View setup.
@@ -158,7 +154,6 @@ class TestLooseAuthenticationMixinsWithLogicBleed(BaseMixinTextCase):
         # Should fail and redirect to login for anyone unauthenticated.
         for user_instance, user_str in self.user_list__unauthenticated:
             with self.subTest(user=user_str):
-
                 #  Verify we get the expected page.
                 with warnings.catch_warnings(record=True) as caught:
                     warnings.simplefilter("always")
@@ -194,7 +189,6 @@ class TestLooseAuthenticationMixinsWithLogicBleed(BaseMixinTextCase):
         # Should fail and redirect to "home" page for anyone authenticated.
         for user_instance, user_str in self.user_list__authenticated:
             with self.subTest(user=user_str):
-
                 # Verify we get the expected page.
                 with warns(Warning) as warning_info:
                     response = self.assertGetResponse(
@@ -237,7 +231,6 @@ class TestLooseAuthenticationMixinsWithLogicBleed(BaseMixinTextCase):
         # Should fail and redirect to login for anyone unauthenticated.
         for user_instance, user_str in self.user_list__unauthenticated:
             with self.subTest(user=user_str):
-
                 #  Verify we get the expected page.
                 with warnings.catch_warnings(record=True) as caught:
                     warnings.simplefilter("always")
@@ -273,7 +266,6 @@ class TestLooseAuthenticationMixinsWithLogicBleed(BaseMixinTextCase):
         # Should fail and redirect to "home" page for anyone authenticated.
         for user_instance, user_str in self.user_list__authenticated:
             with self.subTest(user=user_str):
-
                 #  Verify we get the expected page.
                 with warns(Warning) as warning_info:
                     response = self.assertGetResponse(
@@ -360,7 +352,6 @@ class TestLooseAuthenticationMixinsWithLogicBleedInProduction(BaseMixinTextCase)
         # Should fail and redirect to login for anyone unauthenticated.
         for user_instance, user_str in self.user_list__unauthenticated:
             with self.subTest(user=user_str):
-
                 #  Verify we get the expected page.
                 with patch("adminlte2_pdq.middleware.logger") as logger:
                     self.assertGetResponse(
@@ -385,7 +376,6 @@ class TestLooseAuthenticationMixinsWithLogicBleedInProduction(BaseMixinTextCase)
         # Should fail and redirect to "home" page for anyone authenticated.
         for user_instance, user_str in self.user_list__authenticated:
             with self.subTest(user=user_str):
-
                 # Verify we get the expected page.
                 with self.assertLogs("adminlte2_pdq.middleware", level="ERROR") as logs:
                     self.assertGetResponse(
@@ -417,7 +407,6 @@ class TestLooseAuthenticationMixinsWithLogicBleedInProduction(BaseMixinTextCase)
         # Should fail and redirect to login for anyone unauthenticated.
         for user_instance, user_str in self.user_list__unauthenticated:
             with self.subTest(user=user_str):
-
                 #  Verify we get the expected page.
                 with patch("adminlte2_pdq.middleware.logger") as logger:
                     self.assertGetResponse(
@@ -442,7 +431,6 @@ class TestLooseAuthenticationMixinsWithLogicBleedInProduction(BaseMixinTextCase)
         # Should fail and redirect to "home" page for anyone authenticated.
         for user_instance, user_str in self.user_list__authenticated:
             with self.subTest(user=user_str):
-
                 #  Verify we get the expected page.
                 with self.assertLogs("adminlte2_pdq.middleware", level="ERROR") as logs:
                     self.assertGetResponse(

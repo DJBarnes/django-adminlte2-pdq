@@ -341,15 +341,13 @@ def get_permissions_from_node(node):
         raise ImproperlyConfigured(err_str__anonymous_and_login_required)
     if (
         # So black doesn't one-line this.
-        node_allow_without_permissions
-        and (node_one_of_permissions or node_full_permissions)
+        node_allow_without_permissions and (node_one_of_permissions or node_full_permissions)
     ):
         # Setting conflicting permission states.
         raise ImproperlyConfigured(err_str__without_perms_and_perms_required)
     if (
         # So black doesn't one-line this.
-        node_allow_anonymous_access
-        and (node_one_of_permissions or node_full_permissions)
+        node_allow_anonymous_access and (node_one_of_permissions or node_full_permissions)
     ):
         # Can't have anonymous and permission requirements.
         raise ImproperlyConfigured(err_str__anonymous_permissions)
@@ -407,15 +405,13 @@ def get_permissions_from_node(node):
         raise ImproperlyConfigured(err_str__anonymous_and_login_required)
     if (
         # So black doesn't one-line this.
-        view_allow_without_permissions
-        and (view_one_of_permissions or view_full_permissions)
+        view_allow_without_permissions and (view_one_of_permissions or view_full_permissions)
     ):
         # Setting conflicting permission states.
         raise ImproperlyConfigured(err_str__without_perms_and_perms_required)
     if (
         # So black doesn't one-line this.
-        view_allow_anonymous_access
-        and (view_one_of_permissions or view_full_permissions)
+        view_allow_anonymous_access and (view_one_of_permissions or view_full_permissions)
     ):
         # Can't have anonymous and permission requirements.
         raise ImproperlyConfigured(err_str__anonymous_permissions)
@@ -528,7 +524,6 @@ def is_allowed_node(user, node):
 
     # Otherwise if any permission values exist, user needs to pass a permission check.
     elif one_of_permissions or full_permissions:
-
         # Default to not passing checks and not requiring both.
         passes_one_check = False
         passes_all_check = False
@@ -625,10 +620,8 @@ def check_for_one_permission_in_node_list(user, nodes):
     allowed = False
 
     if nodes:
-
         # Handle for each node in our set of nodes.
         for node in nodes:
-
             # Check children of this node, if any.
             child_nodes = node.get("nodes")
             if child_nodes:

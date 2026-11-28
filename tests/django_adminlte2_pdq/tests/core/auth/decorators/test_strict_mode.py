@@ -89,7 +89,6 @@ class TestStrictAuthenticationDecorators(BaseDecoratorTestCase):
         # Should fail and redirect to login for anyone unauthenticated.
         for user_instance, user_str in self.user_list__unauthenticated:
             with self.subTest(user=user_str):
-
                 response = self.assertGetResponse(
                     # View setup.
                     "adminlte2_pdq_tests:function-standard",
@@ -113,7 +112,6 @@ class TestStrictAuthenticationDecorators(BaseDecoratorTestCase):
         # Should fail and redirect to home with a warning message, for all authenticated users.
         for user_instance, user_str in self.user_list__authenticated:
             with self.subTest(user=user_str):
-
                 # Verify we get the expected page.
                 response = self.assertGetResponse(
                     # View setup.
@@ -181,7 +179,6 @@ class TestStrictAuthenticationDecoratorsWithOverlap(BaseDecoratorTestCase):
         # Should fail and redirect to login for anyone unauthenticated.
         for user_instance, user_str in self.user_list__unauthenticated:
             with self.subTest(user=user_str):
-
                 #  Verify we get the expected page.
                 response = self.assertGetResponse(
                     # View setup.
@@ -216,7 +213,6 @@ class TestStrictAuthenticationDecoratorsWithOverlap(BaseDecoratorTestCase):
             [self.full_group_user, "user with full groups"],
         ):
             with self.subTest(user=user_str):
-
                 #  Verify we get the expected page.
                 response = self.assertGetResponse(
                     # View setup.
@@ -248,7 +244,6 @@ class TestStrictAuthenticationDecoratorsWithOverlap(BaseDecoratorTestCase):
             [self.super_user, "superuser"],
         ):
             with self.subTest(user=user_str):
-
                 #  Verify we get the expected page.
                 response = self.assertGetResponse(
                     # View setup.

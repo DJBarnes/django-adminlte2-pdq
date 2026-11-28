@@ -606,18 +606,27 @@ def _component_rules(name, color=None):
     # Background, background-active, and text utilities.
     if name in BOOTSTRAP_CONTEXTUAL:
         # Bootstrap's `.bg-{c}` is a pale tint (solid for primary, with white text) and its `.text-{c}` a darker shade.
-        yield "background", _rule(
-            f".bg-{name}",
-            ([f"color: {text}"] if name == "primary" else []) + [f"background-color: {_var(name, 'bootstrap-bg')}"],
+        yield (
+            "background",
+            _rule(
+                f".bg-{name}",
+                ([f"color: {text}"] if name == "primary" else []) + [f"background-color: {_var(name, 'bootstrap-bg')}"],
+            ),
         )
-        yield "background", _rule(
-            [f"a.bg-{name}:hover", f"a.bg-{name}:focus"],
-            [f"background-color: {_var(name, 'bootstrap-bg-hover')}"],
+        yield (
+            "background",
+            _rule(
+                [f"a.bg-{name}:hover", f"a.bg-{name}:focus"],
+                [f"background-color: {_var(name, 'bootstrap-bg-hover')}"],
+            ),
         )
         yield "text", _rule(f".text-{name}", [f"color: {_var(name, 'bootstrap-text')}"])
-        yield "text", _rule(
-            [f"a.text-{name}:hover", f"a.text-{name}:focus"],
-            [f"color: {_var(name, 'bootstrap-text-hover')}"],
+        yield (
+            "text",
+            _rule(
+                [f"a.text-{name}:hover", f"a.text-{name}:focus"],
+                [f"color: {_var(name, 'bootstrap-text-hover')}"],
+            ),
         )
     else:
         # AdminLTE's gray background is the only one whose text color isn't !important.
@@ -627,24 +636,33 @@ def _component_rules(name, color=None):
             # The package's own colors also color the border, which shows on app buttons (`btn-app`).
             background.append(f"border-color: {border}")
         yield "background", _rule(f".bg-{name}", background)
-        yield "background", _rule(
-            f".bg-{name}-active",
-            [f"color: {text} !important", f"background-color: {active} !important"],
+        yield (
+            "background",
+            _rule(
+                f".bg-{name}-active",
+                [f"color: {text} !important", f"background-color: {active} !important"],
+            ),
         )
         # `.text-default` uses the default text color; the default base is too light to read.
         text_value = text if name == "default" else base
         yield "text", _rule(f".text-{name}", [f"color: {text_value} !important"])
 
     # Code tint.
-    yield "code", _rule(
-        f"code.code-{name}",
-        [f"color: {light_accent_text}", f"background-color: {light_accent}"],
+    yield (
+        "code",
+        _rule(
+            f"code.code-{name}",
+            [f"color: {light_accent_text}", f"background-color: {light_accent}"],
+        ),
     )
 
     # Alert. The classes AdminLTE ships use its own selectors, so they win and lose against other rules as before.
-    yield "alert", _rule(
-        f".alert-{name}" if ships("alert") else f".alert.alert-{name}",
-        [f"color: {text}", f"background-color: {base}", f"border-color: {hover}"],
+    yield (
+        "alert",
+        _rule(
+            f".alert-{name}" if ships("alert") else f".alert.alert-{name}",
+            [f"color: {text}", f"background-color: {base}", f"border-color: {hover}"],
+        ),
     )
     if color.has_dark_text:
         yield "alert", _rule(f".alert.alert-{name} a", [f"color: {text}"])
@@ -655,13 +673,19 @@ def _component_rules(name, color=None):
     box = _var(name, "box-label") if color.box_label else base
     yield "box", _rule(f".box.box-{name}", [f"border-top-color: {box}"])
     yield "box", _rule(f".box.box-solid.box-{name}", [f"border: 1px solid {box}"])
-    yield "box", _rule(
-        f".box.box-solid.box-{name} > .box-header",
-        [f"color: {text}", f"background: {box}", f"background-color: {box}"],
+    yield (
+        "box",
+        _rule(
+            f".box.box-solid.box-{name} > .box-header",
+            [f"color: {text}", f"background: {box}", f"background-color: {box}"],
+        ),
     )
-    yield "box", _rule(
-        [f".box.box-solid.box-{name} > .box-header a", f".box.box-solid.box-{name} > .box-header .btn"],
-        [f"color: {text}"],
+    yield (
+        "box",
+        _rule(
+            [f".box.box-solid.box-{name} > .box-header a", f".box.box-solid.box-{name} > .box-header .btn"],
+            [f"color: {text}"],
+        ),
     )
 
     # Button.
@@ -670,9 +694,12 @@ def _component_rules(name, color=None):
             yield "button", rule
     else:
         # States follow Bootstrap's button-variant mixin, with AdminLTE's colors.
-        yield "button", _rule(
-            f".btn.btn-{name}",
-            [f"color: {text}", f"background-color: {base}", f"border-color: {hover}"],
+        yield (
+            "button",
+            _rule(
+                f".btn.btn-{name}",
+                [f"color: {text}", f"background-color: {base}", f"border-color: {hover}"],
+            ),
         )
         state_selectors = [
             f".btn.btn-{name}:focus",
@@ -683,94 +710,124 @@ def _component_rules(name, color=None):
             f".btn.btn-{name}.active",
             f".open > .dropdown-toggle.btn.btn-{name}",
         ]
-        yield "button", _rule(
-            state_selectors,
-            [f"color: {text}", f"background-color: {hover}", f"border-color: {border}"],
+        yield (
+            "button",
+            _rule(
+                state_selectors,
+                [f"color: {text}", f"background-color: {hover}", f"border-color: {border}"],
+            ),
         )
-        yield "button", _rule(
-            [
-                f".btn.btn-{name}.disabled",
-                f".btn.btn-{name}[disabled]",
-                f"fieldset[disabled] .btn.btn-{name}",
-                f".btn.btn-{name}.disabled:hover",
-                f".btn.btn-{name}[disabled]:hover",
-                f"fieldset[disabled] .btn.btn-{name}:hover",
-                f".btn.btn-{name}.disabled:focus",
-                f".btn.btn-{name}[disabled]:focus",
-                f"fieldset[disabled] .btn.btn-{name}:focus",
-            ],
-            [f"background-color: {base}", f"border-color: {hover}"],
+        yield (
+            "button",
+            _rule(
+                [
+                    f".btn.btn-{name}.disabled",
+                    f".btn.btn-{name}[disabled]",
+                    f"fieldset[disabled] .btn.btn-{name}",
+                    f".btn.btn-{name}.disabled:hover",
+                    f".btn.btn-{name}[disabled]:hover",
+                    f"fieldset[disabled] .btn.btn-{name}:hover",
+                    f".btn.btn-{name}.disabled:focus",
+                    f".btn.btn-{name}[disabled]:focus",
+                    f"fieldset[disabled] .btn.btn-{name}:focus",
+                ],
+                [f"background-color: {base}", f"border-color: {hover}"],
+            ),
         )
         yield "button", _rule(f".btn.btn-{name} .badge", [f"color: {base}", f"background-color: {text}"])
     if name != "default":
         # AdminLTE darkens every `.btn` in a solid box header on hover, which hides the button's own hover color.
         # Restore it. AdminLTE's default button already has its own rule there.
         yield "button", _rule(f".box.box-solid > .box-header .btn.btn-{name}", [f"color: {text}"])
-        yield "button", _rule(
-            [
-                f".box.box-solid > .box-header .btn.btn-{name}:hover",
-                f".box.box-solid > .box-header .btn.btn-{name}:focus",
-            ],
-            [f"background-color: {hover}"],
+        yield (
+            "button",
+            _rule(
+                [
+                    f".box.box-solid > .box-header .btn.btn-{name}:hover",
+                    f".box.box-solid > .box-header .btn.btn-{name}:focus",
+                ],
+                [f"background-color: {hover}"],
+            ),
         )
 
     # Callout.
-    yield "callout", _rule(
-        f".callout.callout-{name}",
-        [f"color: {text}", f"background-color: {base}", f"border-color: {border}"],
+    yield (
+        "callout",
+        _rule(
+            f".callout.callout-{name}",
+            [f"color: {text}", f"background-color: {base}", f"border-color: {border}"],
+        ),
     )
     if color.has_dark_text:
         yield "callout", _rule(f".callout.callout-{name} a", [f"color: {text}"])
 
     # Carousel. `.carousel-{c}` colors the controls, caption, and indicators.
-    yield "carousel", _rule(
-        [
-            f".carousel.bg-{name} .carousel-indicators li:active",
-            f".carousel.bg-{name} .carousel-indicators li:focus",
-            f".carousel.bg-{name} .carousel-indicators li:hover",
-        ],
-        [f"background-color: {border}"],
+    yield (
+        "carousel",
+        _rule(
+            [
+                f".carousel.bg-{name} .carousel-indicators li:active",
+                f".carousel.bg-{name} .carousel-indicators li:focus",
+                f".carousel.bg-{name} .carousel-indicators li:hover",
+            ],
+            [f"background-color: {border}"],
+        ),
     )
-    yield "carousel", _rule(
-        [
-            f".carousel.carousel-{name} .carousel-control",
-            f".carousel.carousel-{name} .carousel-caption",
-            f".carousel.carousel-{name} .carousel-indicators li",
-        ],
-        [f"color: {base}", f"border-color: {base}"],
+    yield (
+        "carousel",
+        _rule(
+            [
+                f".carousel.carousel-{name} .carousel-control",
+                f".carousel.carousel-{name} .carousel-caption",
+                f".carousel.carousel-{name} .carousel-indicators li",
+            ],
+            [f"color: {base}", f"border-color: {base}"],
+        ),
     )
-    yield "carousel", _rule(
-        [
-            f".carousel.carousel-{name} .carousel-indicators li.active",
-            f".carousel.carousel-{name} .carousel-indicators li:active",
-        ],
-        [f"background-color: {base}", f"border-color: {border}"],
+    yield (
+        "carousel",
+        _rule(
+            [
+                f".carousel.carousel-{name} .carousel-indicators li.active",
+                f".carousel.carousel-{name} .carousel-indicators li:active",
+            ],
+            [f"background-color: {base}", f"border-color: {border}"],
+        ),
     )
-    yield "carousel", _rule(
-        [
-            f".carousel.carousel-{name} .carousel-indicators li:focus",
-            f".carousel.carousel-{name} .carousel-indicators li:hover",
-        ],
-        [f"background-color: {border}", f"border-color: {border}"],
+    yield (
+        "carousel",
+        _rule(
+            [
+                f".carousel.carousel-{name} .carousel-indicators li:focus",
+                f".carousel.carousel-{name} .carousel-indicators li:hover",
+            ],
+            [f"background-color: {border}", f"border-color: {border}"],
+        ),
     )
 
     # Dropdown menu.
     menu = f".dropdown-menu.dropdown-menu-{name}"
-    yield "dropdown", _rule(
-        [menu, f"{menu} li > a", f"{menu} li > input", f"{menu} li > button"],
-        [f"color: {text}", f"background-color: {base}", f"border-color: {border}"],
+    yield (
+        "dropdown",
+        _rule(
+            [menu, f"{menu} li > a", f"{menu} li > input", f"{menu} li > button"],
+            [f"color: {text}", f"background-color: {base}", f"border-color: {border}"],
+        ),
     )
-    yield "dropdown", _rule(
-        [
-            f"{menu} li > a:hover",
-            f"{menu} li > a:focus",
-            f"{menu} li > input:hover",
-            f"{menu} li > input:focus",
-            f"{menu} li > button:hover",
-            f"{menu} li > button:focus",
-            f"{menu} .active > a",
-        ],
-        [f"color: {text}", f"background-color: {hover}"],
+    yield (
+        "dropdown",
+        _rule(
+            [
+                f"{menu} li > a:hover",
+                f"{menu} li > a:focus",
+                f"{menu} li > input:hover",
+                f"{menu} li > input:focus",
+                f"{menu} li > button:hover",
+                f"{menu} li > button:focus",
+                f"{menu} .active > a",
+            ],
+            [f"color: {text}", f"background-color: {hover}"],
+        ),
     )
     yield "dropdown", _rule(f"{menu} li.divider", [f"background-color: {border}", f"border-color: {border}"])
 
@@ -786,9 +843,12 @@ def _component_rules(name, color=None):
         label = f".label-{name}" if ships("label") else f".label.label-{name}"
         yield "label", _rule(label, [f"color: {text}", f"background-color: {base}"])
         if color.has_dark_text:
-            yield "label", _rule(
-                [f"a.label.label-{name}:hover", f"a.label.label-{name}:focus"],
-                [f"color: {text}"],
+            yield (
+                "label",
+                _rule(
+                    [f"a.label.label-{name}:hover", f"a.label.label-{name}:focus"],
+                    [f"color: {text}"],
+                ),
             )
 
     # Modal.
@@ -803,9 +863,12 @@ def _component_rules(name, color=None):
 
     # Small box.
     if color.has_dark_text:
-        yield "small-box", _rule(
-            [f".small-box.bg-{name} > .small-box-footer", f".small-box.bg-{name} > .small-box-footer:hover"],
-            [f"color: {text}"],
+        yield (
+            "small-box",
+            _rule(
+                [f".small-box.bg-{name} > .small-box-footer", f".small-box.bg-{name} > .small-box-footer:hover"],
+                [f"color: {text}"],
+            ),
         )
     if color.has_dark_background:
         yield "small-box", _rule(f".small-box.bg-{name} .icon", ["color: rgba(255, 255, 255, 0.15)"])
@@ -814,70 +877,109 @@ def _component_rules(name, color=None):
     # Table rows and cells. Same structure as Bootstrap's contextual table classes.
     if ships("table-row"):
         # Bootstrap's rows: every row, header and footer included, is the pale tint, under the page's text color.
-        yield "table", _rule(
-            [
-                f".table > {section} > tr > {cell}.{name}"
-                for cell in ("td", "th")
-                for section in ("thead", "tbody", "tfoot")
-            ]
-            + [
-                f".table > {section} > tr.{name} > {cell}"
-                for cell in ("td", "th")
-                for section in ("thead", "tbody", "tfoot")
-            ],
-            [f"background-color: {light_accent}"],
+        yield (
+            "table",
+            _rule(
+                [
+                    f".table > {section} > tr > {cell}.{name}"
+                    for cell in ("td", "th")
+                    for section in ("thead", "tbody", "tfoot")
+                ]
+                + [
+                    f".table > {section} > tr.{name} > {cell}"
+                    for cell in ("td", "th")
+                    for section in ("thead", "tbody", "tfoot")
+                ],
+                [f"background-color: {light_accent}"],
+            ),
         )
     else:
         # Header and footer rows take the color itself, and body rows the pale tint.
-        yield "table", _rule(
-            [f".table > {section} > tr > {cell}.{name}" for section in ("thead", "tfoot") for cell in ("td", "th")]
-            + [f".table > {section} > tr.{name} > {cell}" for section in ("thead", "tfoot") for cell in ("td", "th")],
-            [f"color: {text}", f"background-color: {base}"],
+        yield (
+            "table",
+            _rule(
+                [f".table > {section} > tr > {cell}.{name}" for section in ("thead", "tfoot") for cell in ("td", "th")]
+                + [
+                    f".table > {section} > tr.{name} > {cell}"
+                    for section in ("thead", "tfoot")
+                    for cell in ("td", "th")
+                ],
+                [f"color: {text}", f"background-color: {base}"],
+            ),
         )
-        yield "table", _rule(
-            [f".table > tbody > tr > {cell}.{name}" for cell in ("td", "th")]
-            + [f".table > tbody > tr.{name} > {cell}" for cell in ("td", "th")],
-            ["color: var(--pdq-table-body-text)", f"background-color: {light_accent}"],
+        yield (
+            "table",
+            _rule(
+                [f".table > tbody > tr > {cell}.{name}" for cell in ("td", "th")]
+                + [f".table > tbody > tr.{name} > {cell}" for cell in ("td", "th")],
+                ["color: var(--pdq-table-body-text)", f"background-color: {light_accent}"],
+            ),
         )
-    yield "table", _rule(
-        [
-            f".table-hover > tbody > tr > td.{name}:hover",
-            f".table-hover > tbody > tr > th.{name}:hover",
-            f".table-hover > tbody > tr.{name}:hover > td",
-            f".table-hover > tbody > tr:hover > .{name}",
-            f".table-hover > tbody > tr.{name}:hover > th",
-        ],
-        [f"background-color: {table_hover}"],
+    yield (
+        "table",
+        _rule(
+            [
+                f".table-hover > tbody > tr > td.{name}:hover",
+                f".table-hover > tbody > tr > th.{name}:hover",
+                f".table-hover > tbody > tr.{name}:hover > td",
+                f".table-hover > tbody > tr:hover > .{name}",
+                f".table-hover > tbody > tr.{name}:hover > th",
+            ],
+            [f"background-color: {table_hover}"],
+        ),
     )
     bordered = f".table-bordered.table-border-{name}"
-    yield "table", _rule(
-        [f"{bordered} > {section} > tr > {cell}" for section in ("thead", "tbody", "tfoot") for cell in ("th", "td")],
-        [f"border: 1px solid {light_accent}"],
+    yield (
+        "table",
+        _rule(
+            [
+                f"{bordered} > {section} > tr > {cell}"
+                for section in ("thead", "tbody", "tfoot")
+                for cell in ("th", "td")
+            ],
+            [f"border: 1px solid {light_accent}"],
+        ),
     )
-    yield "table", _rule(
-        [f"{bordered} > {section} > tr.{name} > {cell}" for section in ("thead", "tfoot") for cell in ("th", "td")]
-        + [f"{bordered} > {section} > tr > {cell}.{name}" for section in ("thead", "tfoot") for cell in ("th", "td")],
-        [f"border: 1px solid {border}"],
+    yield (
+        "table",
+        _rule(
+            [f"{bordered} > {section} > tr.{name} > {cell}" for section in ("thead", "tfoot") for cell in ("th", "td")]
+            + [
+                f"{bordered} > {section} > tr > {cell}.{name}"
+                for section in ("thead", "tfoot")
+                for cell in ("th", "td")
+            ],
+            [f"border: 1px solid {border}"],
+        ),
     )
-    yield "table", _rule(
-        [f"{bordered} > tbody > tr.{name} > {cell}" for cell in ("th", "td")]
-        + [f"{bordered} > tbody > tr > {cell}.{name}" for cell in ("th", "td")],
-        [f"border: 1px solid {base}"],
+    yield (
+        "table",
+        _rule(
+            [f"{bordered} > tbody > tr.{name} > {cell}" for cell in ("th", "td")]
+            + [f"{bordered} > tbody > tr > {cell}.{name}" for cell in ("th", "td")],
+            [f"border: 1px solid {base}"],
+        ),
     )
 
     # Tooltip. The class goes on the element with the tooltip; Bootstrap inserts the tooltip
     # right after it. The tooltip color script also copies the class onto the tooltip itself.
     for direction in ("top", "right", "bottom", "left"):
-        yield "tooltip", _rule(
-            [
-                f".tooltip-{name} + .tooltip.{direction} > .tooltip-arrow",
-                f".tooltip.tooltip-{name}.{direction} > .tooltip-arrow",
-            ],
-            [f"border-{direction}-color: {base}"],
+        yield (
+            "tooltip",
+            _rule(
+                [
+                    f".tooltip-{name} + .tooltip.{direction} > .tooltip-arrow",
+                    f".tooltip.tooltip-{name}.{direction} > .tooltip-arrow",
+                ],
+                [f"border-{direction}-color: {base}"],
+            ),
         )
-    yield "tooltip", _rule(
-        [f".tooltip-{name} + .tooltip > .tooltip-inner", f".tooltip.tooltip-{name} > .tooltip-inner"],
-        [f"color: {text}", f"background-color: {base}"],
+    yield (
+        "tooltip",
+        _rule(
+            [f".tooltip-{name} + .tooltip > .tooltip-inner", f".tooltip.tooltip-{name} > .tooltip-inner"],
+            [f"color: {text}", f"background-color: {base}"],
+        ),
     )
 
 
