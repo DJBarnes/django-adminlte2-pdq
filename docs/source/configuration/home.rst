@@ -169,4 +169,3 @@ mode. The value is used as given, so it can be any skin class.
 Example::
 
     ADMINLTE2_SKIN_CLASS_DARK = 'skin-purple-dark'
-

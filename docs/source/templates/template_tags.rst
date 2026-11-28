@@ -398,4 +398,3 @@ should be used.
 .. code:: html+django
 
     {% user_image_initials user=request.user size=45 class_name="img-circle" %}
-

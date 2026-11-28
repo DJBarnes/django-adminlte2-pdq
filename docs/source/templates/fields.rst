@@ -349,4 +349,3 @@ Setting datalist and range_min_max in a View class
         'name':'my_fancy_datalist',
         'data': [5, 7, 9],
     }
-
