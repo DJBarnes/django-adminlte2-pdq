@@ -183,8 +183,9 @@ class AppSettings:
     # 403 and 404 handling.
     REDIRECT_TO_HOME_ON_403 = Setting(True)
     REDIRECT_TO_HOME_ON_404 = Setting(True)
-    STRICT_POLICY_SERVE_403_FUZZY_WHITELIST = Setting([], tuple)
-    STRICT_POLICY_SERVE_404_FUZZY_WHITELIST = Setting([], tuple)
+    # Under every policy, despite the old names.
+    SERVE_403_FUZZY_WHITELIST = Setting([], tuple, old_name="ADMINLTE2_STRICT_POLICY_SERVE_403_FUZZY_WHITELIST")
+    SERVE_404_FUZZY_WHITELIST = Setting([], tuple, old_name="ADMINLTE2_STRICT_POLICY_SERVE_404_FUZZY_WHITELIST")
     RESPONSE_403_DEBUG_MESSAGE = Setting(DEFAULT_RESPONSE_403_DEBUG_MESSAGE, _message)
     RESPONSE_403_PRODUCTION_MESSAGE = Setting(DEFAULT_NOT_FOUND_MESSAGE, _message)
     RESPONSE_404_DEBUG_MESSAGE = Setting("AdminLtePdq Warning: The page you were looking for does not exist.", _message)

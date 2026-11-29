@@ -17,6 +17,13 @@ Action Needed When Upgrading
   ``@override_settings(ADMINLTE2_USE_STRICT_POLICY=True)``. A whitelist setting
   needs its policy, as in ``settings.py``. See :doc:`testing`.
 
+* **Deprecated: ADMINLTE2_STRICT_POLICY_SERVE_403_FUZZY_WHITELIST and
+  ADMINLTE2_STRICT_POLICY_SERVE_404_FUZZY_WHITELIST.** They apply under every
+  policy, not only the strict policy, so they are now
+  ``ADMINLTE2_SERVE_403_FUZZY_WHITELIST`` and
+  ``ADMINLTE2_SERVE_404_FUZZY_WHITELIST``. The old names still work, with a
+  ``DeprecationWarning``, and will be removed in 0.5.0.
+
 * **Deprecated: adminlte2_pdq.constants.** Its names still work, return the
   current value, and raise a ``DeprecationWarning`` that names the
   replacement in ``adminlte2_pdq.app_settings``. It will be removed in 0.5.0,

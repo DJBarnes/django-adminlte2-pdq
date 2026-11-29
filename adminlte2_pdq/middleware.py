@@ -88,9 +88,7 @@ class AuthMiddleware:
                 # Is a special route where 404s are okay
                 self.is_special_route(view_data)
                 # Verify if whitelisted route
-                or self.path_starts_with_whitelist_entry(
-                    view_data["path"], app_settings.STRICT_POLICY_SERVE_404_FUZZY_WHITELIST
-                )
+                or self.path_starts_with_whitelist_entry(view_data["path"], app_settings.SERVE_404_FUZZY_WHITELIST)
             ):
                 raise Http404()
 
@@ -167,7 +165,7 @@ class AuthMiddleware:
 
             # Determine if path is 403 fuzzy whitelisted.
             path_is_403_fuzzy_whitelisted = self.path_starts_with_whitelist_entry(
-                view_data["path"], app_settings.STRICT_POLICY_SERVE_403_FUZZY_WHITELIST
+                view_data["path"], app_settings.SERVE_403_FUZZY_WHITELIST
             )
             # If the path should skip 403 checking.
             if path_is_403_fuzzy_whitelisted or not app_settings.REDIRECT_TO_HOME_ON_403:

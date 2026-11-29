@@ -99,7 +99,7 @@ them narrow, and test them like any other access rule.
 * Under the login required and strict policies, anonymous users get the same
   response for every URL that requires login, whether or not it exists: a
   redirect to the login page. Paths in
-  ``ADMINLTE2_STRICT_POLICY_SERVE_404_FUZZY_WHITELIST`` are the exception,
+  ``ADMINLTE2_SERVE_404_FUZZY_WHITELIST`` are the exception,
   because they always get Django's 404 response.
 * Under the loose policy, pages are public, so a URL that exists loads and an
   unknown URL is redirected or returns a 404.

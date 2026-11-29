@@ -61,7 +61,7 @@ class StrictMode403HandlingTestCase(MiddlewareBaseTestCase):
 @override_settings(DEBUG=True)
 @override_settings(ADMINLTE2_USE_LOGIN_REQUIRED=True)
 @override_settings(ADMINLTE2_USE_STRICT_POLICY=True)
-@override_settings(ADMINLTE2_STRICT_POLICY_SERVE_403_FUZZY_WHITELIST=SERVE_403_FUZZY_WHITELIST)
+@override_settings(ADMINLTE2_SERVE_403_FUZZY_WHITELIST=SERVE_403_FUZZY_WHITELIST)
 class Serve403FuzzyWhitelistTestCase(MiddlewareBaseTestCase):
     """Urls in the serve-403 fuzzy whitelist get a 403 response instead of a redirect home."""
 

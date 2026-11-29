@@ -441,7 +441,7 @@ it will do the default Django 404 action by just raising a ``Http404`` error
 and allowing Django to handle it.
 
 The special setting that allows you to just raise a ``Http404`` error
-is called ``ADMINLTE2_STRICT_POLICY_SERVE_404_FUZZY_WHITELIST``.
+is called ``ADMINLTE2_SERVE_404_FUZZY_WHITELIST``.
 This setting can be added to ``settings.py`` and must contain a list of
 "starts with" patterns that should always be treated as actual 404s vs redirects
 to the home page. This is good for requests that might come directly from a
@@ -453,7 +453,7 @@ home page for what should actually be a basic 404 response.
 
     .. code:: python
 
-        ADMINLTE2_STRICT_POLICY_SERVE_404_FUZZY_WHITELIST = [
+        ADMINLTE2_SERVE_404_FUZZY_WHITELIST = [
             "/.well-known/appspecific/com.chrome.devtools.json",
         ]
 
@@ -510,7 +510,7 @@ where the user can see the message.
 
 For 403s, there is another special setting that allows you to just raise a
 ``PermissionDenied`` error instead of having the package handle it. The setting
-is called ``ADMINLTE2_STRICT_POLICY_SERVE_403_FUZZY_WHITELIST``.
+is called ``ADMINLTE2_SERVE_403_FUZZY_WHITELIST``.
 This setting can be added to ``settings.py`` and must contain a list of
 "starts with" patterns that should always be treated as actual 403s vs redirects
 to the home page.
@@ -527,7 +527,7 @@ the built-in 403 handling.
 
     .. code:: python
 
-        ADMINLTE2_STRICT_POLICY_SERVE_403_FUZZY_WHITELIST = [
+        ADMINLTE2_SERVE_403_FUZZY_WHITELIST = [
             "/api/",
         ]
 
@@ -547,7 +547,7 @@ with the following setting:
 .. note::
 
     With the built-in handling off, or for a path in
-    ``ADMINLTE2_STRICT_POLICY_SERVE_403_FUZZY_WHITELIST``, a user without the
+    ``ADMINLTE2_SERVE_403_FUZZY_WHITELIST``, a user without the
     permissions gets Django's ``PermissionDenied`` (a 403 response) for views
     without a decorator or mixin, and for views with ``PermissionRequiredMixin``.
     The ``permission_required`` and ``permission_required_one`` decorators
@@ -590,7 +590,7 @@ an unknown URL is sent to the login page, the same as for a page that exists,
 and sees no message. After logging in, the user is sent to the requested URL
 and gets the 404 handling. This also applies when
 ``ADMINLTE2_REDIRECT_TO_HOME_ON_404`` is ``False``. Static files, media files,
-and ``ADMINLTE2_STRICT_POLICY_SERVE_404_FUZZY_WHITELIST`` paths always get
+and ``ADMINLTE2_SERVE_404_FUZZY_WHITELIST`` paths always get
 Django's 404 response.
 
 For every message setting and its default, see

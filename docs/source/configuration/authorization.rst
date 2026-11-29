@@ -205,12 +205,18 @@ Example::
     ADMINLTE2_REDIRECT_TO_HOME_ON_404 = False
 
 
-ADMINLTE2_STRICT_POLICY_SERVE_404_FUZZY_WHITELIST
--------------------------------------------------
+ADMINLTE2_SERVE_404_FUZZY_WHITELIST
+-----------------------------------
 
 A list of path prefixes that always get Django's 404 response instead of the
 redirect to the home page. Static files, media files, websocket paths, and the
-favicon already get Django's 404 response.
+favicon already get Django's 404 response. It applies under every policy.
+
+.. note::
+
+    Before version 0.4.0, this setting was called
+    ``ADMINLTE2_STRICT_POLICY_SERVE_404_FUZZY_WHITELIST``. The old name still
+    works, with a deprecation warning, and will be removed in 0.5.0.
 
 Entries are paths, so they start with ``/``.
 
@@ -219,7 +225,7 @@ Entries are paths, so they start with ``/``.
 
 Example::
 
-    ADMINLTE2_STRICT_POLICY_SERVE_404_FUZZY_WHITELIST = [
+    ADMINLTE2_SERVE_404_FUZZY_WHITELIST = [
         "/.well-known/appspecific/com.chrome.devtools.json",
     ]
 
@@ -243,13 +249,19 @@ Example::
     ADMINLTE2_REDIRECT_TO_HOME_ON_403 = False
 
 
-ADMINLTE2_STRICT_POLICY_SERVE_403_FUZZY_WHITELIST
--------------------------------------------------
+ADMINLTE2_SERVE_403_FUZZY_WHITELIST
+-----------------------------------
 
 A list of path prefixes where a failed permission check raises
 ``PermissionDenied`` instead of redirecting to the home page. Use this for
 sections that handle permissions themselves, such as an API that returns
-JSON errors.
+JSON errors. It applies under every policy.
+
+.. note::
+
+    Before version 0.4.0, this setting was called
+    ``ADMINLTE2_STRICT_POLICY_SERVE_403_FUZZY_WHITELIST``. The old name still
+    works, with a deprecation warning, and will be removed in 0.5.0.
 
 For views with the ``permission_required`` or ``permission_required_one``
 decorator, pass ``raise_exception=True`` to the decorator to get the 403;
@@ -262,7 +274,7 @@ Entries are paths, so they start with ``/``.
 
 Example::
 
-    ADMINLTE2_STRICT_POLICY_SERVE_403_FUZZY_WHITELIST = ["/api/"]
+    ADMINLTE2_SERVE_403_FUZZY_WHITELIST = ["/api/"]
 
 
 ADMINLTE2_RESPONSE_404_DEBUG_MESSAGE

@@ -9,6 +9,7 @@ from pathlib import Path
 
 # Third-Party Imports.
 from django.apps import apps
+from django.conf import settings
 from django.core.exceptions import ImproperlyConfigured
 from django.test import SimpleTestCase, override_settings
 
@@ -148,6 +149,25 @@ class SettingTestCase(SimpleTestCase):
         """With neither name set, the default is used."""
         self.assertEqual("adminlte2_pdq:register", app_settings.REGISTER_ROUTE)
 
+    def test__renamed__serve_fuzzy_whitelists(self):
+        """The 403 and 404 fuzzy whitelists' old names, with STRICT_POLICY in them, still work, with a deprecation
+        warning. The new name wins when both are set."""
+        for code in ("403", "404"):
+            new, old = (
+                f"ADMINLTE2_SERVE_{code}_FUZZY_WHITELIST",
+                f"ADMINLTE2_STRICT_POLICY_SERVE_{code}_FUZZY_WHITELIST",
+            )
+            attribute = f"SERVE_{code}_FUZZY_WHITELIST"
+            with self.subTest(setting=new):
+                with override_settings(**{old: ["/old/"]}):
+                    # Only the old name is set: the test project sets the new name for the 404 whitelist.
+                    if hasattr(settings, new):
+                        delattr(settings, new)
+                    with self.assertWarnsMessage(DeprecationWarning, f"Rename it to {new}"):
+                        self.assertEqual(("/old/",), getattr(app_settings, attribute))
+                with override_settings(**{old: ["/old/"], new: ["/new/"]}):
+                    self.assertEqual(("/new/",), getattr(app_settings, attribute))
+
     @override_settings(ADMINLTE2_RESPONSE_404_DEBUG_MESSAGE="  Not here.  ")
     def test__message_is_stripped(self):
         """Message settings don't keep surrounding whitespace."""
@@ -234,11 +254,11 @@ class DocumentedSettingsTestCase(SimpleTestCase):
         documented = {
             name for page in CONFIGURATION_DOCS.glob("*.rst") for name in heading.findall(page.read_text("utf-8"))
         }
-        settings = {value.setting_name for value in vars(AppSettings).values() if isinstance(value, Setting)}
+        setting_names = {value.setting_name for value in vars(AppSettings).values() if isinstance(value, Setting)}
 
         self.assertTrue(documented, f"No settings found in {CONFIGURATION_DOCS}.")
-        self.assertEqual(set(), settings - documented, "These settings aren't documented.")
-        self.assertEqual(set(), documented - settings, "These documented settings don't exist.")
+        self.assertEqual(set(), setting_names - documented, "These settings aren't documented.")
+        self.assertEqual(set(), documented - setting_names, "These documented settings don't exist.")
 
 
 class SettingsReadThroughAppSettingsTestCase(SimpleTestCase):

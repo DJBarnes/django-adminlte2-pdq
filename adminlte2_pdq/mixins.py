@@ -138,7 +138,7 @@ class PermissionRequiredMixin(_LoginNextMixin, DjangoPermissionRequiredMixin):
             # Failed permission checks.
             # Determine if path is 403 fuzzy whitelisted.
             path_is_403_fuzzy_whitelisted = self.path_starts_with_whitelist_entry(
-                request.path, app_settings.STRICT_POLICY_SERVE_403_FUZZY_WHITELIST
+                request.path, app_settings.SERVE_403_FUZZY_WHITELIST
             )
             # If the path should skip 403 handling, use default, otherwise, redirect to home
             if path_is_403_fuzzy_whitelisted or not app_settings.REDIRECT_TO_HOME_ON_403:
