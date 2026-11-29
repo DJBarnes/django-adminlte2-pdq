@@ -1,7 +1,14 @@
-"""Django AdminLTE2 default Sidebar menu."""
+"""Django AdminLTE2 default Sidebar menu.
 
-# Third-Party Imports.
-from django.conf import settings
+The sidebar and the demo pages use get_default_menu() and get_css_menu(), which use the home route from the current
+settings. MENU and CSS_MENU have the home route from when this module was imported.
+"""
+
+# System Imports.
+import copy
+
+# Internal Imports.
+from adminlte2_pdq.app_settings import app_settings
 
 
 # Default Menu
@@ -12,7 +19,7 @@ MENU = [
         "text": "Home",
         "nodes": [
             {
-                "route": getattr(settings, "ADMINLTE2_HOME_ROUTE", "adminlte2_pdq:home"),
+                "route": app_settings.HOME_ROUTE,
                 "text": "Dashboard",
                 "icon": "fa fa-dashboard",
             },
@@ -70,7 +77,7 @@ CSS_MENU = [
         "text": "Home",
         "nodes": [
             {
-                "route": getattr(settings, "ADMINLTE2_HOME_ROUTE", "adminlte2_pdq:home"),
+                "route": app_settings.HOME_ROUTE,
                 "text": "Dashboard",
                 "icon": "fa fa-dashboard",
             },
@@ -165,3 +172,20 @@ CSS_MENU = [
         ],
     },
 ]
+
+
+def _with_home_route(menu):
+    """A copy of the menu, with its first link, the home page, set to the current ADMINLTE2_HOME_ROUTE."""
+    menu = copy.deepcopy(menu)
+    menu[0]["nodes"][0]["route"] = app_settings.HOME_ROUTE
+    return menu
+
+
+def get_default_menu():
+    """The default sidebar menu, used when the project doesn't set ADMINLTE2_MENU."""
+    return _with_home_route(MENU)
+
+
+def get_css_menu():
+    """The menu of the demo CSS pages."""
+    return _with_home_route(CSS_MENU)

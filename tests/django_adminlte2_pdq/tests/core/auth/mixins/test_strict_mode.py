@@ -4,7 +4,6 @@ Tests for Mixin login in project "strict" authentication mode.
 
 # System Imports.
 import warnings
-from unittest.mock import patch
 
 # Third-Party Imports.
 from django.contrib.auth import get_user_model
@@ -13,6 +12,7 @@ from django.test import override_settings
 from pytest import warns
 
 # Internal Imports.
+from adminlte2_pdq.app_settings import app_settings
 from .base_test_case import BaseMixinTextCase
 
 
@@ -21,35 +21,21 @@ UserModel = get_user_model()
 
 
 @override_settings(DEBUG=True)
-@patch("adminlte2_pdq.middleware.LOGIN_REQUIRED", True)
-@patch("adminlte2_pdq.middleware.STRICT_POLICY", True)
+@override_settings(ADMINLTE2_USE_LOGIN_REQUIRED=True)
+@override_settings(ADMINLTE2_USE_STRICT_POLICY=True)
 class TestStrictAuthenticationMixins(BaseMixinTextCase):
     """Runtime test execution of mixins under "Strict" mode."""
 
-    def test__verify_patch_settings(self):
-        """Sanity check tests, to make sure settings are set as intended, even if other tests fail."""
+    def test__policy_settings(self):
+        """The policy settings are as the test case sets them, even if other tests fail."""
 
-        # NOTE: The heavy lifting of these tests is done in the middleware.
-        # Therefore the patch that is used needs to target the imports in the middleware.
-        # Import from the middleware to verify that the patch works as intended.
-        # Settings do not need to be overridden because every setting is first converted
-        # to a constant. So, we only need to patch the constant in the middleware.
-
-        # Verify values imported from middleware.py file.
-        from adminlte2_pdq.middleware import (
-            LOGIN_REQUIRED,
-            STRICT_POLICY,
-            LOGIN_EXEMPT_WHITELIST,
-            STRICT_POLICY_WHITELIST,
-        )
-
-        self.assertTrue(LOGIN_REQUIRED)
-        self.assertTrue(STRICT_POLICY)
-        self.assertEqual(7, len(LOGIN_EXEMPT_WHITELIST))
-        self.assertEqual(26, len(STRICT_POLICY_WHITELIST))  # 10 routes, and the package's 16 pages.
+        self.assertTrue(app_settings.login_required)
+        self.assertTrue(app_settings.strict_policy)
+        self.assertEqual(7, len(app_settings.login_exempt_whitelist))
+        self.assertEqual(26, len(app_settings.strict_policy_whitelist))  # 10 routes, and the package's 16 pages.
 
     @override_settings(DEBUG=False)
-    @patch("adminlte2_pdq.middleware.REDIRECT_TO_HOME_ON_403", False)
+    @override_settings(ADMINLTE2_REDIRECT_TO_HOME_ON_403=False)
     def test__no_decorators__redirect_on_403_turned_off(self):
         """Test for view with perms, in project "Strict" mode
         and the redirect on 403 setting is set to False.
@@ -127,8 +113,8 @@ class TestStrictAuthenticationMixins(BaseMixinTextCase):
 
 
 @override_settings(DEBUG=True)
-@patch("adminlte2_pdq.middleware.LOGIN_REQUIRED", True)
-@patch("adminlte2_pdq.middleware.STRICT_POLICY", True)
+@override_settings(ADMINLTE2_USE_LOGIN_REQUIRED=True)
+@override_settings(ADMINLTE2_USE_STRICT_POLICY=True)
 class TestStrictAuthenticationMixinsWithLogicBleed(BaseMixinTextCase):
     """Tests to make sure mixin logic doesn't bleed into each other.
 
@@ -147,27 +133,13 @@ class TestStrictAuthenticationMixinsWithLogicBleed(BaseMixinTextCase):
         directs as expected, then it's probably fine? Not sure if there's a better way...
     """
 
-    def test__verify_patch_settings(self):
-        """Sanity check tests, to make sure settings are set as intended, even if other tests fail."""
+    def test__policy_settings(self):
+        """The policy settings are as the test case sets them, even if other tests fail."""
 
-        # NOTE: The heavy lifting of these tests is done in the middleware.
-        # Therefore the patch that is used needs to target the imports in the middleware.
-        # Import from the middleware to verify that the patch works as intended.
-        # Settings do not need to be overridden because every setting is first converted
-        # to a constant. So, we only need to patch the constant in the middleware.
-
-        # Verify values imported from middleware.py file.
-        from adminlte2_pdq.middleware import (
-            LOGIN_REQUIRED,
-            STRICT_POLICY,
-            LOGIN_EXEMPT_WHITELIST,
-            STRICT_POLICY_WHITELIST,
-        )
-
-        self.assertTrue(LOGIN_REQUIRED)
-        self.assertTrue(STRICT_POLICY)
-        self.assertEqual(7, len(LOGIN_EXEMPT_WHITELIST))
-        self.assertEqual(26, len(STRICT_POLICY_WHITELIST))  # 10 routes, and the package's 16 pages.
+        self.assertTrue(app_settings.login_required)
+        self.assertTrue(app_settings.strict_policy)
+        self.assertEqual(7, len(app_settings.login_exempt_whitelist))
+        self.assertEqual(26, len(app_settings.strict_policy_whitelist))  # 10 routes, and the package's 16 pages.
 
     def test__bleeding_anonymous_with_permissions(self):
         """Bleeding tests for allow_anonymous_access mixin, in project "Strict" mode."""
@@ -446,8 +418,8 @@ class TestStrictAuthenticationMixinsWithLogicBleed(BaseMixinTextCase):
 
 
 @override_settings(DEBUG=True)
-@patch("adminlte2_pdq.middleware.LOGIN_REQUIRED", True)
-@patch("adminlte2_pdq.middleware.STRICT_POLICY", True)
+@override_settings(ADMINLTE2_USE_LOGIN_REQUIRED=True)
+@override_settings(ADMINLTE2_USE_STRICT_POLICY=True)
 class TestStrictAuthenticationMixinsWithOverlap(BaseMixinTextCase):
     """Tests for overlapping mixin use.
 
@@ -581,8 +553,8 @@ class TestStrictAuthenticationMixinsWithOverlap(BaseMixinTextCase):
 
 
 @override_settings(DEBUG=False)
-@patch("adminlte2_pdq.middleware.LOGIN_REQUIRED", True)
-@patch("adminlte2_pdq.middleware.STRICT_POLICY", True)
+@override_settings(ADMINLTE2_USE_LOGIN_REQUIRED=True)
+@override_settings(ADMINLTE2_USE_STRICT_POLICY=True)
 class TestStrictAuthenticationMixinsWithLogicBleedInProduction(BaseMixinTextCase):
     """Tests to make sure mixin logic doesn't bleed into each other.
 
@@ -601,27 +573,13 @@ class TestStrictAuthenticationMixinsWithLogicBleedInProduction(BaseMixinTextCase
         directs as expected, then it's probably fine? Not sure if there's a better way...
     """
 
-    def test__verify_patch_settings(self):
-        """Sanity check tests, to make sure settings are set as intended, even if other tests fail."""
+    def test__policy_settings(self):
+        """The policy settings are as the test case sets them, even if other tests fail."""
 
-        # NOTE: The heavy lifting of these tests is done in the middleware.
-        # Therefore the patch that is used needs to target the imports in the middleware.
-        # Import from the middleware to verify that the patch works as intended.
-        # Settings do not need to be overridden because every setting is first converted
-        # to a constant. So, we only need to patch the constant in the middleware.
-
-        # Verify values imported from middleware.py file.
-        from adminlte2_pdq.middleware import (
-            LOGIN_REQUIRED,
-            STRICT_POLICY,
-            LOGIN_EXEMPT_WHITELIST,
-            STRICT_POLICY_WHITELIST,
-        )
-
-        self.assertTrue(LOGIN_REQUIRED)
-        self.assertTrue(STRICT_POLICY)
-        self.assertEqual(7, len(LOGIN_EXEMPT_WHITELIST))
-        self.assertEqual(26, len(STRICT_POLICY_WHITELIST))  # 10 routes, and the package's 16 pages.
+        self.assertTrue(app_settings.login_required)
+        self.assertTrue(app_settings.strict_policy)
+        self.assertEqual(7, len(app_settings.login_exempt_whitelist))
+        self.assertEqual(26, len(app_settings.strict_policy_whitelist))  # 10 routes, and the package's 16 pages.
 
     def test__bleeding_conflicting_permissions__in_production(self):
         """Bleeding tests for allow_without_permissions mixin, in project "Strict" mode in production."""

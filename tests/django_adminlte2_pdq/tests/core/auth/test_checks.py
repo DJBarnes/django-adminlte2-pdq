@@ -3,7 +3,6 @@ Tests for the package's system checks.
 """
 
 # System Imports.
-from unittest.mock import patch
 
 # Third-Party Imports.
 from django.conf import settings
@@ -39,7 +38,7 @@ class ViewsDefinePermissionsCheckTestCase(SimpleTestCase):
         """Only views that explicitly require permissions are checked."""
         self.assertEqual(BROKEN_VIEWS, _flagged_view_names(check_views_define_permissions(None)))
 
-    @patch("adminlte2_pdq.middleware.STRICT_POLICY", True)
+    @override_settings(ADMINLTE2_USE_STRICT_POLICY=True)
     def test__strict_mode(self):
         """In strict mode, views without a decorator or mixin also need permissions, function and class based.
 
@@ -68,7 +67,7 @@ class ViewsDefinePermissionsCheckTestCase(SimpleTestCase):
         """Without AuthMiddleware the check does nothing."""
         self.assertEqual([], check_views_define_permissions(None))
 
-    @patch("adminlte2_pdq.middleware.STRICT_POLICY", True)
+    @override_settings(ADMINLTE2_USE_STRICT_POLICY=True)
     def test__views_are_not_changed(self):
         """The check doesn't set admin_pdq_data on views, as the middleware does during requests."""
         had_data = "admin_pdq_data" in views.StandardView.__dict__

@@ -1,7 +1,7 @@
 """Django AdminLTE2 Admin Control Sidebar"""
 
 from django import template
-from django.conf import settings
+from adminlte2_pdq.app_settings import app_settings
 
 register = template.Library()
 
@@ -20,7 +20,7 @@ def show_control_sidebar_tabs():
     # overridden by the settings
     control_sidebar_tabs = {
         **default_dict,
-        **getattr(settings, "ADMINLTE2_ADMIN_CONTROL_SIDEBAR_TABS", {}),
+        **app_settings.ADMIN_CONTROL_SIDEBAR_TABS,
     }
 
     # Get the number of tabs that should be shown. This sums up the values
@@ -58,11 +58,7 @@ def show_control_sidebar_tabs():
 def show_control_sidebar_recent_activity_tab_pane(context):
     """Show the control sidebar recent activity tab pane"""
 
-    control_sidebar_tabs = getattr(
-        settings,
-        "ADMINLTE2_ADMIN_CONTROL_SIDEBAR_TABS",
-        {},
-    )
+    control_sidebar_tabs = app_settings.ADMIN_CONTROL_SIDEBAR_TABS
 
     show_tab_pane = control_sidebar_tabs.get(
         "SHOW_RECENT_ACTIVITY_TAB",
@@ -83,7 +79,7 @@ def show_control_sidebar_recent_activity_tab_pane(context):
 def show_control_sidebar_settings_tab_pane():
     """Show control sidebar settings tab pane"""
 
-    control_sidebar_tabs = getattr(settings, "ADMINLTE2_ADMIN_CONTROL_SIDEBAR_TABS", {})
+    control_sidebar_tabs = app_settings.ADMIN_CONTROL_SIDEBAR_TABS
 
     show_tab_pane = control_sidebar_tabs.get(
         "SHOW_SETTINGS_TAB",
@@ -104,7 +100,7 @@ def show_control_sidebar_settings_tab_pane():
 def show_control_sidebar_extra_tab_panes():
     """Show control sidebar extra tab panes"""
 
-    control_sidebar_tabs = getattr(settings, "ADMINLTE2_ADMIN_CONTROL_SIDEBAR_TABS", {})
+    control_sidebar_tabs = app_settings.ADMIN_CONTROL_SIDEBAR_TABS
 
     show_tab_pane = control_sidebar_tabs.get(
         "SHOW_EXTRA_TABS",

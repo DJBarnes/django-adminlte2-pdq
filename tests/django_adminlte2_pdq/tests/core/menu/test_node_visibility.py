@@ -7,9 +7,9 @@ setup (the test), the node setting, and the user.
 """
 
 # System Imports.
-from unittest.mock import patch
 
 # Third-party Imports.
+from django.test import override_settings
 
 # Internal Imports.
 from tests.django_adminlte2_pdq.tests.core.menu.base_test_case import N, SidebarMenuBaseTestCase, Y
@@ -165,24 +165,24 @@ class NodeVisibilityTestCase(SidebarMenuBaseTestCase):
         """Loose mode."""
         self.assert_visibility(LOOSE_MODE)
 
-    @patch("adminlte2_pdq.templatetags.sidebar_menu.LOGIN_REQUIRED", True)
+    @override_settings(ADMINLTE2_USE_LOGIN_REQUIRED=True)
     def test__login_required_mode(self):
         """Login-required mode, no whitelists."""
         self.assert_visibility(LOGIN_REQUIRED_MODE)
 
-    @patch("adminlte2_pdq.templatetags.sidebar_menu.LOGIN_REQUIRED", True)
+    @override_settings(ADMINLTE2_USE_LOGIN_REQUIRED=True)
     def test__login_required_mode__login_whitelist(self):
         """Login-required mode, the route in the login whitelist."""
         self.assert_visibility(LOGIN_REQUIRED_MODE__LOGIN_WHITELIST, whitelists=["login"])
 
-    @patch("adminlte2_pdq.templatetags.sidebar_menu.LOGIN_REQUIRED", True)
-    @patch("adminlte2_pdq.templatetags.sidebar_menu.STRICT_POLICY", True)
+    @override_settings(ADMINLTE2_USE_LOGIN_REQUIRED=True)
+    @override_settings(ADMINLTE2_USE_STRICT_POLICY=True)
     def test__strict_mode(self):
         """Strict mode, no whitelists."""
         self.assert_visibility(STRICT_MODE)
 
-    @patch("adminlte2_pdq.templatetags.sidebar_menu.LOGIN_REQUIRED", True)
-    @patch("adminlte2_pdq.templatetags.sidebar_menu.STRICT_POLICY", True)
+    @override_settings(ADMINLTE2_USE_LOGIN_REQUIRED=True)
+    @override_settings(ADMINLTE2_USE_STRICT_POLICY=True)
     def test__strict_mode__login_whitelist(self):
         """Strict mode, the route in the login whitelist.
 
@@ -190,14 +190,14 @@ class NodeVisibilityTestCase(SidebarMenuBaseTestCase):
         """
         self.assert_visibility(STRICT_MODE__LOGIN_WHITELIST, whitelists=["login"])
 
-    @patch("adminlte2_pdq.templatetags.sidebar_menu.LOGIN_REQUIRED", True)
-    @patch("adminlte2_pdq.templatetags.sidebar_menu.STRICT_POLICY", True)
+    @override_settings(ADMINLTE2_USE_LOGIN_REQUIRED=True)
+    @override_settings(ADMINLTE2_USE_STRICT_POLICY=True)
     def test__strict_mode__permission_whitelist(self):
         """Strict mode, the route in the permission whitelist."""
         self.assert_visibility(STRICT_MODE__PERMISSION_WHITELIST, whitelists=["permission"])
 
-    @patch("adminlte2_pdq.templatetags.sidebar_menu.LOGIN_REQUIRED", True)
-    @patch("adminlte2_pdq.templatetags.sidebar_menu.STRICT_POLICY", True)
+    @override_settings(ADMINLTE2_USE_LOGIN_REQUIRED=True)
+    @override_settings(ADMINLTE2_USE_STRICT_POLICY=True)
     def test__strict_mode__both_whitelists(self):
         """Strict mode, the route in both whitelists."""
         self.assert_visibility(STRICT_MODE__BOTH_WHITELISTS, whitelists=["login", "permission"])

@@ -3,7 +3,6 @@ Tests for the routes AuthMiddleware doesn't check: media, websocket, and admin p
 """
 
 # System Imports.
-from unittest.mock import patch
 
 # Third-Party Imports.
 from django.test import override_settings
@@ -14,12 +13,12 @@ from .base_test_case import MiddlewareBaseTestCase
 
 
 @override_settings(DEBUG=True)
-@patch("adminlte2_pdq.middleware.LOGIN_REQUIRED", True)
-@patch("adminlte2_pdq.middleware.STRICT_POLICY", True)
+@override_settings(ADMINLTE2_USE_LOGIN_REQUIRED=True)
+@override_settings(ADMINLTE2_USE_STRICT_POLICY=True)
 class SkippedRoutesTestCase(MiddlewareBaseTestCase):
     """In strict mode, anonymous users can open media and websocket routes, but those routes can't be the site root."""
 
-    @patch("adminlte2_pdq.middleware.MEDIA_ROUTE", "/demo-css/")  # Pretend the demo-css route is a media file.
+    @override_settings(MEDIA_URL="/demo-css/")  # Pretend the demo-css route is a media file.
     def test__media_route(self):
         """A url under the media route loads without login."""
         response = self.client.get(reverse("adminlte2_pdq:demo-css"), follow=True)
@@ -27,7 +26,7 @@ class SkippedRoutesTestCase(MiddlewareBaseTestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "<h1>Demo CSS <small>Home</small></h1>")
 
-    @patch("adminlte2_pdq.middleware.MEDIA_ROUTE", "/")  # Pretend the root url is a media file.
+    @override_settings(MEDIA_URL="/")  # Pretend the root url is a media file.
     def test__media_route_at_site_root(self):
         """A media route of "/" is ignored, so it can't skip the login check for the whole site."""
         response = self.client.get("/", follow=True)
@@ -35,7 +34,7 @@ class SkippedRoutesTestCase(MiddlewareBaseTestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Login")
 
-    @patch("adminlte2_pdq.middleware.WEBSOCKET_ROUTE", "/demo-css/")  # Pretend the demo-css route is a websocket.
+    @override_settings(ADMINLTE2_WEBSOCKET_URL="/demo-css/")  # Pretend the demo-css route is a websocket.
     def test__websocket_route(self):
         """A url under the websocket route loads without login."""
         response = self.client.get(reverse("adminlte2_pdq:demo-css"), follow=True)
@@ -43,7 +42,7 @@ class SkippedRoutesTestCase(MiddlewareBaseTestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "<h1>Demo CSS <small>Home</small></h1>")
 
-    @patch("adminlte2_pdq.middleware.WEBSOCKET_ROUTE", "/")  # Pretend the root url is a websocket.
+    @override_settings(ADMINLTE2_WEBSOCKET_URL="/")  # Pretend the root url is a websocket.
     def test__websocket_route_at_site_root(self):
         """A websocket route of "/" is ignored, so it can't skip the login check for the whole site."""
         response = self.client.get("/", follow=True)

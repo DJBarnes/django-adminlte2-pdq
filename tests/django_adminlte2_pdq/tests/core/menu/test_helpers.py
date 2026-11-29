@@ -297,8 +297,10 @@ class SidebarMenuHelpersTestCase(SidebarMenuBaseTestCase):
                 with self.subTest(whitelist=whitelist, node=name):
                     node = {"text": "Sample2", "icon": "fa fa-building", **settings}
 
-                    with patch(f"adminlte2_pdq.templatetags.sidebar_menu.{exact_setting}", exact), patch(
-                        f"adminlte2_pdq.templatetags.sidebar_menu.{fuzzy_setting}", fuzzy
+                    # The strict policy allows both whitelists.
+                    with override_settings(
+                        ADMINLTE2_USE_STRICT_POLICY=True,
+                        **{f"ADMINLTE2_{exact_setting}": exact, f"ADMINLTE2_{fuzzy_setting}": fuzzy},
                     ):
                         self.assertEqual(expected, getattr(sidebar_menu, function)(node))
 

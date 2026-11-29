@@ -5,7 +5,6 @@ See base_test_case.py for the views, the users, and how each cell is checked.
 """
 
 # System Imports.
-from unittest.mock import patch
 
 # Third-Party Imports.
 from django.test import override_settings
@@ -53,8 +52,8 @@ LOOSE_MODE = {
 class LooseModeAccessTestCase(AccessTestCase):
     """View access in loose mode."""
 
-    @patch("adminlte2_pdq.middleware.LOGIN_REQUIRED", False)
-    @patch("adminlte2_pdq.middleware.STRICT_POLICY", False)
+    @override_settings(ADMINLTE2_USE_LOGIN_REQUIRED=False)
+    @override_settings(ADMINLTE2_USE_STRICT_POLICY=False)
     def test__loose_mode(self):
         """Loose mode."""
         self.assert_access(
@@ -74,26 +73,14 @@ class LooseModeAccessTestCase(AccessTestCase):
         self.assertEqual([], getattr(settings, "ADMINLTE2_LOGIN_EXEMPT_WHITELIST", []))
         self.assertEqual([], getattr(settings, "ADMINLTE2_STRICT_POLICY_WHITELIST", []))
 
-    @patch("adminlte2_pdq.middleware.LOGIN_REQUIRED", False)
-    @patch("adminlte2_pdq.middleware.STRICT_POLICY", False)
     def test__loose_mode__login_required_view_in_login_whitelist(self):
-        """A login_required view can't also be in the login whitelist, exact or fuzzy."""
-        whitelists = {
-            "exact": (
-                "adminlte2_pdq.middleware.LOGIN_EXEMPT_WHITELIST",
-                ["adminlte2_pdq_tests:function-login-required", "adminlte2_pdq_tests:class-login-required"],
-            ),
-            "fuzzy": (
-                "adminlte2_pdq.middleware.LOGIN_EXEMPT_FUZZY_WHITELIST",
-                ("/tests/function/login/", "/tests/class/login/"),
-            ),
-        }
+        """A login_required view can't be in the login whitelist. In loose mode, a project can't set the login
+        whitelists, but the package's own routes are in it: here, the register route points at the view."""
         users = self._create_table_users()
-        for form, (setting, value) in whitelists.items():
-            with patch(setting, value):
-                for view_type in VIEW_TYPES:
-                    for user_name, user in users.items():
-                        with self.subTest(view=f"{view_type} view, login_required", user=user_name, whitelists=form):
-                            self.assert_outcome(
-                                view_type, "login_required", user, E, [], "login_required_and_login_whitelist"
-                            )
+        for view_type in VIEW_TYPES:
+            with override_settings(ADMINLTE2_REGISTER_ROUTE=f"adminlte2_pdq_tests:{view_type}-login-required"):
+                for user_name, user in users.items():
+                    with self.subTest(view=f"{view_type} view, login_required", user=user_name):
+                        self.assert_outcome(
+                            view_type, "login_required", user, E, [], "login_required_and_login_whitelist"
+                        )

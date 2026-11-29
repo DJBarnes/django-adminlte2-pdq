@@ -12,7 +12,6 @@ from django.test import RequestFactory
 from django_expanded_test_cases import IntegrationTestCase
 
 # Internal Imports.
-from adminlte2_pdq.constants import LOGIN_EXEMPT_WHITELIST, STRICT_POLICY_WHITELIST
 
 
 # Module Variables.
@@ -25,8 +24,6 @@ WHITELIST_VIEWS = [
     "adminlte2_pdq_tests:function-one-permission-required",
     "adminlte2_pdq_tests:function-full-permissions-required",
 ]
-LOGIN_WHITELIST_VIEWS = LOGIN_EXEMPT_WHITELIST + WHITELIST_VIEWS
-PERM_WHITELIST_VIEWS = STRICT_POLICY_WHITELIST + WHITELIST_VIEWS
 
 
 class BaseDecoratorTestCase(IntegrationTestCase):

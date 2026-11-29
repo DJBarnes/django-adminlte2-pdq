@@ -3,7 +3,6 @@ Tests for rendering the sidebar menu.
 """
 
 # System Imports.
-from unittest.mock import patch
 
 # Third-party Imports.
 from django.template import Template, Context
@@ -303,8 +302,8 @@ class SidebarRenderTestCase(SidebarMenuBaseTestCase):
         self.assertEqual(2, rendered_template.count('<li class="treeview active">'))
         self.assertEqual(2, rendered_template.count('<ul class="treeview-menu" style="display: block;">'))
 
-    @patch("adminlte2_pdq.templatetags.sidebar_menu.LOGIN_REQUIRED", True)
-    @patch("adminlte2_pdq.templatetags.sidebar_menu.STRICT_POLICY", True)
+    @override_settings(ADMINLTE2_USE_LOGIN_REQUIRED=True)
+    @override_settings(ADMINLTE2_USE_STRICT_POLICY=True)
     def test__render_tree__anchor_links(self):
         """In strict mode, a tree of anchor links is shown to the users who can open the tree's page, and the links
         still point to the anchors. A tree without a page of its own has no page to check them against."""
@@ -334,8 +333,8 @@ class SidebarRenderTestCase(SidebarMenuBaseTestCase):
                 )
                 self.assertNotIn("No Page", rendered_template)
 
-    @patch("adminlte2_pdq.templatetags.sidebar_menu.LOGIN_REQUIRED", True)
-    @patch("adminlte2_pdq.templatetags.sidebar_menu.STRICT_POLICY", True)
+    @override_settings(ADMINLTE2_USE_LOGIN_REQUIRED=True)
+    @override_settings(ADMINLTE2_USE_STRICT_POLICY=True)
     def test__render_tree__root_and_link_access(self):
         """In strict mode, a tree's root and the links inside it are shown only to the users who can open them."""
         # The sample2 root needs one of the add, change, or delete permission permissions, and the link inside the tree
@@ -371,8 +370,8 @@ class SidebarRenderTestCase(SidebarMenuBaseTestCase):
                 self.assertEqual(not expected["tree"] and expected["root link"], plain_link in rendered_template)
                 self.assertEqual(expected["tree"] or expected["root link"], "My Tree" in rendered_template)
 
-    @patch("adminlte2_pdq.templatetags.sidebar_menu.LOGIN_REQUIRED", True)
-    @patch("adminlte2_pdq.templatetags.sidebar_menu.STRICT_POLICY", True)
+    @override_settings(ADMINLTE2_USE_LOGIN_REQUIRED=True)
+    @override_settings(ADMINLTE2_USE_STRICT_POLICY=True)
     def test__render_tree__nested_tree_root_only(self):
         """In strict mode, a nested tree whose root is the only thing the user can open keeps its outer tree shown,
         with the nested tree's root as a plain link."""

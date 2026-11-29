@@ -5,7 +5,6 @@ See base_test_case.py for the views, the users, and how each cell is checked.
 """
 
 # System Imports.
-from unittest.mock import patch
 
 # Third-Party Imports.
 from django.test import override_settings
@@ -67,7 +66,7 @@ LOGIN_REQUIRED_MODE__LOGIN_WHITELIST = {
 class LoginRequiredModeAccessTestCase(AccessTestCase):
     """View access in login-required mode."""
 
-    @patch("adminlte2_pdq.middleware.LOGIN_REQUIRED", True)
+    @override_settings(ADMINLTE2_USE_LOGIN_REQUIRED=True)
     def test__login_required_mode(self):
         """Login-required mode, no whitelists."""
         self.assert_access(
@@ -78,7 +77,7 @@ class LoginRequiredModeAccessTestCase(AccessTestCase):
             },
         )
 
-    @patch("adminlte2_pdq.middleware.LOGIN_REQUIRED", True)
+    @override_settings(ADMINLTE2_USE_LOGIN_REQUIRED=True)
     def test__login_required_mode__login_whitelist(self):
         """Login-required mode, every view in the login whitelist."""
         self.assert_access(

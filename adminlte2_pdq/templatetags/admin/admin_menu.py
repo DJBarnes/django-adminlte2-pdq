@@ -1,11 +1,11 @@
 """Django AdminLTE2 Admin Menu"""
 
 from django import template
-from django.conf import settings
 
-from adminlte2_pdq.menu import MENU
+from adminlte2_pdq.menu import get_default_menu
 from adminlte2_pdq.admin_menu import AdminMenu
 from adminlte2_pdq.templatetags.sidebar_menu import _default_routes_are_registered
+from adminlte2_pdq.app_settings import app_settings
 
 
 register = template.Library()
@@ -15,9 +15,9 @@ register = template.Library()
 def render_admin_menu(context):
     """Render out the admin menu"""
 
-    use_menu_group_separator = getattr(settings, "ADMINLTE2_USE_MENU_GROUP_SEPARATOR", True)
+    use_menu_group_separator = app_settings.USE_MENU_GROUP_SEPARATOR
 
-    include_main_nav = getattr(settings, "ADMINLTE2_INCLUDE_MAIN_NAV_ON_ADMIN_PAGES", False)
+    include_main_nav = app_settings.INCLUDE_MAIN_NAV_ON_ADMIN_PAGES
 
     separator = {
         "text": "",
@@ -26,11 +26,13 @@ def render_admin_menu(context):
     }
 
     # Use the "default" menu only when its routes are registered, as the main sidebar does.
-    default_menu = MENU if _default_routes_are_registered() else []
+    default_menu = get_default_menu() if _default_routes_are_registered() else []
 
     menu_first = context.get("ADMINLTE2_MENU_FIRST", [])
     menu_main = (
-        context.get("ADMINLTE2_MENU", getattr(settings, "ADMINLTE2_MENU", default_menu)) if include_main_nav else []
+        context.get("ADMINLTE2_MENU", app_settings.MENU if app_settings.MENU is not None else default_menu)
+        if include_main_nav
+        else []
     )
     menu_admin = AdminMenu.create_menu(context)
     menu_last = context.get("ADMINLTE2_MENU_LAST", [])

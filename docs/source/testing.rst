@@ -23,33 +23,33 @@ See Django's
 Changing Package Settings in Tests
 ==================================
 
-The package reads some of its ``ADMINLTE2_*`` settings once, when it is
-imported: the policy, whitelist, route, 403 and 404 handling, form, and demo
-color settings, which are in ``adminlte2_pdq.constants``. ``override_settings``
-has no effect on these. To change one in a test, patch the name in the module
-that uses it. For example, to test a view under the strict policy:
-
-.. code:: python
-
-    from unittest.mock import patch
-
-    @patch("adminlte2_pdq.middleware.STRICT_POLICY", True)
-    @patch("adminlte2_pdq.middleware.LOGIN_REQUIRED", True)
-    def test_strict_policy(self):
-        ...
-
-The sidebar reads the policy settings in
-``adminlte2_pdq.templatetags.sidebar_menu``, so a test that checks sidebar
-links patches the names there as well.
-
-The other settings, such as the logo, skin, version, menu, and admin
-settings, are read each time they are used, so ``override_settings`` works for
-them:
+The package reads its ``ADMINLTE2_*`` settings when it uses them, so Django's
+``override_settings`` works for every setting, in a test case, a test method,
+or a ``with`` block. For example, to test a view under the strict policy:
 
 .. code:: python
 
     from django.test import override_settings
 
-    @override_settings(ADMINLTE2_LOGO_TEXT="My Site")
-    def test_logo(self):
+    @override_settings(ADMINLTE2_USE_STRICT_POLICY=True)
+    def test_strict_policy(self):
         ...
+
+A whitelist setting still needs its policy, as in ``settings.py``: override
+``ADMINLTE2_STRICT_POLICY_WHITELIST`` together with
+``ADMINLTE2_USE_STRICT_POLICY``, and ``ADMINLTE2_LOGIN_EXEMPT_WHITELIST``
+together with ``ADMINLTE2_USE_LOGIN_REQUIRED`` or the strict policy, or reading
+the policy raises ``ImproperlyConfigured``.
+
+To read a setting's current value in a test, use
+``adminlte2_pdq.app_settings.app_settings``, such as
+``app_settings.HOME_ROUTE``, or ``app_settings.strict_policy`` for whether the
+strict policy is on.
+
+.. note::
+
+    Before version 0.4.0, the package read many settings once, when it was
+    imported, and tests patched names in its modules instead, such as
+    ``adminlte2_pdq.middleware.STRICT_POLICY``. Those names no longer exist, so
+    those patches now fail with an ``AttributeError``. Replace them with
+    ``override_settings`` of the setting.

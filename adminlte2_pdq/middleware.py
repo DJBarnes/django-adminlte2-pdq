@@ -18,28 +18,7 @@ from django.utils.http import escape_leading_slashes
 from django.views.generic.base import RedirectView
 
 # Internal Imports.
-from .constants import (
-    REDIRECT_TO_HOME_ON_403,
-    REDIRECT_TO_HOME_ON_404,
-    LOGIN_REQUIRED,
-    LOGIN_EXEMPT_WHITELIST,
-    LOGIN_EXEMPT_FUZZY_WHITELIST,
-    RESPONSE_403_DEBUG_MESSAGE,
-    RESPONSE_403_PRODUCTION_MESSAGE,
-    RESPONSE_404_DEBUG_MESSAGE,
-    RESPONSE_404_PRODUCTION_MESSAGE,
-    STRICT_POLICY_SERVE_403_FUZZY_WHITELIST,
-    STRICT_POLICY_SERVE_404_FUZZY_WHITELIST,
-    STRICT_POLICY,
-    STRICT_POLICY_WHITELIST,
-    STRICT_POLICY_FUZZY_WHITELIST,
-    LOGIN_URL,
-    USE_LOGIN_NEXT,
-    HOME_ROUTE,
-    MEDIA_ROUTE,
-    STATIC_ROUTE,
-    WEBSOCKET_ROUTE,
-)
+from adminlte2_pdq.app_settings import app_settings
 
 
 logger = logging.getLogger(__name__)
@@ -109,17 +88,19 @@ class AuthMiddleware:
                 # Is a special route where 404s are okay
                 self.is_special_route(view_data)
                 # Verify if whitelisted route
-                or self.path_starts_with_whitelist_entry(view_data["path"], STRICT_POLICY_SERVE_404_FUZZY_WHITELIST)
+                or self.path_starts_with_whitelist_entry(
+                    view_data["path"], app_settings.STRICT_POLICY_SERVE_404_FUZZY_WHITELIST
+                )
             ):
                 raise Http404()
 
             # Behind a login wall, send anonymous users to the login page, the same as for a page that exists.
             # Otherwise the response would show which urls exist.
-            if LOGIN_REQUIRED and not self.verify_logged_in(request, view_data):
+            if app_settings.login_required and not self.verify_logged_in(request, view_data):
                 return self.redirect_to_login_page(request)
 
             # Site setup to handle 404s manually.
-            if not REDIRECT_TO_HOME_ON_404:
+            if not app_settings.REDIRECT_TO_HOME_ON_404:
                 raise Http404()
 
             # Entered url does not correspond to any view. Redirect to home route.
@@ -128,17 +109,17 @@ class AuthMiddleware:
             show_message = not self.home_requires_login(request)
             if settings.DEBUG:
                 # Handle output when DEBUG = True.
-                if len(RESPONSE_404_DEBUG_MESSAGE) > 0:
-                    logger.warning(RESPONSE_404_DEBUG_MESSAGE)
+                if len(app_settings.RESPONSE_404_DEBUG_MESSAGE) > 0:
+                    logger.warning(app_settings.RESPONSE_404_DEBUG_MESSAGE)
                     if show_message:
-                        messages.warning(request, RESPONSE_404_DEBUG_MESSAGE)
+                        messages.warning(request, app_settings.RESPONSE_404_DEBUG_MESSAGE)
             else:
                 # Handle output in production mode (when DEBUG = False).
-                if len(RESPONSE_404_PRODUCTION_MESSAGE) > 0 and show_message:
-                    messages.warning(request, RESPONSE_404_PRODUCTION_MESSAGE)
+                if len(app_settings.RESPONSE_404_PRODUCTION_MESSAGE) > 0 and show_message:
+                    messages.warning(request, app_settings.RESPONSE_404_PRODUCTION_MESSAGE)
 
             # Redirect to home route.
-            return redirect(HOME_ROUTE)
+            return redirect(app_settings.HOME_ROUTE)
 
         # Raise errors on conflicting decorator/mixin states.
         # This runs before the login check, so that a misconfigured view fails for every visitor, logged in or not.
@@ -150,7 +131,9 @@ class AuthMiddleware:
 
         # Handle if view requires user login to proceed.
         # Determined by combination of the ADMINLTE2_USE_LOGIN_REQUIRED and ADMINLTE2_LOGIN_EXEMPT_WHITELIST settings.
-        if (LOGIN_REQUIRED or view_data["login_required"]) and not self.verify_logged_in(request, view_data):
+        if (app_settings.login_required or view_data["login_required"]) and not self.verify_logged_in(
+            request, view_data
+        ):
             # User not logged in and view requires login to access.
 
             # Redirect to login page.
@@ -165,7 +148,7 @@ class AuthMiddleware:
         # Handle if view requires specific user permissions to proceed.
         # Determined by combination of the ADMINLTE2_USE_STRICT_POLICY and ADMINLTE2_STRICT_POLICY_WHITELIST settings.
         permission_required = view_data["decorator_name"] in ("permission_required", "permission_required_one")
-        if (STRICT_POLICY or permission_required) and not self.verify_permissions(request, view_data):
+        if (app_settings.strict_policy or permission_required) and not self.verify_permissions(request, view_data):
             # An anonymous user can get here when the view doesn't require login, such as a login whitelisted view.
             # They may have the permissions once logged in, so send them to the login page, without a message.
             if not request.user.is_authenticated:
@@ -174,20 +157,20 @@ class AuthMiddleware:
             # Create potential warnings messages
             if settings.DEBUG:
                 # Warning if in development mode.
-                warning_message = RESPONSE_403_DEBUG_MESSAGE.format(
+                warning_message = app_settings.RESPONSE_403_DEBUG_MESSAGE.format(
                     view_type=view_data["view_type"],
                     view_name=view_data["view_name"],
                 )
             else:
                 # Handle output in production mode (when DEBUG = False).
-                warning_message = RESPONSE_403_PRODUCTION_MESSAGE
+                warning_message = app_settings.RESPONSE_403_PRODUCTION_MESSAGE
 
             # Determine if path is 403 fuzzy whitelisted.
             path_is_403_fuzzy_whitelisted = self.path_starts_with_whitelist_entry(
-                view_data["path"], STRICT_POLICY_SERVE_403_FUZZY_WHITELIST
+                view_data["path"], app_settings.STRICT_POLICY_SERVE_403_FUZZY_WHITELIST
             )
             # If the path should skip 403 checking.
-            if path_is_403_fuzzy_whitelisted or not REDIRECT_TO_HOME_ON_403:
+            if path_is_403_fuzzy_whitelisted or not app_settings.REDIRECT_TO_HOME_ON_403:
                 # Check if View has a mixin or decorator that will handle checking perms.
                 # If not, we should raise PermissionDenied. If it does, we can just skip handling
                 # all together as it will be handled at the decorator / mixin level.
@@ -202,7 +185,7 @@ class AuthMiddleware:
                 messages.warning(request, warning_message)
 
                 # Redirect to the Home Route
-                return redirect(HOME_ROUTE)
+                return redirect(app_settings.HOME_ROUTE)
 
         # User passed all tests or wants to handle 403s manually,
         # return requested response.
@@ -232,9 +215,9 @@ class AuthMiddleware:
         decorator_name = self.decorator_display_name(view_data)
 
         # Handle if using login_required decorator within STRICT mode or Login Required mode.
-        if (STRICT_POLICY or LOGIN_REQUIRED) and view_decorator_name == "login_required":
+        if (app_settings.strict_policy or app_settings.login_required) and view_decorator_name == "login_required":
             # Determine some error message values based on mode.
-            if STRICT_POLICY:
+            if app_settings.strict_policy:
                 mode_type = "STRICT"
                 mode_text = "login and permissions are"
                 if view_perm_type == "decorator":
@@ -265,14 +248,14 @@ class AuthMiddleware:
         if (
             # Using allow_anonymous or allow_without_permissions in Loose mode.
             (
-                (not STRICT_POLICY and not LOGIN_REQUIRED)
+                (not app_settings.strict_policy and not app_settings.login_required)
                 and view_decorator_name in ["allow_anonymous_access", "allow_without_permissions"]
             )
             # Or using allow_without_permissions outside of strict mode.
-            or (not STRICT_POLICY and view_decorator_name == "allow_without_permissions")
+            or (not app_settings.strict_policy and view_decorator_name == "allow_without_permissions")
         ):
             # Determine some error message values based on mode.
-            if not STRICT_POLICY and not LOGIN_REQUIRED:
+            if not app_settings.strict_policy and not app_settings.login_required:
                 mode_type = "LOOSE"
             else:
                 mode_type = "LOGIN REQUIRED"
@@ -346,7 +329,7 @@ class AuthMiddleware:
             # In such a case, the user still requires login for permissions, so the login whitelist does nothing.
 
             # Determine if permissions are still required and if they are negated properly.
-            requires_permissions = STRICT_POLICY or view_decorator_name == "permission_required"
+            requires_permissions = app_settings.strict_policy or view_decorator_name == "permission_required"
             permission_required_not_negated = not (
                 is_perm_whitelisted or view_decorator_name == "allow_without_permissions"
             )
@@ -435,7 +418,7 @@ class AuthMiddleware:
         """
         return (
             # In strict mode
-            STRICT_POLICY
+            app_settings.strict_policy
             # and the view has no decorator or mixin
             and not view_data["decorator_name"]
             # and the view does not have any permissions set
@@ -553,7 +536,7 @@ class AuthMiddleware:
             data_dict["view_type"] = "class-based"
             data_dict["view_perm_type"] = "mixin"
 
-            if admin_pdq_data or STRICT_POLICY:
+            if admin_pdq_data or app_settings.strict_policy:
                 if admin_pdq_data:
                     data_dict["decorator_name"] = admin_pdq_data.get("decorator_name", "")
                     data_dict["allow_anonymous_access"] = admin_pdq_data.get("allow_anonymous_access", False)
@@ -686,8 +669,8 @@ class AuthMiddleware:
 
     def redirect_to_login_page(self, request):
         """Redirect to the login page, with the requested url as "next" unless ADMINLTE2_USE_LOGIN_NEXT is False."""
-        redirect_field_name = REDIRECT_FIELD_NAME if USE_LOGIN_NEXT else None
-        return redirect_to_login(request.get_full_path(), LOGIN_URL, redirect_field_name)
+        redirect_field_name = REDIRECT_FIELD_NAME if app_settings.USE_LOGIN_NEXT else None
+        return redirect_to_login(request.get_full_path(), app_settings.login_url, redirect_field_name)
 
     def home_requires_login(self, request):
         """Determines if the home page would send this user to the login page."""
@@ -698,11 +681,11 @@ class AuthMiddleware:
 
         # Check the home page with the same logic as any other request.
         home_request = copy(request)
-        home_request.path = home_request.path_info = resolve_url(HOME_ROUTE)
+        home_request.path = home_request.path_info = resolve_url(app_settings.HOME_ROUTE)
         home_data = self.parse_request_data(home_request)
         if home_data["resolver"] is None:
             return False
-        return bool(LOGIN_REQUIRED or home_data["login_required"]) and not self.verify_logged_in(
+        return bool(app_settings.login_required or home_data["login_required"]) and not self.verify_logged_in(
             home_request, home_data
         )
 
@@ -778,14 +761,14 @@ class AuthMiddleware:
         # In "standard" exemption list.
         # Verify whether each path var is not an empty string and is in the whitelist.
         whitelisted_directly = (
-            (path and path in LOGIN_EXEMPT_WHITELIST)
-            or (url_name and url_name in LOGIN_EXEMPT_WHITELIST)
-            or (full_url_name and full_url_name in LOGIN_EXEMPT_WHITELIST)
+            (path and path in app_settings.login_exempt_whitelist)
+            or (url_name and url_name in app_settings.login_exempt_whitelist)
+            or (full_url_name and full_url_name in app_settings.login_exempt_whitelist)
         )
 
         # In "project-wide" exemption list.
         # Verify whether path var is not an empty string and is in the fuzzy whitelist.
-        whitelisted_fuzzy = self.path_starts_with_whitelist_entry(path, LOGIN_EXEMPT_FUZZY_WHITELIST)
+        whitelisted_fuzzy = self.path_starts_with_whitelist_entry(path, app_settings.LOGIN_EXEMPT_FUZZY_WHITELIST)
 
         # Return if either whitelisted directly or via fuzzy logic
         return whitelisted_directly or whitelisted_fuzzy
@@ -801,14 +784,14 @@ class AuthMiddleware:
         # In "standard" exemption list.
         # Verify whether each path var is not an empty string and is in the whitelist.
         whitelisted_directly = (
-            (path and path in STRICT_POLICY_WHITELIST)
-            or (url_name and url_name in STRICT_POLICY_WHITELIST)
-            or (full_url_name and full_url_name in STRICT_POLICY_WHITELIST)
+            (path and path in app_settings.strict_policy_whitelist)
+            or (url_name and url_name in app_settings.strict_policy_whitelist)
+            or (full_url_name and full_url_name in app_settings.strict_policy_whitelist)
         )
 
         # In "project-wide" exemption list.
         # Verify whether path var is not an empty string and is in the fuzzy whitelist.
-        whitelisted_fuzzy = self.path_starts_with_whitelist_entry(path, STRICT_POLICY_FUZZY_WHITELIST)
+        whitelisted_fuzzy = self.path_starts_with_whitelist_entry(path, app_settings.STRICT_POLICY_FUZZY_WHITELIST)
 
         # Return if either whitelisted directly or via fuzzy logic
         return whitelisted_directly or whitelisted_fuzzy
@@ -854,22 +837,22 @@ class AuthMiddleware:
     def verify_static_route(self, path):
         """Verify that the path of the request is not a STATIC URL"""
         return_val = False
-        if STATIC_ROUTE and STATIC_ROUTE != "/":
-            return_val = path.startswith(STATIC_ROUTE)
+        if app_settings.static_url and app_settings.static_url != "/":
+            return_val = path.startswith(app_settings.static_url)
         return return_val
 
     def verify_media_route(self, path):
         """Verify that the path of the request is not a MEDIA URL"""
         return_val = False
-        if MEDIA_ROUTE and MEDIA_ROUTE != "/":
-            return_val = path.startswith(MEDIA_ROUTE)
+        if app_settings.media_url and app_settings.media_url != "/":
+            return_val = path.startswith(app_settings.media_url)
         return return_val
 
     def verify_websocket_route(self, path):
         """Verify that the path of the request is not a WEBSOCKET URL"""
         return_val = False
-        if WEBSOCKET_ROUTE and WEBSOCKET_ROUTE != "/":
-            return_val = path.startswith(WEBSOCKET_ROUTE)
+        if app_settings.WEBSOCKET_URL and app_settings.WEBSOCKET_URL != "/":
+            return_val = path.startswith(app_settings.WEBSOCKET_URL)
         return return_val
 
     def verify_redirect_route(self, view_class):

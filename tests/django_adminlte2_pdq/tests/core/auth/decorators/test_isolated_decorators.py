@@ -3,7 +3,6 @@ Tests for Decorators
 """
 
 # System Imports.
-from unittest.mock import patch
 
 # Third-Party Imports.
 from django.contrib.auth import get_user_model
@@ -11,10 +10,9 @@ from django.contrib.auth.models import AnonymousUser, Permission
 from django.contrib.contenttypes.models import ContentType
 from django.core.exceptions import ImproperlyConfigured, PermissionDenied
 from django.http import HttpResponse
-from django.test import RequestFactory, TestCase
+from django.test import RequestFactory, TestCase, override_settings
 
 # Internal Imports.
-from adminlte2_pdq.constants import LOGIN_EXEMPT_WHITELIST, STRICT_POLICY_WHITELIST
 from adminlte2_pdq.decorators import (
     allow_anonymous_access,
     login_required,
@@ -34,8 +32,6 @@ WHITELIST_VIEWS = [
     "adminlte2_pdq_tests:function-one-permission-required",
     "adminlte2_pdq_tests:function-full-permissions-required",
 ]
-LOGIN_WHITELIST_VIEWS = LOGIN_EXEMPT_WHITELIST + WHITELIST_VIEWS
-PERM_WHITELIST_VIEWS = STRICT_POLICY_WHITELIST + WHITELIST_VIEWS
 
 
 class TestIsolatedDecorators(TestCase):
@@ -403,7 +399,7 @@ class TestDecoratorLoginNext(TestCase):
 
         self.assertEqual("/accounts/login/?next=/some/page/%3Ftab%3D1", self.get(a_view, AnonymousUser()))
 
-    @patch("adminlte2_pdq.decorators.USE_LOGIN_NEXT", False)
+    @override_settings(ADMINLTE2_USE_LOGIN_NEXT=False)
     def test__login_required__without_next(self):
         """With the setting off, login_required doesn't pass "next"."""
 
@@ -413,7 +409,7 @@ class TestDecoratorLoginNext(TestCase):
 
         self.assertEqual("/accounts/login/", self.get(a_view, AnonymousUser()))
 
-    @patch("adminlte2_pdq.decorators.USE_LOGIN_NEXT", False)
+    @override_settings(ADMINLTE2_USE_LOGIN_NEXT=False)
     def test__login_required__without_next__redirect_field_name(self):
         """With the setting off, login_required doesn't pass "next", even with a redirect_field_name."""
 
@@ -432,7 +428,7 @@ class TestDecoratorLoginNext(TestCase):
 
         self.assertEqual("/accounts/login/?next=/some/page/%3Ftab%3D1", self.get(a_view, AnonymousUser()))
 
-    @patch("adminlte2_pdq.decorators.USE_LOGIN_NEXT", False)
+    @override_settings(ADMINLTE2_USE_LOGIN_NEXT=False)
     def test__allow_without_permissions__without_next(self):
         """With the setting off, allow_without_permissions doesn't pass "next"."""
 
@@ -455,7 +451,7 @@ class TestDecoratorLoginNext(TestCase):
                 self.assertEqual("/accounts/login/?next=/some/page/%3Ftab%3D1", self.get(a_view, AnonymousUser()))
                 self.assertEqual("/home/", self.get(a_view, self.user))
 
-    @patch("adminlte2_pdq.decorators.USE_LOGIN_NEXT", False)
+    @override_settings(ADMINLTE2_USE_LOGIN_NEXT=False)
     def test__permission_decorators__without_next(self):
         """With the setting off, the permission decorators don't pass "next" to the login page."""
         for decorator in (permission_required_one, permission_required):

@@ -9,29 +9,29 @@ from django.contrib import messages
 from django.shortcuts import render
 
 # Internal Imports.
-from adminlte2_pdq.constants import DEMO_CSS_COLORS
+from adminlte2_pdq.app_settings import app_settings
 from adminlte2_pdq.generate_color_css import BG_NAMES
-from adminlte2_pdq.menu import CSS_MENU, MENU
+from adminlte2_pdq.menu import get_css_menu, get_default_menu
 from adminlte2_pdq.templatetags.adminlte_tags import get_consistent_colors
 from adminlte2_pdq.templatetags.sidebar_menu import _default_routes_are_registered
 
 
 def _render_demo_page(request, template_name, context=None):
     """Render a demo CSS page with the demo menu and color list."""
-    menu = list(CSS_MENU)
+    menu = get_css_menu()
     if _default_routes_are_registered():
         # Add the default menu's sections after its first ("Home") section.
-        menu += MENU[1:]
+        menu += get_default_menu()[1:]
 
     page_context = {
         "ADMINLTE2_MENU": menu,
-        "bootstrap_types": list(DEMO_CSS_COLORS),
-        "demo_css_colors": DEMO_CSS_COLORS,
+        "bootstrap_types": list(app_settings.DEMO_CSS_COLORS),
+        "demo_css_colors": app_settings.DEMO_CSS_COLORS,
         # Name used in `bg-{color}` classes. Bootstrap's own `bg-primary`, `bg-info`, etc. are pale
         # tints, so the demo uses AdminLTE's names for those colors, unless ADMINLTE2_CONSISTENT_COLORS
         # makes them the color itself.
         "demo_bg_names": {
-            name: name if get_consistent_colors() else BG_NAMES.get(name, name) for name in DEMO_CSS_COLORS
+            name: name if get_consistent_colors() else BG_NAMES.get(name, name) for name in app_settings.DEMO_CSS_COLORS
         },
     }
     page_context.update(context or {})

@@ -4,7 +4,6 @@ Tests for Views
 
 # System Imports.
 import warnings
-from unittest.mock import patch
 
 # Third-Party Imports.
 from django.conf import settings
@@ -15,7 +14,7 @@ from django.urls import reverse
 
 # Internal Imports.
 from adminlte2_pdq import views
-from adminlte2_pdq.constants import PACKAGE_PAGE_ROUTES
+from adminlte2_pdq.app_settings import PACKAGE_PAGE_ROUTES
 
 
 UserModel = get_user_model()
@@ -205,7 +204,7 @@ class ViewsTestCase(TestCase):
         self.assertContains(response, "AdminLtePdq Warning: The page you were looking for does not exist.")
 
     @override_settings(DEBUG=True)
-    @patch("adminlte2_pdq.middleware.RESPONSE_404_DEBUG_MESSAGE", "")
+    @override_settings(ADMINLTE2_RESPONSE_404_DEBUG_MESSAGE="")
     def test_404_view_works_when_triggered_and_followed_in_dev_and_no_message_set(self):
         """Test 404 view works when triggered in dev with no message set"""
 
@@ -232,7 +231,7 @@ class ViewsTestCase(TestCase):
         )
 
     @override_settings(DEBUG=False)
-    @patch("adminlte2_pdq.middleware.RESPONSE_404_PRODUCTION_MESSAGE", "")
+    @override_settings(ADMINLTE2_RESPONSE_404_PRODUCTION_MESSAGE="")
     def test_404_view_works_when_triggered_and_followed_in_prod_and_no_message_set(self):
         """Test 404 view works when triggered"""
 
@@ -385,8 +384,8 @@ class PackagePageAccessTestCase(TestCase):
                             self.client.logout()
                         url = reverse(route)
 
-                        with patch("adminlte2_pdq.middleware.LOGIN_REQUIRED", login_required), patch(
-                            "adminlte2_pdq.middleware.STRICT_POLICY", strict_policy
+                        with override_settings(
+                            ADMINLTE2_USE_LOGIN_REQUIRED=login_required, ADMINLTE2_USE_STRICT_POLICY=strict_policy
                         ), warnings.catch_warnings(record=True) as caught:
                             warnings.simplefilter("always")
                             response = self.client.get(url)

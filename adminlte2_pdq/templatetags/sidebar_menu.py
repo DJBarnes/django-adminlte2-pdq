@@ -6,22 +6,14 @@ Template tags and logic for rendering sidebar menu
 
 # Third-Party Imports.
 from django import template
-from django.conf import settings
 from django.core.exceptions import ImproperlyConfigured
 from django.http import Http404
 from django.urls import resolve, reverse, NoReverseMatch
 from django.utils.module_loading import import_string
 
 # Internal Imports.
-from adminlte2_pdq.constants import (
-    LOGIN_REQUIRED,
-    LOGIN_EXEMPT_FUZZY_WHITELIST,
-    LOGIN_EXEMPT_WHITELIST,
-    STRICT_POLICY,
-    STRICT_POLICY_FUZZY_WHITELIST,
-    STRICT_POLICY_WHITELIST,
-)
-from adminlte2_pdq.menu import MENU
+from adminlte2_pdq.app_settings import app_settings
+from adminlte2_pdq.menu import get_default_menu
 from adminlte2_pdq.admin_menu import AdminMenu
 
 
@@ -56,20 +48,8 @@ def render_menu(context):
     """
 
     # Get customization settings to determine how to render sidebar.
-    use_menu_group_separator = bool(
-        getattr(
-            settings,
-            "ADMINLTE2_USE_MENU_GROUP_SEPARATOR",
-            True,
-        )
-    )
-    include_admin_nav = bool(
-        getattr(
-            settings,
-            "ADMINLTE2_INCLUDE_ADMIN_NAV_ON_MAIN_PAGES",
-            False,
-        )
-    )
+    use_menu_group_separator = bool(app_settings.USE_MENU_GROUP_SEPARATOR)
+    include_admin_nav = bool(app_settings.INCLUDE_ADMIN_NAV_ON_MAIN_PAGES)
 
     # Create a basic "separator" node.
     separator = {
@@ -79,17 +59,13 @@ def render_menu(context):
     }
 
     # Determine if we should use the "default" menu. Based on project route registration.
-    default_menu = MENU if _default_routes_are_registered() else []
+    default_menu = get_default_menu() if _default_routes_are_registered() else []
 
     # Determine the actual menus to use, based on provided context.
     menu_first = context.get("ADMINLTE2_MENU_FIRST", [])
     menu_main = context.get(
         "ADMINLTE2_MENU",
-        getattr(
-            settings,
-            "ADMINLTE2_MENU",
-            default_menu,
-        ),
+        app_settings.MENU if app_settings.MENU is not None else default_menu,
     )
     menu_admin = AdminMenu.create_menu(context) if include_admin_nav else []
     menu_last = context.get("ADMINLTE2_MENU_LAST", [])
@@ -440,7 +416,7 @@ def get_permissions_from_node(node):
     if login_required is None and not bool(node_allow_anonymous_access):
         # Fall back to settings values, as long as node allow_anonymous_access is not also set.
         # If either of these are set, then login should be required.
-        login_required = STRICT_POLICY or LOGIN_REQUIRED
+        login_required = app_settings.strict_policy or app_settings.login_required
 
     # Check if node allows without permissions.
     allow_without_permissions = node_allow_without_permissions
@@ -489,8 +465,8 @@ def is_allowed_node(user, node):
     # Start allowed as the opposite of the authentication policy.
     # If we are in LOGIN REQUIRED, should start as failing login checks.
     # If we are in STRICT, should start as failing permission checks.
-    passes_login_check = not LOGIN_REQUIRED
-    passes_permission_check = not STRICT_POLICY
+    passes_login_check = not app_settings.login_required
+    passes_permission_check = not app_settings.strict_policy
 
     # Get the permission/access values from the node or node's view.
     return_data = get_permissions_from_node(node)
@@ -509,7 +485,7 @@ def is_allowed_node(user, node):
         passes_permission_check = True
 
     # If the node requires being logged in, or the login required middleware is active.
-    elif login_required or LOGIN_REQUIRED:
+    elif login_required or app_settings.login_required:
         # Some iteration of login is required.
         # Verify user is authenticated or the route for the node is whitelisted in the login exempt whitelist.
         passes_login_check = user.is_authenticated or check_for_login_whitelisted_node(node)
@@ -673,12 +649,12 @@ def is_allowed_tree_root(user, tree):
 
 def check_for_login_whitelisted_node(node):
     """Check to see if the node is in the login whitelist, or the fuzzy login whitelist."""
-    return _is_whitelisted_node(node, LOGIN_EXEMPT_WHITELIST, LOGIN_EXEMPT_FUZZY_WHITELIST)
+    return _is_whitelisted_node(node, app_settings.login_exempt_whitelist, app_settings.LOGIN_EXEMPT_FUZZY_WHITELIST)
 
 
 def check_for_strict_whitelisted_node(node):
     """Check to see if the node is in the permission whitelist, or the fuzzy permission whitelist."""
-    return _is_whitelisted_node(node, STRICT_POLICY_WHITELIST, STRICT_POLICY_FUZZY_WHITELIST)
+    return _is_whitelisted_node(node, app_settings.strict_policy_whitelist, app_settings.STRICT_POLICY_FUZZY_WHITELIST)
 
 
 def _is_whitelisted_node(node, whitelist, fuzzy_whitelist):

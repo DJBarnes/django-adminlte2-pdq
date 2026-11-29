@@ -4,13 +4,12 @@ Base test case for the sidebar menu tests.
 
 # System Imports.
 from contextlib import ExitStack
-from unittest.mock import patch
 
 # Third-party Imports.
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import AnonymousUser, Group, Permission
 from django.contrib.contenttypes.models import ContentType
-from django.test import TestCase
+from django.test import TestCase, override_settings
 
 # Internal Imports.
 from adminlte2_pdq.templatetags import sidebar_menu
@@ -198,9 +197,9 @@ class SidebarMenuBaseTestCase(TestCase):
     # endregion Setup
 
     def each_whitelist_form(self, whitelists, exact, fuzzy):
-        """Yield each form of the whitelists ("exact", then "fuzzy"), with the sidebar's whitelists patched to it.
+        """Yield each form of the whitelists ("exact", then "fuzzy"), with the whitelist settings set to it.
 
-        :param whitelists: The whitelists ("login", "permission") to patch. Without any, yields None once.
+        :param whitelists: The whitelists ("login", "permission") to set. Without any, yields None once.
         :param exact: The routes the exact whitelists hold.
         :param fuzzy: The path prefixes the fuzzy whitelists hold.
         """
@@ -212,7 +211,7 @@ class SidebarMenuBaseTestCase(TestCase):
                 for whitelist in whitelists:
                     exact_setting, fuzzy_setting = WHITELIST_SETTINGS[whitelist]
                     setting, value = (exact_setting, exact) if form == "exact" else (fuzzy_setting, fuzzy)
-                    stack.enter_context(patch(f"adminlte2_pdq.templatetags.sidebar_menu.{setting}", value))
+                    stack.enter_context(override_settings(**{f"ADMINLTE2_{setting}": value}))
                 yield form
 
     def assert_anchor_link_visibility(self, users, tree, row, **labels):

@@ -3,7 +3,6 @@ Tests for Decorator login in project "strict" authentication mode.
 """
 
 # System Imports.
-from unittest.mock import patch
 
 # Third-Party Imports.
 from django.contrib.auth import get_user_model
@@ -12,7 +11,7 @@ from django.test import override_settings
 from django.urls import reverse
 
 # Internal Imports.
-from adminlte2_pdq.middleware import RESPONSE_403_PRODUCTION_MESSAGE
+from adminlte2_pdq.app_settings import app_settings
 from .base_test_case import BaseDecoratorTestCase
 
 
@@ -21,32 +20,18 @@ UserModel = get_user_model()
 
 
 @override_settings(DEBUG=True)
-@patch("adminlte2_pdq.middleware.LOGIN_REQUIRED", True)
-@patch("adminlte2_pdq.middleware.STRICT_POLICY", True)
+@override_settings(ADMINLTE2_USE_LOGIN_REQUIRED=True)
+@override_settings(ADMINLTE2_USE_STRICT_POLICY=True)
 class TestStrictAuthenticationDecorators(BaseDecoratorTestCase):
     """Runtime test execution of decorators under "Strict" mode."""
 
-    def test__verify_patch_settings(self):
-        """Sanity check tests, to make sure settings are set as intended, even if other tests fail."""
+    def test__policy_settings(self):
+        """The policy settings are as the test case sets them, even if other tests fail."""
 
-        # NOTE: The heavy lifting of these tests is done in the middleware.
-        # Therefore the patch that is used needs to target the imports in the middleware.
-        # Import from the middleware to verify that the patch works as intended.
-        # Settings do not need to be overridden because every setting is first converted
-        # to a constant. So, we only need to patch the constant in the middleware.
-
-        # Verify values imported from middleware.py file.
-        from adminlte2_pdq.middleware import (
-            LOGIN_REQUIRED,
-            STRICT_POLICY,
-            LOGIN_EXEMPT_WHITELIST,
-            STRICT_POLICY_WHITELIST,
-        )
-
-        self.assertTrue(LOGIN_REQUIRED)
-        self.assertTrue(STRICT_POLICY)
-        self.assertEqual(7, len(LOGIN_EXEMPT_WHITELIST))
-        self.assertEqual(26, len(STRICT_POLICY_WHITELIST))  # 10 routes, and the package's 16 pages.
+        self.assertTrue(app_settings.login_required)
+        self.assertTrue(app_settings.strict_policy)
+        self.assertEqual(7, len(app_settings.login_exempt_whitelist))
+        self.assertEqual(26, len(app_settings.strict_policy_whitelist))  # 10 routes, and the package's 16 pages.
 
     @override_settings(DEBUG=False)
     def test__no_decorators__production_403_message_shown_once(self):
@@ -56,10 +41,10 @@ class TestStrictAuthenticationDecorators(BaseDecoratorTestCase):
         response = self.client.get(reverse("adminlte2_pdq_tests:function-standard"))
 
         message_texts = [str(message) for message in get_messages(response.wsgi_request)]
-        self.assertEqual(1, message_texts.count(RESPONSE_403_PRODUCTION_MESSAGE))
+        self.assertEqual(1, message_texts.count(app_settings.RESPONSE_403_PRODUCTION_MESSAGE))
 
     @override_settings(DEBUG=False)
-    @patch("adminlte2_pdq.middleware.RESPONSE_403_PRODUCTION_MESSAGE", "")
+    @override_settings(ADMINLTE2_RESPONSE_403_PRODUCTION_MESSAGE="")
     def test__no_decorators__empty_production_403_message__redirect(self):
         """An empty 403 production message adds no message when redirecting home."""
         self.client.force_login(self.none_user)
@@ -68,18 +53,18 @@ class TestStrictAuthenticationDecorators(BaseDecoratorTestCase):
         self.assertEqual([], list(get_messages(response.wsgi_request)))
 
     @override_settings(DEBUG=False)
-    @patch("adminlte2_pdq.middleware.RESPONSE_403_PRODUCTION_MESSAGE", "")
+    @override_settings(ADMINLTE2_RESPONSE_403_PRODUCTION_MESSAGE="")
     def test__no_decorators__empty_production_403_message__permission_denied(self):
         """An empty 403 production message adds no message when raising PermissionDenied."""
         self.client.force_login(self.none_user)
 
-        with patch("adminlte2_pdq.middleware.REDIRECT_TO_HOME_ON_403", False):
+        with override_settings(ADMINLTE2_REDIRECT_TO_HOME_ON_403=False):
             response = self.client.get(reverse("adminlte2_pdq_tests:function-standard"))
         self.assertEqual(403, response.status_code)
         self.assertEqual([], list(get_messages(response.wsgi_request)))
 
     @override_settings(DEBUG=False)
-    @patch("adminlte2_pdq.middleware.REDIRECT_TO_HOME_ON_403", False)
+    @override_settings(ADMINLTE2_REDIRECT_TO_HOME_ON_403=False)
     def test__no_decorators__redirect_on_403_turned_off(self):
         """Test for view with no decorators, in project "Strict" mode
         and the redirect on 403 setting is set to False.
@@ -133,8 +118,8 @@ class TestStrictAuthenticationDecorators(BaseDecoratorTestCase):
 
 
 @override_settings(DEBUG=True)
-@patch("adminlte2_pdq.middleware.LOGIN_REQUIRED", True)
-@patch("adminlte2_pdq.middleware.STRICT_POLICY", True)
+@override_settings(ADMINLTE2_USE_LOGIN_REQUIRED=True)
+@override_settings(ADMINLTE2_USE_STRICT_POLICY=True)
 class TestStrictAuthenticationDecoratorsWithOverlap(BaseDecoratorTestCase):
     """Tests for overlapping decorator use.
 

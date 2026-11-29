@@ -10,12 +10,7 @@ from django.shortcuts import redirect
 from django.urls import reverse_lazy
 
 # Internal Imports.
-from .constants import (
-    HOME_ROUTE,
-    REDIRECT_TO_HOME_ON_403,
-    STRICT_POLICY_SERVE_403_FUZZY_WHITELIST,
-    USE_LOGIN_NEXT,
-)
+from adminlte2_pdq.app_settings import app_settings
 
 
 class _LoginNextMixin:
@@ -23,7 +18,7 @@ class _LoginNextMixin:
 
     def get_redirect_field_name(self):
         """The query parameter for the page to return to after login, or None for no parameter."""
-        if not USE_LOGIN_NEXT:
+        if not app_settings.USE_LOGIN_NEXT:
             return None
         return super().get_redirect_field_name()
 
@@ -143,13 +138,13 @@ class PermissionRequiredMixin(_LoginNextMixin, DjangoPermissionRequiredMixin):
             # Failed permission checks.
             # Determine if path is 403 fuzzy whitelisted.
             path_is_403_fuzzy_whitelisted = self.path_starts_with_whitelist_entry(
-                request.path, STRICT_POLICY_SERVE_403_FUZZY_WHITELIST
+                request.path, app_settings.STRICT_POLICY_SERVE_403_FUZZY_WHITELIST
             )
             # If the path should skip 403 handling, use default, otherwise, redirect to home
-            if path_is_403_fuzzy_whitelisted or not REDIRECT_TO_HOME_ON_403:
+            if path_is_403_fuzzy_whitelisted or not app_settings.REDIRECT_TO_HOME_ON_403:
                 return self.handle_no_permission()
             else:
-                return redirect(reverse_lazy(HOME_ROUTE))
+                return redirect(reverse_lazy(app_settings.HOME_ROUTE))
 
         return super().dispatch(request, *args, **kwargs)
 

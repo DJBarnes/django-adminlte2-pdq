@@ -9,18 +9,8 @@ import logging
 import re
 
 from django import template
-from django.conf import settings
 from django.urls import reverse
-from django.utils.safestring import mark_safe
-
-from adminlte2_pdq.constants.route_and_policy_constants import get_renamed_setting
-from adminlte2_pdq.constants import (
-    DATETIME_WIDGET,
-    DATE_WIDGET,
-    TIME_WIDGET,
-    BOLD_REQUIRED_FIELDS,
-    ASTERISK_REQUIRED_FIELDS,
-)
+from adminlte2_pdq.app_settings import app_settings
 
 
 # Logging Initialization.
@@ -185,8 +175,8 @@ def render_fields(*fields_to_render, labels=True, media=None, **kwargs):
             visible_fields.append(bound_field)
     return {
         "fields_to_render": fields_to_render,
-        "bold_required": BOLD_REQUIRED_FIELDS,
-        "asterisk_required": ASTERISK_REQUIRED_FIELDS,
+        "bold_required": app_settings.BOLD_REQUIRED_FIELDS,
+        "asterisk_required": app_settings.ASTERISK_REQUIRED_FIELDS,
         "hidden_fields": hidden_fields,
         "visible_fields": visible_fields,
         "labels": labels,
@@ -230,8 +220,8 @@ def render_horizontal_fields(*fields_to_render, labels=True, media=None, **kwarg
             visible_fields.append(bound_field)
     return {
         "fields_to_render": fields_to_render,
-        "bold_required": BOLD_REQUIRED_FIELDS,
-        "asterisk_required": ASTERISK_REQUIRED_FIELDS,
+        "bold_required": app_settings.BOLD_REQUIRED_FIELDS,
+        "asterisk_required": app_settings.ASTERISK_REQUIRED_FIELDS,
         "hidden_fields": hidden_fields,
         "visible_fields": visible_fields,
         "labels": labels,
@@ -278,44 +268,44 @@ def render_horizontal_formset(formset, section_heading):
 
 @register.simple_tag()
 def get_login_url():
-    """Get the log in URL from the constants."""
-    return getattr(settings, "LOGIN_URL", reverse("login"))
+    """Get the log in URL from Django's LOGIN_URL setting."""
+    return app_settings.login_url
 
 
 @register.simple_tag()
 def get_logout_url():
-    """Get the log out URL from the constants."""
-    return get_renamed_setting("ADMINLTE2_LOGOUT_URL", "LOGOUT_URL", reverse("logout"))
+    """Get the log out URL from the ADMINLTE2_LOGOUT_URL setting."""
+    return app_settings.LOGOUT_URL
 
 
 @register.simple_tag()
 def get_home_url():
     """Get the home URL from the settings and default to the adminlte2_pdq home."""
-    return reverse(getattr(settings, "ADMINLTE2_HOME_ROUTE", "adminlte2_pdq:home"))
+    return reverse(app_settings.HOME_ROUTE)
 
 
 @register.simple_tag()
 def get_logo_text():
     """Get the logo text from the settings and default to AdminLTE"""
-    return getattr(settings, "ADMINLTE2_LOGO_TEXT", mark_safe("<b>Admin</b>LTE"))
+    return app_settings.LOGO_TEXT
 
 
 @register.simple_tag()
 def get_logo_text_small():
     """Get the logo text small from the settings and default to ALTE"""
-    return getattr(settings, "ADMINLTE2_LOGO_TEXT_SMALL", mark_safe("<b>A</b>LTE"))
+    return app_settings.LOGO_TEXT_SMALL
 
 
 @register.simple_tag()
 def get_version():
     """Get the version shown in the footer from the settings and default to 0.1"""
-    return getattr(settings, "ADMINLTE2_VERSION", "0.1")
+    return app_settings.VERSION
 
 
 @register.simple_tag()
 def get_skin_class():
     """Get the skin class to use from the settings and default to skin-blue"""
-    return getattr(settings, "ADMINLTE2_SKIN_CLASS", "skin-blue")
+    return app_settings.SKIN_CLASS
 
 
 def _skin_color(skin_class):
@@ -330,10 +320,12 @@ def get_skin_class_light():
 
     Defaults to ADMINLTE2_SKIN_CLASS, or its -light version when that is a dark skin.
     """
+    if app_settings.SKIN_CLASS_LIGHT is not None:
+        return app_settings.SKIN_CLASS_LIGHT
     default = get_skin_class()
     if default.endswith("-dark"):
         default = f"skin-{_skin_color(default)}-light"
-    return getattr(settings, "ADMINLTE2_SKIN_CLASS_LIGHT", default)
+    return default
 
 
 @register.simple_tag()
@@ -342,37 +334,39 @@ def get_skin_class_dark():
 
     Defaults to the -dark version of ADMINLTE2_SKIN_CLASS.
     """
-    return getattr(settings, "ADMINLTE2_SKIN_CLASS_DARK", f"skin-{_skin_color(get_skin_class())}-dark")
+    if app_settings.SKIN_CLASS_DARK is not None:
+        return app_settings.SKIN_CLASS_DARK
+    return f"skin-{_skin_color(get_skin_class())}-dark"
 
 
 @register.simple_tag()
 def get_consistent_colors():
     """Get whether each color name is one color on every class, instead of the stock shades. Defaults to False."""
-    return bool(getattr(settings, "ADMINLTE2_CONSISTENT_COLORS", False))
+    return app_settings.CONSISTENT_COLORS
 
 
 @register.simple_tag()
 def get_skin_follow_browser():
     """Get whether the skin follows the browser's light or dark mode. Defaults to True."""
-    return bool(getattr(settings, "ADMINLTE2_SKIN_FOLLOW_BROWSER", True))
+    return app_settings.SKIN_FOLLOW_BROWSER
 
 
 @register.simple_tag()
 def get_datetime_widget():
     """Get a generic setting from the settings file"""
-    return DATETIME_WIDGET
+    return app_settings.DATETIME_WIDGET
 
 
 @register.simple_tag()
 def get_date_widget():
     """Get a generic setting from the settings file"""
-    return DATE_WIDGET
+    return app_settings.DATE_WIDGET
 
 
 @register.simple_tag()
 def get_time_widget():
     """Get a generic setting from the settings file"""
-    return TIME_WIDGET
+    return app_settings.TIME_WIDGET
 
 
 @register.simple_tag(takes_context=True)

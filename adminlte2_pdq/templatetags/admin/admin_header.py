@@ -2,7 +2,7 @@
 
 import django
 from django import template
-from django.conf import settings
+from adminlte2_pdq.app_settings import app_settings
 
 register = template.Library()
 
@@ -17,7 +17,7 @@ def show_control_sidebar_button():
 
     control_sidebar_tabs = {
         **default_dict,
-        **getattr(settings, "ADMINLTE2_ADMIN_CONTROL_SIDEBAR_TABS", {}),
+        **app_settings.ADMIN_CONTROL_SIDEBAR_TABS,
     }
 
     number_of_tabs = sum(control_sidebar_tabs.values())

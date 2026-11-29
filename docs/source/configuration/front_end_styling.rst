@@ -39,9 +39,8 @@ Example, with some of the package's colors and one of the project's own::
 
 .. warning::
 
-    Don't import ``adminlte2_pdq.constants`` in ``settings.py``. It reads every
-    ``ADMINLTE2_*`` setting when it is imported, so settings defined after the
-    import are ignored.
+    In ``settings.py``, import only ``adminlte2_pdq.generate_color_css`` from
+    the package, as above. Other modules need the settings to be ready.
 
 
 ADMINLTE2_CONSISTENT_COLORS

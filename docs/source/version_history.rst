@@ -4,6 +4,34 @@ Version History
 Unreleased
 ==========
 
+Action Needed When Upgrading
+----------------------------
+
+* **Changed: settings are read when they are used.** Before, the package read
+  many ``ADMINLTE2_*`` settings once, when it was imported, so a project's
+  tests patched names in the package's modules, such as
+  ``adminlte2_pdq.middleware.STRICT_POLICY`` and
+  ``adminlte2_pdq.templatetags.sidebar_menu.LOGIN_REQUIRED``. Those names no
+  longer exist, so those patches fail with an ``AttributeError``. Replace each
+  with Django's ``override_settings`` of the setting, such as
+  ``@override_settings(ADMINLTE2_USE_STRICT_POLICY=True)``. A whitelist setting
+  needs its policy, as in ``settings.py``. See :doc:`testing`.
+
+* **Deprecated: adminlte2_pdq.constants.** Its names still work, return the
+  current value, and raise a ``DeprecationWarning`` that names the
+  replacement in ``adminlte2_pdq.app_settings``. It will be removed in 0.5.0,
+  with the other deprecated names.
+
+Other Changes
+-------------
+
+* ``override_settings`` works for every ``ADMINLTE2_*`` setting, in the
+  package's tests and in a project's. The settings are read through
+  ``adminlte2_pdq.app_settings``, which caches each value until a setting
+  changes. A whitelist used without its policy still stops the project from
+  starting, and also raises ``ImproperlyConfigured`` in a test that overrides
+  settings that way.
+
 * Fix the ``with_attrs`` and ``with_data`` filters failing with a
   ``TypeError`` when their JSON argument is empty, such as a template variable
   that is an empty string. They now add no attributes.
@@ -95,8 +123,8 @@ Unreleased
 0.3.0 - Dark Mode, Color Classes, Auth Fixes, and Sidebar Trees
 ===============================================================
 
-Action Needed When Upgrading
-----------------------------
+Action Needed When Upgrading to 0.3.0
+-------------------------------------
 
 * **Changed: a sidebar tree's root link is checked like any other link.**
   Before, a tree was shown only when the user could open a link inside it, and
@@ -167,8 +195,8 @@ Action Needed When Upgrading
   and so on) still work with a deprecation warning and will be removed in a
   future release. Rename them in your settings.
 
-Other Changes
--------------
+Other Changes in 0.3.0
+----------------------
 
 * Fix sidebar trees of anchor links being hidden. In login-required and strict
   mode, a tree whose links were only anchors on its own page (``'url':

@@ -19,18 +19,17 @@ whitelist (fuzzy).
 # System Imports.
 import warnings
 from contextlib import ExitStack
-from unittest.mock import patch
 
 # Third-Party Imports.
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import AnonymousUser, Group, Permission
 from django.contrib.contenttypes.models import ContentType
 from django.core.exceptions import ImproperlyConfigured
+from django.test import override_settings
 from django_expanded_test_cases import IntegrationTestCase
 
 # Internal Imports.
-from adminlte2_pdq import middleware
-from adminlte2_pdq.constants import LOGIN_EXEMPT_WHITELIST, STRICT_POLICY_WHITELIST
+from adminlte2_pdq.app_settings import app_settings
 
 
 # Module Variables.
@@ -140,25 +139,23 @@ VIEWS = {
     },
 }
 
-# Every route above, for both view types, added to the default whitelists for the whitelist tests.
+# Every route above, for both view types, for the whitelist tests. The package adds its own routes to them.
 VIEW_ROUTES = [
     f"adminlte2_pdq_tests:{view_type}-{view['route']}" for view_type in VIEW_TYPES for view in VIEWS.values()
 ]
-LOGIN_WHITELIST = LOGIN_EXEMPT_WHITELIST + VIEW_ROUTES
-PERMISSION_WHITELIST = STRICT_POLICY_WHITELIST + VIEW_ROUTES
 
 # The path prefix of every view above, for the fuzzy whitelist tests.
 FUZZY_WHITELIST = ("/tests/",)
 
-# The setting each whitelist test patches, in each form, and its value.
+# The setting each whitelist test sets, in each form, and its value.
 WHITELISTS = {
     "login": {
-        "exact": ("adminlte2_pdq.middleware.LOGIN_EXEMPT_WHITELIST", LOGIN_WHITELIST),
-        "fuzzy": ("adminlte2_pdq.middleware.LOGIN_EXEMPT_FUZZY_WHITELIST", FUZZY_WHITELIST),
+        "exact": ("ADMINLTE2_LOGIN_EXEMPT_WHITELIST", VIEW_ROUTES),
+        "fuzzy": ("ADMINLTE2_LOGIN_EXEMPT_FUZZY_WHITELIST", FUZZY_WHITELIST),
     },
     "permission": {
-        "exact": ("adminlte2_pdq.middleware.STRICT_POLICY_WHITELIST", PERMISSION_WHITELIST),
-        "fuzzy": ("adminlte2_pdq.middleware.STRICT_POLICY_FUZZY_WHITELIST", FUZZY_WHITELIST),
+        "exact": ("ADMINLTE2_STRICT_POLICY_WHITELIST", VIEW_ROUTES),
+        "fuzzy": ("ADMINLTE2_STRICT_POLICY_FUZZY_WHITELIST", FUZZY_WHITELIST),
     },
 }
 
@@ -291,7 +288,7 @@ def passes_login_check(row, user, whitelists):
         return True
     view_requires_login = bool((VIEWS[row]["data"] or {}).get("login_required"))
     # Read through the module, so the test's patch of the policy applies.
-    return not (middleware.LOGIN_REQUIRED or view_requires_login)
+    return not (app_settings.login_required or view_requires_login)
 
 
 class AccessTestCase(IntegrationTestCase):
@@ -347,7 +344,8 @@ class AccessTestCase(IntegrationTestCase):
         for form in ("exact", "fuzzy") if whitelists else (None,):
             with ExitStack() as stack:
                 for whitelist in whitelists:
-                    stack.enter_context(patch(*WHITELISTS[whitelist][form]))
+                    setting, value = WHITELISTS[whitelist][form]
+                    stack.enter_context(override_settings(**{setting: value}))
                 for view_type in VIEW_TYPES:
                     for row, cells in table.items():
                         self.assertEqual(len(cells), len(USERS), f"The {row} row must have a column for every user.")

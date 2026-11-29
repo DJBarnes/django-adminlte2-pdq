@@ -12,7 +12,7 @@ from django.shortcuts import redirect
 from django.urls import reverse_lazy
 
 # Internal Imports.
-from .constants import HOME_ROUTE, LOGIN_URL, USE_LOGIN_NEXT
+from adminlte2_pdq.app_settings import app_settings
 
 
 # region Utility Functions
@@ -27,7 +27,7 @@ def _user_passes_test(test_func, login_url=None, redirect_field_name=REDIRECT_FI
     def decorator(function):
         @wraps(function)
         def wrap(request, *args, **kwargs):
-            field_name = redirect_field_name if USE_LOGIN_NEXT else None
+            field_name = redirect_field_name if app_settings.USE_LOGIN_NEXT else None
             check = user_passes_test(test_func, login_url=login_url, redirect_field_name=field_name)
             return check(function)(request, *args, **kwargs)
 
@@ -52,9 +52,10 @@ def _permissions_required(check_perms, login_url, raise_exception):
             if raise_exception:
                 raise PermissionDenied
             if not request.user.is_authenticated:
-                redirect_field_name = REDIRECT_FIELD_NAME if USE_LOGIN_NEXT else None
-                return redirect_to_login(request.get_full_path(), LOGIN_URL, redirect_field_name)
-            return redirect(login_url)
+                redirect_field_name = REDIRECT_FIELD_NAME if app_settings.USE_LOGIN_NEXT else None
+                return redirect_to_login(request.get_full_path(), app_settings.login_url, redirect_field_name)
+            # Without a login_url, the home route, read when the view is called so that override_settings works.
+            return redirect(login_url or reverse_lazy(app_settings.HOME_ROUTE))
 
         return wrap
 
@@ -243,10 +244,6 @@ def permission_required_one(permission, login_url=None, raise_exception=False):
     view function.
     """
 
-    # Set url if none is provided.
-    # Defaults to project "home" page for security.
-    login_url = login_url or reverse_lazy(HOME_ROUTE)
-
     # Ensure consistent permission format.
     permissions = _sanitize_permissions(permission)
 
@@ -285,10 +282,6 @@ def permission_required(permission, login_url=None, raise_exception=False):
     template to know whether to render the sidebar menu item that links to that
     view function.
     """
-
-    # Set url if none is provided.
-    # Defaults to project "home" page for security.
-    login_url = login_url or reverse_lazy(HOME_ROUTE)
 
     # Ensure consistent permission format.
     permissions = _sanitize_permissions(permission)

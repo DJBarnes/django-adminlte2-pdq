@@ -1,7 +1,7 @@
 """Django AdminLTE2 Admin Index"""
 
 from django import template
-from django.conf import settings
+from adminlte2_pdq.app_settings import app_settings
 
 register = template.Library()
 
@@ -10,7 +10,7 @@ register = template.Library()
 def index_app_display(context):
     """Index app display"""
 
-    use_app_list = getattr(settings, "ADMINLTE2_ADMIN_INDEX_USE_APP_LIST", False)
+    use_app_list = app_settings.ADMIN_INDEX_USE_APP_LIST
 
     if use_app_list:
         partial = "admin/partials/_index_list.html"

@@ -3,7 +3,6 @@ Tests for Mixins
 """
 
 # System Imports.
-from unittest.mock import patch
 
 # Third-Party Imports.
 from django.contrib.auth import get_user_model
@@ -11,11 +10,10 @@ from django.contrib.auth.models import AnonymousUser, Permission
 from django.contrib.contenttypes.models import ContentType
 from django.core.exceptions import ImproperlyConfigured
 from django.http import HttpResponse
-from django.test import RequestFactory, TestCase
+from django.test import RequestFactory, TestCase, override_settings
 from django.views import View
 
 # Internal Imports.
-from adminlte2_pdq.constants import LOGIN_EXEMPT_WHITELIST, STRICT_POLICY_WHITELIST
 from adminlte2_pdq.mixins import (
     AllowAnonymousAccessMixin,
     LoginRequiredMixin,
@@ -34,8 +32,6 @@ WHITELIST_VIEWS = [
     "adminlte2_pdq_tests:class-one-permission-required",
     "adminlte2_pdq_tests:class-full-permissions-required",
 ]
-LOGIN_WHITELIST_VIEWS = LOGIN_EXEMPT_WHITELIST + WHITELIST_VIEWS
-PERM_WHITELIST_VIEWS = STRICT_POLICY_WHITELIST + WHITELIST_VIEWS
 
 
 class TestIsolatedMixins(TestCase):
@@ -421,7 +417,7 @@ class TestMixinLoginNext(TestCase):
 
         self.assertEqual("/accounts/login/?next=/some/page/%3Ftab%3D1", self.get(TestView))
 
-    @patch("adminlte2_pdq.mixins.USE_LOGIN_NEXT", False)
+    @override_settings(ADMINLTE2_USE_LOGIN_NEXT=False)
     def test__login_required_mixin__without_next(self):
         """With the setting off, LoginRequiredMixin doesn't pass "next"."""
 
@@ -438,7 +434,7 @@ class TestMixinLoginNext(TestCase):
 
         self.assertEqual("/accounts/login/?next=/some/page/%3Ftab%3D1", self.get(TestView))
 
-    @patch("adminlte2_pdq.mixins.USE_LOGIN_NEXT", False)
+    @override_settings(ADMINLTE2_USE_LOGIN_NEXT=False)
     def test__allow_without_permissions_mixin__without_next(self):
         """With the setting off, AllowWithoutPermissionsMixin doesn't pass "next"."""
 
@@ -447,7 +443,7 @@ class TestMixinLoginNext(TestCase):
 
         self.assertEqual("/accounts/login/", self.get(TestView))
 
-    @patch("adminlte2_pdq.mixins.REDIRECT_TO_HOME_ON_403", False)
+    @override_settings(ADMINLTE2_REDIRECT_TO_HOME_ON_403=False)
     def test__permission_required_mixin(self):
         """PermissionRequiredMixin passes "next" to the login page."""
 
@@ -458,8 +454,8 @@ class TestMixinLoginNext(TestCase):
 
         self.assertEqual("/accounts/login/?next=/some/page/%3Ftab%3D1", self.get(TestView))
 
-    @patch("adminlte2_pdq.mixins.REDIRECT_TO_HOME_ON_403", False)
-    @patch("adminlte2_pdq.mixins.USE_LOGIN_NEXT", False)
+    @override_settings(ADMINLTE2_REDIRECT_TO_HOME_ON_403=False)
+    @override_settings(ADMINLTE2_USE_LOGIN_NEXT=False)
     def test__permission_required_mixin__without_next(self):
         """With the setting off, PermissionRequiredMixin doesn't pass "next"."""
 

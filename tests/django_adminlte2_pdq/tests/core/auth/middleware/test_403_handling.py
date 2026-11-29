@@ -3,7 +3,6 @@ Tests for AuthMiddleware's handling of failed permission checks (403s) in strict
 """
 
 # System Imports.
-from unittest.mock import patch
 
 # Third-Party Imports.
 from django.contrib.messages import get_messages
@@ -12,7 +11,7 @@ from django.urls import reverse
 from pytest import warns
 
 # Internal Imports.
-from adminlte2_pdq.middleware import RESPONSE_403_PRODUCTION_MESSAGE
+from adminlte2_pdq.app_settings import app_settings
 from .base_test_case import MiddlewareBaseTestCase
 
 
@@ -21,8 +20,8 @@ SERVE_403_FUZZY_WHITELIST = ("/tests/",)
 
 
 @override_settings(DEBUG=True)
-@patch("adminlte2_pdq.middleware.LOGIN_REQUIRED", True)
-@patch("adminlte2_pdq.middleware.STRICT_POLICY", True)
+@override_settings(ADMINLTE2_USE_LOGIN_REQUIRED=True)
+@override_settings(ADMINLTE2_USE_STRICT_POLICY=True)
 class StrictMode403HandlingTestCase(MiddlewareBaseTestCase):
     """Test the 403 handling in strict mode."""
 
@@ -54,15 +53,15 @@ class StrictMode403HandlingTestCase(MiddlewareBaseTestCase):
         self.assertEqual(["ERROR:adminlte2_pdq.middleware:" + self.pdq_strict__no_mixins_message], logs.output)
         self.assertRedirects(response, reverse("adminlte2_pdq:home"), fetch_redirect_response=False)
         self.assertEqual(
-            [RESPONSE_403_PRODUCTION_MESSAGE], [str(message) for message in get_messages(response.wsgi_request)]
+            [app_settings.RESPONSE_403_PRODUCTION_MESSAGE],
+            [str(message) for message in get_messages(response.wsgi_request)],
         )
 
 
 @override_settings(DEBUG=True)
-@patch("adminlte2_pdq.middleware.LOGIN_REQUIRED", True)
-@patch("adminlte2_pdq.middleware.STRICT_POLICY", True)
-@patch("adminlte2_pdq.middleware.STRICT_POLICY_SERVE_403_FUZZY_WHITELIST", SERVE_403_FUZZY_WHITELIST)
-@patch("adminlte2_pdq.mixins.STRICT_POLICY_SERVE_403_FUZZY_WHITELIST", SERVE_403_FUZZY_WHITELIST)
+@override_settings(ADMINLTE2_USE_LOGIN_REQUIRED=True)
+@override_settings(ADMINLTE2_USE_STRICT_POLICY=True)
+@override_settings(ADMINLTE2_STRICT_POLICY_SERVE_403_FUZZY_WHITELIST=SERVE_403_FUZZY_WHITELIST)
 class Serve403FuzzyWhitelistTestCase(MiddlewareBaseTestCase):
     """Urls in the serve-403 fuzzy whitelist get a 403 response instead of a redirect home."""
 

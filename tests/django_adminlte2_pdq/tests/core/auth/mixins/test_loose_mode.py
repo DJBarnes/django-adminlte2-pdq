@@ -8,13 +8,12 @@ from unittest.mock import patch
 
 # Third-Party Imports.
 from django.contrib.auth import get_user_model
-from django.conf import settings
 from django.core.exceptions import ImproperlyConfigured
 from django.test import override_settings
 from pytest import warns
 
 # Internal Imports.
-from adminlte2_pdq.constants import RESPONSE_403_PRODUCTION_MESSAGE
+from adminlte2_pdq.app_settings import app_settings
 from .base_test_case import BaseMixinTextCase
 
 
@@ -41,28 +40,20 @@ class TestLooseAuthenticationMixinsWithLogicBleed(BaseMixinTextCase):
         directs as expected, then it's probably fine? Not sure if there's a better way...
     """
 
-    def test__verify_patch_settings(self):
-        """Sanity check tests, to make sure settings are set as intended, even if other tests fail."""
+    def test__policy_settings(self):
+        """The policy settings are as the test case sets them, even if other tests fail."""
 
         # Verify actual project settings values.
-        self.assertFalse(getattr(settings, "ADMINLTE2_USE_LOGIN_REQUIRED", False))
-        self.assertFalse(getattr(settings, "STRICT_POLICY", False))
-        self.assertEqual(0, len(getattr(settings, "LOGIN_EXEMPT_WHITELIST", [])))
-        self.assertEqual(0, len(getattr(settings, "STRICT_POLICY_WHITELIST", [])))
-
-        # Verify values imported from constants.py file.
-        from adminlte2_pdq.constants import (
-            LOGIN_REQUIRED,
-            STRICT_POLICY,
-            LOGIN_EXEMPT_WHITELIST,
-            STRICT_POLICY_WHITELIST,
-        )
+        self.assertFalse(app_settings.USE_LOGIN_REQUIRED)
+        self.assertFalse(app_settings.USE_STRICT_POLICY)
+        self.assertEqual([], app_settings.LOGIN_EXEMPT_WHITELIST)
+        self.assertEqual([], app_settings.STRICT_POLICY_WHITELIST)
 
         # Test for expected setting values.
-        self.assertFalse(LOGIN_REQUIRED)
-        self.assertFalse(STRICT_POLICY)
-        self.assertEqual(7, len(LOGIN_EXEMPT_WHITELIST))
-        self.assertEqual(26, len(STRICT_POLICY_WHITELIST))  # 10 routes, and the package's 16 pages.
+        self.assertFalse(app_settings.login_required)
+        self.assertFalse(app_settings.strict_policy)
+        self.assertEqual(7, len(app_settings.login_exempt_whitelist))
+        self.assertEqual(26, len(app_settings.strict_policy_whitelist))  # 10 routes, and the package's 16 pages.
 
     def test__bleeding_anonymous_with_permissions(self):
         """Bleeding tests for allow_anonymous_access mixin, in project "Loose" mode."""
@@ -322,28 +313,20 @@ class TestLooseAuthenticationMixinsWithLogicBleedInProduction(BaseMixinTextCase)
         directs as expected, then it's probably fine? Not sure if there's a better way...
     """
 
-    def test__verify_patch_settings(self):
-        """Sanity check tests, to make sure settings are set as intended, even if other tests fail."""
+    def test__policy_settings(self):
+        """The policy settings are as the test case sets them, even if other tests fail."""
 
         # Verify actual project settings values.
-        self.assertFalse(getattr(settings, "ADMINLTE2_USE_LOGIN_REQUIRED", False))
-        self.assertFalse(getattr(settings, "STRICT_POLICY", False))
-        self.assertEqual(0, len(getattr(settings, "LOGIN_EXEMPT_WHITELIST", [])))
-        self.assertEqual(0, len(getattr(settings, "STRICT_POLICY_WHITELIST", [])))
-
-        # Verify values imported from constants.py file.
-        from adminlte2_pdq.constants import (
-            LOGIN_REQUIRED,
-            STRICT_POLICY,
-            LOGIN_EXEMPT_WHITELIST,
-            STRICT_POLICY_WHITELIST,
-        )
+        self.assertFalse(app_settings.USE_LOGIN_REQUIRED)
+        self.assertFalse(app_settings.USE_STRICT_POLICY)
+        self.assertEqual([], app_settings.LOGIN_EXEMPT_WHITELIST)
+        self.assertEqual([], app_settings.STRICT_POLICY_WHITELIST)
 
         # Test for expected setting values.
-        self.assertFalse(LOGIN_REQUIRED)
-        self.assertFalse(STRICT_POLICY)
-        self.assertEqual(7, len(LOGIN_EXEMPT_WHITELIST))
-        self.assertEqual(26, len(STRICT_POLICY_WHITELIST))  # 10 routes, and the package's 16 pages.
+        self.assertFalse(app_settings.login_required)
+        self.assertFalse(app_settings.strict_policy)
+        self.assertEqual(7, len(app_settings.login_exempt_whitelist))
+        self.assertEqual(26, len(app_settings.strict_policy_whitelist))  # 10 routes, and the package's 16 pages.
 
     def test__bleeding_one_permission_missing_permissions__in_production(self):
         """A permission mixin without permissions, in production: the error is logged, and users get
@@ -395,7 +378,7 @@ class TestLooseAuthenticationMixinsWithLogicBleedInProduction(BaseMixinTextCase)
                             "Downloads",
                         ],
                         expected_messages=[
-                            RESPONSE_403_PRODUCTION_MESSAGE,
+                            app_settings.RESPONSE_403_PRODUCTION_MESSAGE,
                         ],
                     )
                 self.assertIn("does not have any permissions set", logs.output[0])
@@ -450,7 +433,7 @@ class TestLooseAuthenticationMixinsWithLogicBleedInProduction(BaseMixinTextCase)
                             "Downloads",
                         ],
                         expected_messages=[
-                            RESPONSE_403_PRODUCTION_MESSAGE,
+                            app_settings.RESPONSE_403_PRODUCTION_MESSAGE,
                         ],
                     )
                 self.assertIn("does not have any permissions set", logs.output[0])

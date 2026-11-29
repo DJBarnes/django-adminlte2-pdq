@@ -1,8 +1,8 @@
 """Django AdminLTE2 Admin Menu"""
 
 # Third-Party Imports.
-from django.conf import settings
 from django.contrib.admin.sites import site
+from adminlte2_pdq.app_settings import app_settings
 
 
 # Module Variables.
@@ -107,17 +107,9 @@ class _AdminMenu:
             }
         ]
 
-        put_entire_admin_in_tree = getattr(
-            settings,
-            "ADMINLTE2_ADMIN_MENU_IN_TREE",
-            False,
-        )
+        put_entire_admin_in_tree = app_settings.ADMIN_MENU_IN_TREE
 
-        show_admin_home_link = getattr(
-            settings,
-            "ADMINLTE2_INCLUDE_ADMIN_HOME_LINK",
-            False,
-        )
+        show_admin_home_link = app_settings.INCLUDE_ADMIN_HOME_LINK
 
         if show_admin_home_link and app_list:
             full_list = admin_index + app_list

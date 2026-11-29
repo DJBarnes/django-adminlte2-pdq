@@ -5,7 +5,6 @@ See base_test_case.py for the views, the users, and how each cell is checked.
 """
 
 # System Imports.
-from unittest.mock import patch
 
 # Third-Party Imports.
 from django.test import override_settings
@@ -92,8 +91,8 @@ STRICT_MODE__BOTH_WHITELISTS = {
 class StrictModeAccessTestCase(AccessTestCase):
     """View access in strict mode."""
 
-    @patch("adminlte2_pdq.middleware.LOGIN_REQUIRED", True)
-    @patch("adminlte2_pdq.middleware.STRICT_POLICY", True)
+    @override_settings(ADMINLTE2_USE_LOGIN_REQUIRED=True)
+    @override_settings(ADMINLTE2_USE_STRICT_POLICY=True)
     def test__strict_mode(self):
         """Strict mode, no whitelists."""
         self.assert_access(
@@ -108,8 +107,8 @@ class StrictModeAccessTestCase(AccessTestCase):
             },
         )
 
-    @patch("adminlte2_pdq.middleware.LOGIN_REQUIRED", True)
-    @patch("adminlte2_pdq.middleware.STRICT_POLICY", True)
+    @override_settings(ADMINLTE2_USE_LOGIN_REQUIRED=True)
+    @override_settings(ADMINLTE2_USE_STRICT_POLICY=True)
     def test__strict_mode__login_whitelist(self):
         """Strict mode, every view in the login whitelist."""
         self.assert_access(
@@ -134,8 +133,8 @@ class StrictModeAccessTestCase(AccessTestCase):
             },
         )
 
-    @patch("adminlte2_pdq.middleware.LOGIN_REQUIRED", True)
-    @patch("adminlte2_pdq.middleware.STRICT_POLICY", True)
+    @override_settings(ADMINLTE2_USE_LOGIN_REQUIRED=True)
+    @override_settings(ADMINLTE2_USE_STRICT_POLICY=True)
     def test__strict_mode__permission_whitelist(self):
         """Strict mode, every view in the permission whitelist."""
         self.assert_access(
@@ -153,8 +152,8 @@ class StrictModeAccessTestCase(AccessTestCase):
             },
         )
 
-    @patch("adminlte2_pdq.middleware.LOGIN_REQUIRED", True)
-    @patch("adminlte2_pdq.middleware.STRICT_POLICY", True)
+    @override_settings(ADMINLTE2_USE_LOGIN_REQUIRED=True)
+    @override_settings(ADMINLTE2_USE_STRICT_POLICY=True)
     def test__strict_mode__both_whitelists(self):
         """Strict mode, every view in both whitelists."""
         self.assert_access(

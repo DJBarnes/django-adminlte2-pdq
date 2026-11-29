@@ -13,9 +13,9 @@ And every row is checked for the root of a tree that links to the view, with not
 """
 
 # System Imports.
-from unittest.mock import patch
 
 # Third-party Imports.
+from django.test import override_settings
 from django.contrib.auth.models import Group, Permission
 
 # Internal Imports.
@@ -207,36 +207,36 @@ class NodeViewFallbackTestCase(SidebarMenuBaseTestCase):
         """Loose mode."""
         self.assert_visibility(LOOSE_MODE)
 
-    @patch("adminlte2_pdq.templatetags.sidebar_menu.LOGIN_REQUIRED", True)
+    @override_settings(ADMINLTE2_USE_LOGIN_REQUIRED=True)
     def test__login_required_mode(self):
         """Login-required mode, no whitelists."""
         self.assert_visibility(LOGIN_REQUIRED_MODE)
 
-    @patch("adminlte2_pdq.templatetags.sidebar_menu.LOGIN_REQUIRED", True)
+    @override_settings(ADMINLTE2_USE_LOGIN_REQUIRED=True)
     def test__login_required_mode__login_whitelist(self):
         """Login-required mode, every view in the login whitelist."""
         self.assert_visibility(LOGIN_REQUIRED_MODE__LOGIN_WHITELIST, whitelists=["login"])
 
-    @patch("adminlte2_pdq.templatetags.sidebar_menu.LOGIN_REQUIRED", True)
-    @patch("adminlte2_pdq.templatetags.sidebar_menu.STRICT_POLICY", True)
+    @override_settings(ADMINLTE2_USE_LOGIN_REQUIRED=True)
+    @override_settings(ADMINLTE2_USE_STRICT_POLICY=True)
     def test__strict_mode(self):
         """Strict mode, no whitelists."""
         self.assert_visibility(STRICT_MODE)
 
-    @patch("adminlte2_pdq.templatetags.sidebar_menu.LOGIN_REQUIRED", True)
-    @patch("adminlte2_pdq.templatetags.sidebar_menu.STRICT_POLICY", True)
+    @override_settings(ADMINLTE2_USE_LOGIN_REQUIRED=True)
+    @override_settings(ADMINLTE2_USE_STRICT_POLICY=True)
     def test__strict_mode__login_whitelist(self):
         """Strict mode, every view in the login whitelist."""
         self.assert_visibility(STRICT_MODE__LOGIN_WHITELIST, whitelists=["login"])
 
-    @patch("adminlte2_pdq.templatetags.sidebar_menu.LOGIN_REQUIRED", True)
-    @patch("adminlte2_pdq.templatetags.sidebar_menu.STRICT_POLICY", True)
+    @override_settings(ADMINLTE2_USE_LOGIN_REQUIRED=True)
+    @override_settings(ADMINLTE2_USE_STRICT_POLICY=True)
     def test__strict_mode__permission_whitelist(self):
         """Strict mode, every view in the permission whitelist."""
         self.assert_visibility(STRICT_MODE__PERMISSION_WHITELIST, whitelists=["permission"])
 
-    @patch("adminlte2_pdq.templatetags.sidebar_menu.LOGIN_REQUIRED", True)
-    @patch("adminlte2_pdq.templatetags.sidebar_menu.STRICT_POLICY", True)
+    @override_settings(ADMINLTE2_USE_LOGIN_REQUIRED=True)
+    @override_settings(ADMINLTE2_USE_STRICT_POLICY=True)
     def test__strict_mode__both_whitelists(self):
         """Strict mode, every view in both whitelists."""
         self.assert_visibility(STRICT_MODE__BOTH_WHITELISTS, whitelists=["login", "permission"])

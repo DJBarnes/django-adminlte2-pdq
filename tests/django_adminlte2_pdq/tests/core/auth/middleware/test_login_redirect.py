@@ -3,7 +3,6 @@ Tests for AuthMiddleware's redirect to the login page.
 """
 
 # System Imports.
-from unittest.mock import patch
 
 # Third-Party Imports.
 from django.contrib.messages import get_messages
@@ -11,13 +10,12 @@ from django.test import override_settings
 from django.urls import reverse
 
 # Internal Imports.
-from adminlte2_pdq.constants import LOGIN_EXEMPT_WHITELIST
-from adminlte2_pdq.middleware import RESPONSE_403_DEBUG_MESSAGE
+from adminlte2_pdq.app_settings import app_settings
 from .base_test_case import MiddlewareBaseTestCase
 
 
 @override_settings(DEBUG=True)
-@patch("adminlte2_pdq.middleware.LOGIN_REQUIRED", True)
+@override_settings(ADMINLTE2_USE_LOGIN_REQUIRED=True)
 class LoginRedirectTestCase(MiddlewareBaseTestCase):
     """The login redirect passes the requested path, including any query string, as "next"."""
 
@@ -37,7 +35,7 @@ class LoginRedirectTestCase(MiddlewareBaseTestCase):
             fetch_redirect_response=False,
         )
 
-    @patch("adminlte2_pdq.middleware.LOGIN_URL", "login")
+    @override_settings(LOGIN_URL="login")
     def test__login_url_is_a_url_name(self):
         """A LOGIN_URL that is a url name is resolved to its path."""
         response = self.client.get("/demo-css/")
@@ -46,12 +44,9 @@ class LoginRedirectTestCase(MiddlewareBaseTestCase):
 
 
 @override_settings(DEBUG=True)
-@patch("adminlte2_pdq.middleware.LOGIN_REQUIRED", True)
-@patch("adminlte2_pdq.middleware.STRICT_POLICY", True)
-@patch(
-    "adminlte2_pdq.middleware.LOGIN_EXEMPT_WHITELIST",
-    LOGIN_EXEMPT_WHITELIST + ["adminlte2_pdq_tests:function-one-permission-required"],
-)
+@override_settings(ADMINLTE2_USE_LOGIN_REQUIRED=True)
+@override_settings(ADMINLTE2_USE_STRICT_POLICY=True)
+@override_settings(ADMINLTE2_LOGIN_EXEMPT_WHITELIST=["adminlte2_pdq_tests:function-one-permission-required"])
 class FailedPermissionLoginRedirectTestCase(MiddlewareBaseTestCase):
     """Anonymous users who fail a permission check on a login whitelisted view are sent to the login page."""
 
@@ -64,7 +59,7 @@ class FailedPermissionLoginRedirectTestCase(MiddlewareBaseTestCase):
         self.assertRedirects(
             response, "/accounts/login/?next=/tests/function/one_permission/", fetch_redirect_response=False
         )
-        failed_permissions_message = RESPONSE_403_DEBUG_MESSAGE.format(
+        failed_permissions_message = app_settings.RESPONSE_403_DEBUG_MESSAGE.format(
             view_type="function-based", view_name="one_permission_required_view"
         )
         messages = [str(message) for message in get_messages(response.wsgi_request)]
@@ -81,8 +76,8 @@ class FailedPermissionLoginRedirectTestCase(MiddlewareBaseTestCase):
 
 
 @override_settings(DEBUG=True)
-@patch("adminlte2_pdq.middleware.USE_LOGIN_NEXT", False)
-@patch("adminlte2_pdq.middleware.LOGIN_REQUIRED", True)
+@override_settings(ADMINLTE2_USE_LOGIN_NEXT=False)
+@override_settings(ADMINLTE2_USE_LOGIN_REQUIRED=True)
 class LoginRedirectWithoutNextTestCase(MiddlewareBaseTestCase):
     """With ADMINLTE2_USE_LOGIN_NEXT set to False, no login redirect passes "next"."""
 
@@ -98,11 +93,8 @@ class LoginRedirectWithoutNextTestCase(MiddlewareBaseTestCase):
 
         self.assertRedirects(response, "/accounts/login/", fetch_redirect_response=False)
 
-    @patch("adminlte2_pdq.middleware.STRICT_POLICY", True)
-    @patch(
-        "adminlte2_pdq.middleware.LOGIN_EXEMPT_WHITELIST",
-        LOGIN_EXEMPT_WHITELIST + ["adminlte2_pdq_tests:function-one-permission-required"],
-    )
+    @override_settings(ADMINLTE2_USE_STRICT_POLICY=True)
+    @override_settings(ADMINLTE2_LOGIN_EXEMPT_WHITELIST=["adminlte2_pdq_tests:function-one-permission-required"])
     def test__failed_permission_check(self):
         """An anonymous user who fails a permission check is redirected to the login page without "next"."""
         with self.assertWarns(RuntimeWarning):

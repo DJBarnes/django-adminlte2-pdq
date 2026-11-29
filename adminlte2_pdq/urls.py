@@ -3,12 +3,18 @@ Django AdminLTE2 Default URL Configuration
 """
 
 # Third-Party Imports.
-from django.conf import settings
-from django.urls import include, path
+from django.urls import include, path, reverse
+from django.utils.functional import lazy
 from django.views.generic import RedirectView
 
 # Internal Imports.
 from . import views
+from .app_settings import app_settings
+
+
+def _home_url():
+    """The home page's URL, from the current ADMINLTE2_HOME_ROUTE."""
+    return reverse(app_settings.HOME_ROUTE)
 
 
 app_name = "adminlte2_pdq"
@@ -53,11 +59,14 @@ urlpatterns = [
             ]
         ),
     ),
-    # Redirects to the home page.
+    # Redirects to the home page. The URL is worked out on each request, from the current ADMINLTE2_HOME_ROUTE. It
+    # stays a plain RedirectView, which the middleware lets through without login or permissions.
     path(
         "",
         RedirectView.as_view(
-            pattern_name=getattr(settings, "ADMINLTE2_HOME_ROUTE", "adminlte2_pdq:home"),
+            # A lazy string, which RedirectView works out on each request. reverse_lazy(app_settings.HOME_ROUTE)
+            # would read the setting now, when the URLs load, and only reverse it later.
+            url=lazy(_home_url, str)(),
             permanent=False,
         ),
     ),

@@ -23,6 +23,14 @@ adminlte2\_pdq.admin\_menu module
    :show-inheritance:
    :undoc-members:
 
+adminlte2\_pdq.app\_settings module
+-----------------------------------
+
+.. automodule:: adminlte2_pdq.app_settings
+   :members:
+   :show-inheritance:
+   :undoc-members:
+
 adminlte2\_pdq.apps module
 --------------------------
 

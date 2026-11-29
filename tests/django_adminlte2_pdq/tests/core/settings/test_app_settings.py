@@ -1,0 +1,291 @@
+"""
+Tests for the package's settings (adminlte2_pdq.app_settings), and the deprecated constants module.
+"""
+
+# System Imports.
+import re
+import warnings
+from pathlib import Path
+
+# Third-Party Imports.
+from django.apps import apps
+from django.core.exceptions import ImproperlyConfigured
+from django.test import SimpleTestCase, override_settings
+
+# Internal Imports.
+import adminlte2_pdq
+from adminlte2_pdq import urls as package_urls
+from adminlte2_pdq.app_settings import PACKAGE_PAGE_ROUTES, AppSettings, Setting, app_settings
+from adminlte2_pdq.checks import _resolved_patterns
+
+
+# Module Variables.
+CONFIGURATION_DOCS = Path(adminlte2_pdq.__file__).resolve().parent.parent / "docs" / "source" / "configuration"
+
+# Each policy setup, its settings, and the expected strict_policy and login_required.
+POLICIES = {
+    "loose": ({}, False, False),
+    "login required": ({"ADMINLTE2_USE_LOGIN_REQUIRED": True}, False, True),
+    "strict": ({"ADMINLTE2_USE_STRICT_POLICY": True}, True, True),
+    "strict, with login required off": (
+        {"ADMINLTE2_USE_STRICT_POLICY": True, "ADMINLTE2_USE_LOGIN_REQUIRED": False},
+        True,
+        True,
+    ),
+}
+
+
+class PolicyTestCase(SimpleTestCase):
+    """strict_policy and login_required, and the check that each whitelist is used with its policy."""
+
+    def test__policies(self):
+        """The strict policy implies login required."""
+        for name, (policy, strict_policy, login_required) in POLICIES.items():
+            with self.subTest(policy=name), override_settings(**policy):
+                self.assertEqual(strict_policy, app_settings.strict_policy)
+                self.assertEqual(login_required, app_settings.login_required)
+
+    def test__strict_whitelists_outside_strict_policy(self):
+        """The exact and fuzzy permission whitelists raise ImproperlyConfigured outside of the strict policy."""
+        for whitelist in ("ADMINLTE2_STRICT_POLICY_WHITELIST", "ADMINLTE2_STRICT_POLICY_FUZZY_WHITELIST"):
+            for policy in ({}, {"ADMINLTE2_USE_LOGIN_REQUIRED": True}):
+                with self.subTest(whitelist=whitelist, policy=policy), override_settings(
+                    **policy, **{whitelist: ["/foobar/"]}
+                ):
+                    for value in ("strict_policy", "login_required"):
+                        with self.assertRaisesMessage(
+                            ImproperlyConfigured, f"Can't use {whitelist} outside of STRICT_POLICY = True."
+                        ):
+                            getattr(app_settings, value)
+
+    def test__login_whitelists_outside_login_required(self):
+        """The exact and fuzzy login whitelists raise ImproperlyConfigured outside of login required."""
+        for whitelist in ("ADMINLTE2_LOGIN_EXEMPT_WHITELIST", "ADMINLTE2_LOGIN_EXEMPT_FUZZY_WHITELIST"):
+            with self.subTest(whitelist=whitelist), override_settings(**{whitelist: ["/foobar/"]}):
+                with self.assertRaisesMessage(
+                    ImproperlyConfigured, f"Can't use {whitelist} outside of LOGIN_REQUIRED = True."
+                ):
+                    app_settings.check_policy()
+
+    def test__whitelists_in_their_policy(self):
+        """Each whitelist can be set under its own policy, and an empty whitelist under any policy."""
+        cases = {
+            "permission whitelists, strict": (
+                {"ADMINLTE2_USE_STRICT_POLICY": True},
+                {"ADMINLTE2_STRICT_POLICY_WHITELIST": ["/a/"], "ADMINLTE2_STRICT_POLICY_FUZZY_WHITELIST": ["/b/"]},
+            ),
+            "login whitelists, login required": (
+                {"ADMINLTE2_USE_LOGIN_REQUIRED": True},
+                {"ADMINLTE2_LOGIN_EXEMPT_WHITELIST": ["/a/"], "ADMINLTE2_LOGIN_EXEMPT_FUZZY_WHITELIST": ["/b/"]},
+            ),
+            "login whitelists, strict": (
+                {"ADMINLTE2_USE_STRICT_POLICY": True},
+                {"ADMINLTE2_LOGIN_EXEMPT_WHITELIST": ["/a/"], "ADMINLTE2_LOGIN_EXEMPT_FUZZY_WHITELIST": ["/b/"]},
+            ),
+            "empty whitelists, loose": (
+                {},
+                {
+                    "ADMINLTE2_STRICT_POLICY_WHITELIST": (),
+                    "ADMINLTE2_STRICT_POLICY_FUZZY_WHITELIST": [],
+                    "ADMINLTE2_LOGIN_EXEMPT_WHITELIST": (),
+                    "ADMINLTE2_LOGIN_EXEMPT_FUZZY_WHITELIST": [],
+                },
+            ),
+        }
+        for name, (policy, whitelists) in cases.items():
+            with self.subTest(setup=name), override_settings(**policy, **whitelists):
+                app_settings.check_policy()
+
+    @override_settings(ADMINLTE2_STRICT_POLICY_WHITELIST=["/foobar/"])
+    def test__checked_at_startup(self):
+        """A whitelist used without its policy stops the project from starting."""
+        with self.assertRaisesMessage(
+            ImproperlyConfigured, "Can't use ADMINLTE2_STRICT_POLICY_WHITELIST outside of STRICT_POLICY = True."
+        ):
+            apps.get_app_config("adminlte2_pdq").ready()
+
+
+class SettingTestCase(SimpleTestCase):
+    """Settings are read each time they are used."""
+
+    def test__override_settings(self):
+        """override_settings changes a setting, and the default comes back afterwards."""
+        self.assertEqual("adminlte2_pdq:home", app_settings.HOME_ROUTE)
+        with override_settings(ADMINLTE2_HOME_ROUTE="my_home"):
+            self.assertEqual("my_home", app_settings.HOME_ROUTE)
+        self.assertEqual("adminlte2_pdq:home", app_settings.HOME_ROUTE)
+
+    def test__default_is_a_copy(self):
+        """Changing a default list or dict doesn't change the default."""
+        app_settings.ADMIN_CONTROL_SIDEBAR_TABS["SHOW_SETTINGS_TAB"] = True
+        app_settings.LOGIN_EXEMPT_WHITELIST.append("changed")
+
+        self.assertEqual({}, app_settings.ADMIN_CONTROL_SIDEBAR_TABS)
+        self.assertEqual([], app_settings.LOGIN_EXEMPT_WHITELIST)
+
+    def test__class_attribute(self):
+        """On the class, the attribute is the Setting itself, with its Django setting name."""
+        self.assertIsInstance(AppSettings.HOME_ROUTE, Setting)
+        self.assertEqual("ADMINLTE2_HOME_ROUTE", AppSettings.HOME_ROUTE.setting_name)
+
+    @override_settings(ADMINLTE2_REGISTER_ROUTE="new")
+    def test__renamed__new_name(self):
+        """A renamed setting uses its new name."""
+        self.assertEqual("new", app_settings.REGISTER_ROUTE)
+
+    @override_settings(REGISTER_ROUTE="old")
+    def test__renamed__old_name_warns(self):
+        """A renamed setting's old name still works, with a deprecation warning that names the new setting."""
+        with self.assertWarnsMessage(DeprecationWarning, "Rename it to ADMINLTE2_REGISTER_ROUTE"):
+            self.assertEqual("old", app_settings.REGISTER_ROUTE)
+
+    @override_settings(ADMINLTE2_REGISTER_ROUTE="new", REGISTER_ROUTE="old")
+    def test__renamed__new_name_wins(self):
+        """When both names are set, the new name is used."""
+        self.assertEqual("new", app_settings.REGISTER_ROUTE)
+
+    def test__renamed__default(self):
+        """With neither name set, the default is used."""
+        self.assertEqual("adminlte2_pdq:register", app_settings.REGISTER_ROUTE)
+
+    @override_settings(ADMINLTE2_RESPONSE_404_DEBUG_MESSAGE="  Not here.  ")
+    def test__message_is_stripped(self):
+        """Message settings don't keep surrounding whitespace."""
+        self.assertEqual("Not here.", app_settings.RESPONSE_404_DEBUG_MESSAGE)
+
+    @override_settings(ADMINLTE2_LOGIN_EXEMPT_FUZZY_WHITELIST=["/a/"], ADMINLTE2_USE_LOGIN_REQUIRED=True)
+    def test__fuzzy_whitelist_is_a_tuple(self):
+        """Fuzzy whitelists are tuples, for str.startswith()."""
+        self.assertEqual(("/a/",), app_settings.LOGIN_EXEMPT_FUZZY_WHITELIST)
+
+    @override_settings(MEDIA_URL="/files/", STATIC_URL="/assets/", LOGIN_URL="/sign-in/")
+    def test__django_settings(self):
+        """The routes from Django's own settings."""
+        self.assertEqual("/files/", app_settings.media_url)
+        self.assertEqual("/assets/", app_settings.static_url)
+        self.assertEqual("/sign-in/", app_settings.login_url)
+
+
+class WhitelistsTestCase(SimpleTestCase):
+    """The full whitelists, with the package's own routes."""
+
+    PACKAGE_LOGIN_EXEMPT_ROUTES = [
+        "/accounts/login/",
+        "/accounts/logout/",
+        "password_reset",
+        "password_reset_done",
+        "password_reset_confirm",
+        "password_reset_complete",
+        "adminlte2_pdq:register",
+    ]
+
+    def test__login_exempt_whitelist(self):
+        """The login, logout, password reset, and register routes don't require login."""
+        self.assertEqual(
+            self.PACKAGE_LOGIN_EXEMPT_ROUTES, [str(route) for route in app_settings.login_exempt_whitelist]
+        )
+
+    def test__strict_policy_whitelist(self):
+        """The home and password change routes, the package's pages, and the package's login exempt routes don't
+        require permissions."""
+        self.assertEqual(
+            ["adminlte2_pdq:home", "password_change", "password_change_done"]
+            + PACKAGE_PAGE_ROUTES
+            + self.PACKAGE_LOGIN_EXEMPT_ROUTES,
+            [str(route) for route in app_settings.strict_policy_whitelist],
+        )
+
+    @override_settings(
+        ADMINLTE2_USE_STRICT_POLICY=True,
+        ADMINLTE2_LOGIN_EXEMPT_WHITELIST=["login_route"],
+        ADMINLTE2_STRICT_POLICY_WHITELIST=["strict_route"],
+    )
+    def test__project_routes(self):
+        """The project's routes are added to the package's. Its login exempt routes still need permissions."""
+        self.assertEqual("login_route", app_settings.login_exempt_whitelist[-1])
+        self.assertEqual("strict_route", app_settings.strict_policy_whitelist[-1])
+        self.assertNotIn("login_route", app_settings.strict_policy_whitelist)
+
+    @override_settings(ADMINLTE2_HOME_ROUTE="my_home", ADMINLTE2_REGISTER_ROUTE="my_register")
+    def test__follows_route_settings(self):
+        """The whitelists follow the route settings."""
+        self.assertIn("my_register", app_settings.login_exempt_whitelist)
+        self.assertEqual(["my_home", "my_register"], [r for r in app_settings.strict_policy_whitelist if "my_" in r])
+
+    def test__package_pages(self):
+        """The package's pages are the sample form and every demo CSS page."""
+        demo_routes = {
+            f"adminlte2_pdq:{match.url_name}"
+            for _path, match in _resolved_patterns(package_urls.urlpatterns)
+            if match.url_name and match.url_name.startswith("demo-css")
+        }
+
+        self.assertEqual(15, len(demo_routes))
+        self.assertEqual({"adminlte2_pdq:sample_form"} | demo_routes, set(PACKAGE_PAGE_ROUTES))
+        self.assertEqual(len(PACKAGE_PAGE_ROUTES), len(set(PACKAGE_PAGE_ROUTES)))
+
+
+class DocumentedSettingsTestCase(SimpleTestCase):
+    """Every setting is documented in docs/source/configuration/, and every setting documented there exists."""
+
+    def test__settings_are_documented(self):
+        """Each ``ADMINLTE2_*`` heading in the configuration docs is a setting, and each setting has a heading."""
+        heading = re.compile(r"^(ADMINLTE2_[A-Z0-9_]+)\n[-=^~]{3,}$", re.M)
+        documented = {
+            name for page in CONFIGURATION_DOCS.glob("*.rst") for name in heading.findall(page.read_text("utf-8"))
+        }
+        settings = {value.setting_name for value in vars(AppSettings).values() if isinstance(value, Setting)}
+
+        self.assertTrue(documented, f"No settings found in {CONFIGURATION_DOCS}.")
+        self.assertEqual(set(), settings - documented, "These settings aren't documented.")
+        self.assertEqual(set(), documented - settings, "These documented settings don't exist.")
+
+
+class SettingsReadThroughAppSettingsTestCase(SimpleTestCase):
+    """Only app_settings reads the package's settings, so every setting is read when it is used."""
+
+    def test__no_direct_reads(self):
+        """No other module reads an ADMINLTE2_* setting from django.conf.settings, in any form."""
+        direct_read = re.compile(r"""settings\s*\.\s*ADMINLTE2_|(?:get|has)attr\(\s*settings\s*,\s*["']ADMINLTE2_""")
+        package_dir = Path(adminlte2_pdq.__file__).resolve().parent
+        modules = [path for path in package_dir.rglob("*.py") if path.name != "app_settings.py"]
+        self.assertTrue(modules)
+        for module in modules:
+            with self.subTest(module=str(module.relative_to(package_dir))):
+                self.assertIsNone(direct_read.search(module.read_text(encoding="utf-8")))
+
+
+class DeprecatedConstantsTestCase(SimpleTestCase):
+    """adminlte2_pdq.constants still works, with a DeprecationWarning, and returns the current values."""
+
+    @override_settings(ADMINLTE2_HOME_ROUTE="my_home", ADMINLTE2_USE_STRICT_POLICY=True)
+    def test__current_values(self):
+        """Each constant reads the current setting, and warns with its replacement."""
+        cases = {
+            "HOME_ROUTE": ("my_home", "app_settings.HOME_ROUTE"),
+            "STRICT_POLICY": (True, "app_settings.strict_policy"),
+            "LOGIN_REQUIRED": (True, "app_settings.login_required"),
+            "PACKAGE_PAGE_ROUTES": (PACKAGE_PAGE_ROUTES, "adminlte2_pdq.app_settings.PACKAGE_PAGE_ROUTES"),
+        }
+        for module_name in ("constants", "constants.general_constants", "constants.route_and_policy_constants"):
+            module = __import__(f"adminlte2_pdq.{module_name}", fromlist=["_"])
+            for name, (value, replacement) in cases.items():
+                with self.subTest(module=module_name, constant=name):
+                    with self.assertWarnsMessage(DeprecationWarning, replacement):
+                        self.assertEqual(value, getattr(module, name))
+
+    def test__every_constant(self):
+        """Every old constant has a replacement in app_settings."""
+        from adminlte2_pdq import constants
+
+        for name in constants._REPLACEMENTS:
+            with self.subTest(constant=name), warnings.catch_warnings():
+                warnings.simplefilter("ignore", DeprecationWarning)
+                getattr(constants, name)
+
+    def test__unknown_name(self):
+        """A name that was never a constant raises AttributeError."""
+        from adminlte2_pdq import constants
+
+        with self.assertRaisesMessage(AttributeError, "has no attribute 'NOT_A_CONSTANT'"):
+            constants.NOT_A_CONSTANT  # noqa: B018

@@ -3,7 +3,6 @@ Tests for AuthMiddleware's URL processing, with APPEND_SLASH on and off.
 """
 
 # System Imports.
-from unittest.mock import patch
 
 # Third-Party Imports.
 from django.test import override_settings
@@ -15,7 +14,7 @@ from .base_test_case import MiddlewareBaseTestCase
 
 @override_settings(DEBUG=True)
 @override_settings(APPEND_SLASH=True)
-@patch("adminlte2_pdq.middleware.LOGIN_REQUIRED", True)
+@override_settings(ADMINLTE2_USE_LOGIN_REQUIRED=True)
 class AppendSlashTrueTestCase(MiddlewareBaseTestCase):
     """URL processing with the APPEND_SLASH setting set to True."""
 
@@ -87,7 +86,7 @@ class AppendSlashTrueTestCase(MiddlewareBaseTestCase):
 
 @override_settings(DEBUG=True)
 @override_settings(APPEND_SLASH=False)
-@patch("adminlte2_pdq.middleware.LOGIN_REQUIRED", True)
+@override_settings(ADMINLTE2_USE_LOGIN_REQUIRED=True)
 class AppendSlashFalseTestCase(MiddlewareBaseTestCase):
     """URL processing with the APPEND_SLASH setting set to False."""
 
