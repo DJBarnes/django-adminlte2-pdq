@@ -109,6 +109,14 @@ class ViewsTestCase(TestCase):
     # | Test views work as expected using Client
     # |-------------------------------------------------------------------------
 
+    def test_root_url_redirects_home(self):
+        """The root url redirects to the home route, as the current ADMINLTE2_HOME_ROUTE setting names it."""
+        self.assertRedirects(self.client.get("/"), reverse("adminlte2_pdq:home"), fetch_redirect_response=False)
+
+        with override_settings(ADMINLTE2_HOME_ROUTE="adminlte2_pdq:sample_form"):
+            response = self.client.get("/")
+        self.assertRedirects(response, reverse("adminlte2_pdq:sample_form"), fetch_redirect_response=False)
+
     def test_home_view_works_when_not_authenticated(self):
         """Test home view works when not authenticated"""
         response = self.client.get(
