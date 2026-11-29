@@ -32,6 +32,11 @@ Other Changes
   starting, and also raises ``ImproperlyConfigured`` in a test that overrides
   settings that way.
 
+* Fix the ``showviews`` management command failing with an ``AttributeError``
+  when a project sets ``ADMINLTE2_LOGIN_EXEMPT_WHITELIST`` but not
+  ``ADMINLTE2_STRICT_POLICY_WHITELIST``, and missing namespaced routes in the
+  login whitelist. It looked them up in the strict policy whitelist.
+
 * Fix the ``with_attrs`` and ``with_data`` filters failing with a
   ``TypeError`` when their JSON argument is empty, such as a template variable
   that is an empty string. They now add no attributes.

@@ -12,6 +12,7 @@ from django.conf import settings
 from django.urls.resolvers import URLPattern, URLResolver
 
 # Internal Imports.
+from adminlte2_pdq.app_settings import app_settings
 from adminlte2_pdq.mixins import (
     AllowAnonymousAccessMixin,
     LoginRequiredMixin,
@@ -138,17 +139,13 @@ class Command(BaseCommand):
                     is_handled = False
 
                     # Handle if class is in project "ADMINLTE2_LOGIN_EXEMPT_WHITELIST" setting.
-                    if hasattr(settings, "ADMINLTE2_LOGIN_EXEMPT_WHITELIST") and (
-                        url.name in settings.ADMINLTE2_LOGIN_EXEMPT_WHITELIST
-                        or f"{url.app_name}:{url.name}" in settings.ADMINLTE2_STRICT_POLICY_WHITELIST
-                    ):
+                    login_whitelist = app_settings.LOGIN_EXEMPT_WHITELIST
+                    if url.name in login_whitelist or f"{url.app_name}:{url.name}" in login_whitelist:
                         decorated_views["login_required"].append(url)
 
                     # Handle if class is in project "ADMINLTE2_STRICT_POLICY_WHITELIST" setting.
-                    if hasattr(settings, "ADMINLTE2_STRICT_POLICY_WHITELIST") and (
-                        url.name in settings.ADMINLTE2_STRICT_POLICY_WHITELIST
-                        or f"{url.app_name}:{url.name}" in settings.ADMINLTE2_STRICT_POLICY_WHITELIST
-                    ):
+                    strict_whitelist = app_settings.STRICT_POLICY_WHITELIST
+                    if url.name in strict_whitelist or f"{url.app_name}:{url.name}" in strict_whitelist:
                         decorated_views["allow_without_permissions"].append(url)
 
                     # Handle if is class has package mixins.
