@@ -16,7 +16,7 @@ of what page they are on, set this value to ``True``.
 
 Example::
 
-    ADMINLTE2_INCLUDE_MAIN_NAV_ON_ADMIN_PAGES = {True|False}
+    ADMINLTE2_INCLUDE_MAIN_NAV_ON_ADMIN_PAGES = True
 
 
 ADMINLTE2_INCLUDE_ADMIN_NAV_ON_MAIN_PAGES
@@ -38,7 +38,7 @@ regardless of what page they are on, set this value to ``True``.
 
 Example::
 
-    ADMINLTE2_INCLUDE_ADMIN_NAV_ON_MAIN_PAGES = {True|False}
+    ADMINLTE2_INCLUDE_ADMIN_NAV_ON_MAIN_PAGES = True
 
 
 ADMINLTE2_USE_MENU_GROUP_SEPARATOR
@@ -58,7 +58,7 @@ separator from being automatically rendered, set this value to ``False``.
 
 Example::
 
-    ADMINLTE2_USE_MENU_GROUP_SEPARATOR = {True|False}
+    ADMINLTE2_USE_MENU_GROUP_SEPARATOR = False
 
 
 ADMINLTE2_MENU
@@ -75,6 +75,25 @@ available options that can be used.
     are registered, which they are when the project includes
     ``adminlte2_pdq.urls``. Otherwise ``[]``.
 
-Example::
+Example, with a section that has a link and a tree::
 
-    ADMINLTE2_MENU = []
+    ADMINLTE2_MENU = [
+        {
+            "text": "Reports",
+            "nodes": [
+                {
+                    "route": "reports:dashboard",
+                    "text": "Dashboard",
+                    "icon": "fa fa-dashboard",
+                },
+                {
+                    "text": "Sales",
+                    "icon": "fa fa-line-chart",
+                    "nodes": [
+                        {"route": "reports:monthly_sales", "text": "Monthly", "icon": "fa fa-calendar"},
+                        {"route": "reports:yearly_sales", "text": "Yearly", "icon": "fa fa-calendar-o"},
+                    ],
+                },
+            ],
+        },
+    ]

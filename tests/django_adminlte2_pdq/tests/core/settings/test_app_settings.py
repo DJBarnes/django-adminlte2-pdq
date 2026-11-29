@@ -4,6 +4,7 @@ Tests for the package's settings (adminlte2_pdq.app_settings), and the deprecate
 
 # System Imports.
 import re
+import textwrap
 import warnings
 from pathlib import Path
 
@@ -259,6 +260,78 @@ class DocumentedSettingsTestCase(SimpleTestCase):
         self.assertTrue(documented, f"No settings found in {CONFIGURATION_DOCS}.")
         self.assertEqual(set(), setting_names - documented, "These settings aren't documented.")
         self.assertEqual(set(), documented - setting_names, "These documented settings don't exist.")
+
+
+def python_examples(page):
+    """Yield (line number, code) for each Python example on a docs page: the literal blocks after a paragraph that ends
+    with "::", such as "Example::", and the ``.. code:: python`` blocks. Blocks in other languages are skipped."""
+    lines = page.read_text(encoding="utf-8").split("\n")
+    for number, line in enumerate(lines):
+        stripped = line.strip()
+        if stripped.startswith(".. code::"):
+            if stripped != ".. code:: python":
+                continue
+        elif not stripped.endswith("::") or stripped.startswith(".."):
+            continue
+        indent = len(line) - len(line.lstrip())
+        block = []
+        for following in lines[number + 1 :]:
+            if following.strip() and len(following) - len(following.lstrip()) <= indent:
+                break
+            block.append(following)
+        code = textwrap.dedent("\n".join(block)).strip()
+        # A directive's options, such as ":name:", come before its code.
+        code = "\n".join(line for line in code.split("\n") if not line.startswith(":")).strip()
+        if code:
+            yield number + 1, code
+
+
+class DocumentedExamplesTestCase(SimpleTestCase):
+    """The settings examples in the configuration docs work when copied into settings.py."""
+
+    # The type of each setting whose default doesn't show it: None means "worked out", and LOGOUT_URL's default is lazy.
+    TYPES = {"MENU": (list,), "SKIN_CLASS_LIGHT": (str,), "SKIN_CLASS_DARK": (str,), "LOGOUT_URL": (str,)}
+
+    def test__examples(self):
+        """Each Python example on the configuration pages runs, and gives each setting a value of the setting's type.
+        A list or dict isn't empty, so the example shows what to put in it, and the example's settings pass the policy
+        check. Placeholders such as ``{True|False}``, which is valid Python but a set, fail."""
+        examples = [
+            (page, number, code) for page in CONFIGURATION_DOCS.glob("*.rst") for number, code in python_examples(page)
+        ]
+        self.assertGreater(len(examples), 40, "Expected the settings examples to be found.")
+        setting_types = {
+            value.setting_name: self.TYPES.get(name) or self._type_of(value.default)
+            for name, value in vars(AppSettings).items()
+            if isinstance(value, Setting)
+        }
+        for page, number, code in examples:
+            with self.subTest(example=f"{page.name}:{number}"):
+                namespace = {}
+                exec(compile(code, f"<{page.name}:{number}>", "exec"), namespace)  # noqa: S102
+                for name, value in namespace.items():
+                    if name not in setting_types:
+                        continue
+                    self.assertIsInstance(value, setting_types[name], f"{name} has the wrong type.")
+                    if isinstance(value, (list, tuple, dict)):
+                        self.assertTrue(value, f"{name} is empty.")
+                    if name == "ADMINLTE2_ADMIN_CONTROL_SIDEBAR_TABS":
+                        for tab, shown in value.items():
+                            self.assertIsInstance(shown, bool, f"{name}['{tab}'] has the wrong type.")
+                # The example's settings are a valid configuration, such as a whitelist shown with its policy.
+                example_settings = {name: value for name, value in namespace.items() if name in setting_types}
+                with override_settings(**example_settings):
+                    app_settings.check_policy()
+
+    @staticmethod
+    def _type_of(default):
+        """The types a setting accepts, from its default. Lists and tuples are interchangeable, and any string works
+        where the default is a string type such as SafeString."""
+        if isinstance(default, (list, tuple)):
+            return (list, tuple)
+        if isinstance(default, str):
+            return (str,)
+        return (type(default),)
 
 
 class SettingsReadThroughAppSettingsTestCase(SimpleTestCase):

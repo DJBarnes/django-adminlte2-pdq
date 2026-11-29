@@ -32,7 +32,7 @@ users when they click a link that is designed to take the user home.
 
 Example::
 
-    ADMINLTE2_HOME_ROUTE = 'adminlte2_pdq:home'
+    ADMINLTE2_HOME_ROUTE = 'dashboard'
 
 
 ----

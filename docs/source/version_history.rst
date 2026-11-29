@@ -32,6 +32,12 @@ Action Needed When Upgrading
 Other Changes
 -------------
 
+* Documentation: every example on the configuration pages shows a value a
+  project would use, and works when copied into ``settings.py``: the
+  whitelist and menu examples aren't empty, each whitelist example sets its
+  policy, and the ``{True|False}`` placeholders are real values. A test runs
+  each example and checks its values.
+
 * ``override_settings`` works for every ``ADMINLTE2_*`` setting, in the
   package's tests and in a project's. The settings are read through
   ``adminlte2_pdq.app_settings``, which caches each value until a setting

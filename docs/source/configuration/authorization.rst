@@ -79,9 +79,14 @@ Setting it when ``ADMINLTE2_USE_LOGIN_REQUIRED`` and
 :Type: ``list``
 :Default: ``[]``
 
-Example::
+Example, with the policy the whitelist needs::
 
-    ADMINLTE2_LOGIN_EXEMPT_WHITELIST = []
+    ADMINLTE2_USE_LOGIN_REQUIRED = True
+    ADMINLTE2_LOGIN_EXEMPT_WHITELIST = [
+        "about",  # A route name.
+        "blog:post_list",  # A route name with its namespace.
+        "/contact/",  # A URL path.
+    ]
 
 
 ADMINLTE2_LOGIN_EXEMPT_FUZZY_WHITELIST
@@ -101,9 +106,13 @@ Entries are paths, so they start with ``/``.
 :Type: ``list``
 :Default: ``[]``
 
-Example::
+Example, with the policy the whitelist needs::
 
-    ADMINLTE2_LOGIN_EXEMPT_FUZZY_WHITELIST = ["/__debug__/"]
+    ADMINLTE2_USE_LOGIN_REQUIRED = True
+    ADMINLTE2_LOGIN_EXEMPT_FUZZY_WHITELIST = [
+        "/__debug__/",  # The Django Debug Toolbar.
+        "/blog/",  # Every page of a public blog.
+    ]
 
 
 ADMINLTE2_STRICT_POLICY_WHITELIST
@@ -128,9 +137,14 @@ Setting it when ``ADMINLTE2_USE_STRICT_POLICY`` is False raises
 :Type: ``list``
 :Default: ``[]``
 
-Example::
+Example, with the policy the whitelist needs::
 
-    ADMINLTE2_STRICT_POLICY_WHITELIST = []
+    ADMINLTE2_USE_STRICT_POLICY = True
+    ADMINLTE2_STRICT_POLICY_WHITELIST = [
+        "profile",  # A route name.
+        "help:index",  # A route name with its namespace.
+        "/about/",  # A URL path.
+    ]
 
 
 ADMINLTE2_STRICT_POLICY_FUZZY_WHITELIST
@@ -149,9 +163,13 @@ Entries are paths, so they start with ``/``.
 :Type: ``list``
 :Default: ``[]``
 
-Example::
+Example, with the policy the whitelist needs::
 
-    ADMINLTE2_STRICT_POLICY_FUZZY_WHITELIST = ["/__debug__/"]
+    ADMINLTE2_USE_STRICT_POLICY = True
+    ADMINLTE2_STRICT_POLICY_FUZZY_WHITELIST = [
+        "/__debug__/",  # The Django Debug Toolbar.
+        "/help/",  # Every help page, for every logged-in user.
+    ]
 
 
 Login Redirect Settings

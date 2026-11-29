@@ -35,7 +35,7 @@ when the user can see at least one admin app.
 
 Example::
 
-    ADMINLTE2_INCLUDE_ADMIN_HOME_LINK = {True|False}
+    ADMINLTE2_INCLUDE_ADMIN_HOME_LINK = True
 
 
 ADMINLTE2_ADMIN_INDEX_USE_APP_LIST
@@ -57,7 +57,7 @@ styling.
 
 Example::
 
-    ADMINLTE2_ADMIN_INDEX_USE_APP_LIST = {True|False}
+    ADMINLTE2_ADMIN_INDEX_USE_APP_LIST = True
 
 
 ADMINLTE2_ADMIN_MENU_IN_TREE
@@ -77,7 +77,7 @@ To enable this "larger tree" behavior, set this value to ``True``.
 
 Example::
 
-    ADMINLTE2_ADMIN_MENU_IN_TREE = {True|False}
+    ADMINLTE2_ADMIN_MENU_IN_TREE = True
 
 
 ADMINLTE2_ADMIN_CONTROL_SIDEBAR_TABS
@@ -119,10 +119,10 @@ for the current implementation.
 :Type: ``dict``
 :Default: ``{'SHOW_RECENT_ACTIVITY_TAB': True,}``
 
-Example::
+Example, with the settings tab next to the recent activity tab::
 
     ADMINLTE2_ADMIN_CONTROL_SIDEBAR_TABS = {
-        'SHOW_RECENT_ACTIVITY_TAB': {True|False},
-        'SHOW_SETTINGS_TAB': {True|False},
-        'SHOW_EXTRA_TABS': {True|False},
+        'SHOW_RECENT_ACTIVITY_TAB': True,
+        'SHOW_SETTINGS_TAB': True,
+        'SHOW_EXTRA_TABS': False,
     }
