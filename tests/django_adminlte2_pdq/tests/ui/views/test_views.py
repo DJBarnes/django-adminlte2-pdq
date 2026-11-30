@@ -345,6 +345,15 @@ class DemoCssViewsTestCase(TestCase):
                 self.assertContains(response, f"small-box bg-{bg_name}")
         self.assertNotContains(response, "small-box bg-light-blue")
 
+    @override_settings(ADMINLTE2_CONSISTENT_COLORS=["tables", "buttons", "default"])
+    def test__background_examples_with_consistent_colors_without_backgrounds(self):
+        """Without the backgrounds part, bg-{color} of Bootstrap's colors is still a pale tint, so the examples use
+        AdminLTE's names."""
+        response = self.client.get(reverse("adminlte2_pdq:demo-css-widgets"))
+
+        self.assertContains(response, "small-box bg-light-blue")
+        self.assertNotContains(response, "small-box bg-primary")
+
     @override_settings(ROOT_URLCONF="tests.django_adminlte2_pdq.django_test_project.urls_without_auth")
     def test__pages_render_without_password_change_url(self):
         """Without the password change URL, demo pages render and leave out the default menu's sections."""

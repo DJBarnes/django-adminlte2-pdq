@@ -50,33 +50,42 @@ Whether each color name is one color on every class. By default, colors look
 exactly as in AdminLTE and Bootstrap, where some classes use shades that
 differ from the rest of their color (see :ref:`demo_css:Color classes`).
 
-When True, the page also loads
-``adminlte2_pdq/css/extra-colors/consistent-colors.css``, and:
+The setting is ``True`` for every part below, ``False`` for none, or a list
+of the parts to use. Each part loads its own file,
+``adminlte2_pdq/css/extra-colors/consistent-colors/{part}.css``:
 
-* Bootstrap's ``bg-primary``, ``bg-info``, ``bg-success``, ``bg-warning``, and
-  ``bg-danger`` look like AdminLTE's ``bg-light-blue``, ``bg-aqua``,
-  ``bg-green``, ``bg-yellow``, and ``bg-red``, and get ``bg-{color}-active``
-  classes. Bootstrap's ``text-{color}`` classes for the same colors look like
-  AdminLTE's.
-* Table header and footer rows with Bootstrap's ``success``, ``info``,
-  ``warning``, and ``danger`` classes take the color itself, as every other
-  color does.
-* Buttons of these colors, and ``btn-default``, use the color's AdminLTE
-  shades when focused, pressed, or disabled, and for their badge.
-* The default box and label are the light gray of the default button's edge,
-  ``--pdq-default-border``, instead of AdminLTE's darker gray, which is the
-  ``gray`` color.
+* ``"backgrounds"``: Bootstrap's ``bg-primary``, ``bg-info``, ``bg-success``,
+  ``bg-warning``, and ``bg-danger`` look like AdminLTE's ``bg-light-blue``,
+  ``bg-aqua``, ``bg-green``, ``bg-yellow``, and ``bg-red``, and get
+  ``bg-{color}-active`` classes. Bootstrap's ``text-{color}`` classes for the
+  same colors look like AdminLTE's. Leave this part out to keep Bootstrap's
+  pale ``bg-{color}`` tints; AdminLTE's names give the full colors either way.
+* ``"tables"``: table header and footer rows with Bootstrap's ``success``,
+  ``info``, ``warning``, and ``danger`` classes take the color itself, as
+  every other color's do. Body rows keep the pale tint.
+* ``"buttons"``: buttons of these colors, and ``btn-default``, use the color's
+  AdminLTE shades when focused, pressed, or disabled, and for their badge.
+* ``"default"``: the default box and label use the default color, like
+  ``btn-default`` and every other default class, instead of AdminLTE's
+  darker gray, which is the ``gray`` color. Their fills are the default
+  color, ``--pdq-default-base``, and their edges its border shade,
+  ``--pdq-default-border``, like the default button's.
 
 These classes still use the color variables, so a changed color applies to
 them too.
 
-:Type: ``bool``
+:Type: ``bool``, or a ``list`` of part names
 :Default: ``False``
 
-Example::
+Example, with every part::
 
     ADMINLTE2_CONSISTENT_COLORS = True
 
+Example, with Bootstrap's pale ``bg-{color}`` tints kept::
+
+    ADMINLTE2_CONSISTENT_COLORS = ["tables", "buttons", "default"]
+
+An unknown part raises ``ImproperlyConfigured`` when the project starts.
 
 ----
 

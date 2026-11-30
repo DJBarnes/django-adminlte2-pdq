@@ -179,6 +179,32 @@ class SettingTestCase(SimpleTestCase):
         """Fuzzy whitelists are tuples, for str.startswith()."""
         self.assertEqual(("/a/",), app_settings.LOGIN_EXEMPT_FUZZY_WHITELIST)
 
+    def test__consistent_colors(self):
+        """ADMINLTE2_CONSISTENT_COLORS is the parts to load, in their load order: all of them for True, none for
+        False."""
+        for value, expected in (
+            (False, ()),
+            (True, ("backgrounds", "tables", "buttons", "default")),
+            (["default", "tables"], ("tables", "default")),
+            ({"buttons"}, ("buttons",)),
+            ([], ()),
+        ):
+            with self.subTest(value=value), override_settings(ADMINLTE2_CONSISTENT_COLORS=value):
+                self.assertEqual(expected, app_settings.CONSISTENT_COLORS)
+
+    def test__consistent_colors_errors(self):
+        """An unknown part, a single string, or another type is an error that names the parts."""
+        for value in (["tables", "borders"], "tables", 1):
+            with self.subTest(value=value), override_settings(ADMINLTE2_CONSISTENT_COLORS=value):
+                with self.assertRaisesRegex(ImproperlyConfigured, "backgrounds.*tables.*buttons.*default"):
+                    app_settings.CONSISTENT_COLORS  # noqa: B018
+
+    @override_settings(ADMINLTE2_CONSISTENT_COLORS=["borders"])
+    def test__consistent_colors_checked_at_startup(self):
+        """An unknown consistent colors part stops the project from starting."""
+        with self.assertRaisesMessage(ImproperlyConfigured, "unknown parts ['borders']"):
+            apps.get_app_config("adminlte2_pdq").ready()
+
     @override_settings(MEDIA_URL="/files/", STATIC_URL="/assets/", LOGIN_URL="/sign-in/")
     def test__django_settings(self):
         """The routes from Django's own settings."""
@@ -293,7 +319,14 @@ class DocumentedExamplesTestCase(SimpleTestCase):
     """The settings examples in the configuration docs work when copied into settings.py."""
 
     # The type of each setting whose default doesn't show it: None means "worked out", and LOGOUT_URL's default is lazy.
-    TYPES = {"MENU": (list,), "SKIN_CLASS_LIGHT": (str,), "SKIN_CLASS_DARK": (str,), "LOGOUT_URL": (str,)}
+    # CONSISTENT_COLORS is True, False, or a list of parts.
+    TYPES = {
+        "MENU": (list,),
+        "SKIN_CLASS_LIGHT": (str,),
+        "SKIN_CLASS_DARK": (str,),
+        "LOGOUT_URL": (str,),
+        "CONSISTENT_COLORS": (bool, list, tuple),
+    }
 
     def test__examples(self):
         """Each Python example on the configuration pages runs, and gives each setting a value of the setting's type.
@@ -325,6 +358,9 @@ class DocumentedExamplesTestCase(SimpleTestCase):
                 example_settings = {name: value for name, value in namespace.items() if name in setting_types}
                 with override_settings(**example_settings):
                     app_settings.check_policy()
+                    # Reading each setting runs its conversion, which checks values such as consistent colors parts.
+                    for name in example_settings:
+                        getattr(app_settings, name[len("ADMINLTE2_") :])
 
     @staticmethod
     def _type_of(default):

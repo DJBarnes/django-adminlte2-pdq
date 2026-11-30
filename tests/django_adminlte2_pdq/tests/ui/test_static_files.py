@@ -10,6 +10,7 @@ from pathlib import Path
 # Third-Party Imports.
 import django
 from django.core.management import call_command
+from django.template.loader import render_to_string
 from django.test import SimpleTestCase, override_settings
 
 # Internal Imports.
@@ -65,7 +66,8 @@ class StaticFilesTestCase(SimpleTestCase):
 
     def test__collectstatic_with_manifest_storage(self):
         """collectstatic works with ManifestStaticFilesStorage, which fails on any url(), @import, or source map that
-        points at a missing file, in any static file, vendored ones included."""
+        points at a missing file, in any static file, vendored ones included. The stylesheets then load by their
+        hashed names, including each consistent colors file, whose path the template builds from the part."""
         if django.VERSION >= (4, 2):
             storage_settings = {
                 "STORAGES": {
@@ -79,5 +81,10 @@ class StaticFilesTestCase(SimpleTestCase):
         with tempfile.TemporaryDirectory() as static_root:
             with override_settings(STATIC_ROOT=static_root, **storage_settings):
                 call_command("collectstatic", interactive=False, verbosity=0)
+                with override_settings(ADMINLTE2_CONSISTENT_COLORS=True):
+                    styles = render_to_string("adminlte2/partials/_styles.html")
 
             self.assertTrue((Path(static_root) / "staticfiles.json").is_file())
+            for part in ("backgrounds", "tables", "buttons", "default"):
+                with self.subTest(part=part):
+                    self.assertRegex(styles, rf"css/extra-colors/consistent-colors/{part}\.[0-9a-f]{{12}}\.css")

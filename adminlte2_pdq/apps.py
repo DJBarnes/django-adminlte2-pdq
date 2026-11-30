@@ -18,3 +18,5 @@ class AdminLte2PdqConfig(AppConfig):
         # A whitelist used without its policy stops the project from starting, as when settings were read on import.
         # The policy is checked again each time it is read, for settings changed later, such as in tests.
         app_settings.check_policy()
+        # An unknown ADMINLTE2_CONSISTENT_COLORS part stops the project from starting too, not only the first page.
+        app_settings.CONSISTENT_COLORS  # noqa: B018

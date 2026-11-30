@@ -258,9 +258,9 @@ class ColorCssTestCase(SimpleTestCase):
             css.index(".alert-danger {"), css.index(".modal-header {\n    border-bottom-color: #f4f4f4;\n}")
         )
 
-    def test__consistent_colors_use_each_colors_own_shades(self):
-        """consistent-colors.css points Bootstrap's shades at the color's AdminLTE shades."""
-        css = color_css.render_consistent_colors()
+    def test__consistent_colors_buttons_use_each_colors_own_shades(self):
+        """The buttons part points Bootstrap's button shades at the color's AdminLTE shades."""
+        css = color_css.render_consistent_colors("buttons")
 
         for line in (
             "--pdq-primary-bootstrap-btn: var(--pdq-primary-base);",
@@ -269,8 +269,6 @@ class ColorCssTestCase(SimpleTestCase):
             "--pdq-info-bootstrap-btn-pressed: var(--pdq-info-hover);",
             # AdminLTE's default button border is the default color's border shade.
             "--pdq-default-bootstrap-btn-border: var(--pdq-default-border);",
-            # Default boxes and labels take the edge of the default button, so default stays apart from gray.
-            "--pdq-default-box-label: var(--pdq-default-border);",
         ):
             with self.subTest(line=line):
                 self.assertIn(f"    {line}\n", css)
@@ -278,11 +276,12 @@ class ColorCssTestCase(SimpleTestCase):
             for part in color_css.CONSISTENT_BUTTON_PARTS:
                 with self.subTest(color=name, part=part):
                     self.assertIn(f"    --pdq-{name}-{part}: var(--pdq-{name}-", css)
+        self.assertNotIn(".bg-", css)
+        self.assertNotIn("box-label", css)
 
-    def test__consistent_colors_draw_bootstrap_classes_like_adminlte(self):
-        """bg-{c} and text-{c} of Bootstrap's colors are drawn like AdminLTE's names for them, and table header rows
-        take the color itself."""
-        css = color_css.render_consistent_colors()
+    def test__consistent_colors_backgrounds_draw_bootstrap_classes_like_adminlte(self):
+        """The backgrounds part draws bg-{c} and text-{c} of Bootstrap's colors like AdminLTE's names for them."""
+        css = color_css.render_consistent_colors("backgrounds")
 
         for rule in (
             ".bg-info {\n"
@@ -297,10 +296,41 @@ class ColorCssTestCase(SimpleTestCase):
         ):
             with self.subTest(rule=rule.split(" {")[0]):
                 self.assertIn(rule, css)
+        self.assertNotIn(".table", css)
+
+    def test__consistent_colors_tables_color_header_and_footer_rows(self):
+        """The tables part draws the header and footer rows of Bootstrap's table colors in the color itself."""
+        css = color_css.render_consistent_colors("tables")
+
         for name in sorted(color_css.BOOTSTRAP_TABLE_ROWS):
             with self.subTest(table_row=name):
                 self.assertIn(f".table > thead > tr > td.{name},", css)
+                self.assertIn(f".table > tfoot > tr.{name} > th {{", css)
                 self.assertIn(f"    background-color: var(--pdq-{name}-base) !important;\n", css)
+                self.assertNotIn(f"tbody > tr.{name}", css)
+        self.assertNotIn(".bg-", css)
+
+    def test__consistent_colors_default_box_and_label(self):
+        """The default part draws the default box and label in the default color, with edges in its border shade,
+        like the default button, instead of AdminLTE's gray."""
+        css = color_css.render_consistent_colors("default")
+
+        for text in (
+            "    --pdq-default-box-label: var(--pdq-default-base);\n",
+            ".box.box-default {\n    border-top-color: var(--pdq-default-border);\n}",
+            ".box.box-solid.box-default {\n    border-color: var(--pdq-default-border);\n}",
+            ".label.label-default {\n    box-shadow: inset 0 0 0 1px var(--pdq-default-border);\n}",
+        ):
+            with self.subTest(text=text.strip().split(" {")[0]):
+                self.assertIn(text, css)
+        # Only the box and label: the default color itself, and other colors, are unchanged.
+        self.assertNotIn("--pdq-default-base:", css)
+        self.assertNotIn("gray", css.split("*/", 1)[1])
+
+    def test__consistent_colors_unknown_part(self):
+        """An unknown part is an error."""
+        with self.assertRaises(ValueError):
+            color_css.render_consistent_colors("borders")
 
     def test__custom_color(self):
         """--custom prints variables and every component class for a new color."""
@@ -438,20 +468,35 @@ class ColorStylesheetsTestCase(TestCase):
         self.assertLess(variables, extra_colors)
         self.assertLess(extra_colors, dark_mode)
 
-    def test__consistent_colors_not_loaded_by_default(self):
-        """Without ADMINLTE2_CONSISTENT_COLORS, the page doesn't load consistent-colors.css."""
-        response = self.client.get(reverse("adminlte2_pdq:home"))
+    def consistent_colors_files(self):
+        """The consistent colors files the home page loads, in order."""
+        content = self.client.get(reverse("adminlte2_pdq:home")).content.decode()
+        return re.findall(r"adminlte2_pdq/css/extra-colors/consistent-colors/([a-z]+)\.css", content)
 
-        self.assertNotContains(response, "adminlte2_pdq/css/extra-colors/consistent-colors.css")
+    def test__consistent_colors_not_loaded_by_default(self):
+        """Without ADMINLTE2_CONSISTENT_COLORS, the page loads no consistent colors file."""
+        self.assertEqual([], self.consistent_colors_files())
+
+    def test__consistent_colors_parts(self):
+        """The page loads the file of each part the setting picks, in the parts' order. True is every part."""
+        for value, expected in (
+            (False, []),
+            (True, ["backgrounds", "tables", "buttons", "default"]),
+            (["default", "tables"], ["tables", "default"]),
+            (("buttons",), ["buttons"]),
+            ([], []),
+        ):
+            with self.subTest(value=value), override_settings(ADMINLTE2_CONSISTENT_COLORS=value):
+                self.assertEqual(expected, self.consistent_colors_files())
 
     @override_settings(ADMINLTE2_CONSISTENT_COLORS=True)
     def test__consistent_colors_loaded_before_dark_mode(self):
-        """With ADMINLTE2_CONSISTENT_COLORS, the page loads consistent-colors.css after extra-colors.css and before
-        dark mode."""
+        """With ADMINLTE2_CONSISTENT_COLORS, the page loads its files after extra-colors.css and before dark mode."""
         content = self.client.get(reverse("adminlte2_pdq:home")).content.decode()
 
         extra_colors = content.index("adminlte2_pdq/css/extra-colors/extra-colors.css")
-        consistent_colors = content.index("adminlte2_pdq/css/extra-colors/consistent-colors.css")
+        first = content.index("adminlte2_pdq/css/extra-colors/consistent-colors/backgrounds.css")
+        last = content.index("adminlte2_pdq/css/extra-colors/consistent-colors/default.css")
         dark_mode = content.index("adminlte2_pdq/css/dark-mode/dark-mode.css")
-        self.assertLess(extra_colors, consistent_colors)
-        self.assertLess(consistent_colors, dark_mode)
+        self.assertLess(extra_colors, first)
+        self.assertLess(last, dark_mode)

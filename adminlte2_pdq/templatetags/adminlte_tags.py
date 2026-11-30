@@ -363,7 +363,10 @@ def get_skin_class_dark():
 
 @register.simple_tag()
 def get_consistent_colors():
-    """Get whether each color name is one color on every class, instead of the stock shades. Defaults to False."""
+    """Get the parts of ADMINLTE2_CONSISTENT_COLORS to load, in load order, such as ("tables", "buttons").
+
+    Empty, so false in a template, when the setting is False, its default.
+    """
     return app_settings.CONSISTENT_COLORS
 
 

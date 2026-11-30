@@ -37,11 +37,13 @@
 
     {% block styles_main_fixes__consistent_colors %}
       {# With ADMINLTE2_CONSISTENT_COLORS, classes that keep Bootstrap's shades or AdminLte2's other default gray #}
-      {# use their color's AdminLte2 shades instead. #}
+      {# use one shade per color name instead. One file per part the project picks, in this order. #}
       {% get_consistent_colors as consistent_colors %}
-      {% if consistent_colors %}
-        <link rel="stylesheet" type="text/css" href="{% static 'adminlte2_pdq/css/extra-colors/consistent-colors.css' %}">
-      {% endif %}
+      {% for part in consistent_colors %}
+        {% with "adminlte2_pdq/css/extra-colors/consistent-colors/"|add:part|add:".css" as path %}
+          <link rel="stylesheet" type="text/css" href="{% static path %}">
+        {% endwith %}
+      {% endfor %}
     {% endblock styles_main_fixes__consistent_colors %}
 
     {% block styles_main_fixes__extra_features %}

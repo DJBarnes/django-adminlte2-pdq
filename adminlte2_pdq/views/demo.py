@@ -31,7 +31,8 @@ def _render_demo_page(request, template_name, context=None):
         # tints, so the demo uses AdminLTE's names for those colors, unless ADMINLTE2_CONSISTENT_COLORS
         # makes them the color itself.
         "demo_bg_names": {
-            name: name if get_consistent_colors() else BG_NAMES.get(name, name) for name in app_settings.DEMO_CSS_COLORS
+            name: name if "backgrounds" in get_consistent_colors() else BG_NAMES.get(name, name)
+            for name in app_settings.DEMO_CSS_COLORS
         },
     }
     page_context.update(context or {})

@@ -24,6 +24,19 @@ Action Needed When Upgrading
   ``ADMINLTE2_SERVE_404_FUZZY_WHITELIST``. The old names still work, with a
   ``DeprecationWarning``, and will be removed in 0.5.0.
 
+* **Changed: ADMINLTE2_CONSISTENT_COLORS picks parts, and its default box and
+  label match the default button.** The setting is still ``True`` or
+  ``False``, and also takes a list of the parts to use: ``"backgrounds"``,
+  ``"tables"``, ``"buttons"``, and ``"default"``. For example,
+  ``["tables", "buttons", "default"]`` keeps Bootstrap's pale
+  ``bg-{color}`` tints. ``consistent-colors.css`` is replaced by one file per
+  part in ``adminlte2_pdq/css/extra-colors/consistent-colors/``, so a template
+  that loads it by name loads the new files instead. With the ``"default"``
+  part, which ``True`` includes, the default box and label are the default
+  color, ``#f4f4f4``, with edges in its border shade, ``#ddd``, like
+  ``btn-default``. Before, they were ``#ddd``. See
+  :ref:`configuration/front_end_styling:ADMINLTE2_CONSISTENT_COLORS`.
+
 * **Deprecated: adminlte2_pdq.constants.** Its names still work, return the
   current value, and raise a ``DeprecationWarning`` that names the
   replacement in ``adminlte2_pdq.app_settings``. It will be removed in 0.5.0,

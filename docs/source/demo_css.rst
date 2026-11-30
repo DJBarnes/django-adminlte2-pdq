@@ -107,7 +107,8 @@ because AdminLTE and Bootstrap draw them differently:
 
 To draw all of these except the borders in their color's AdminLTE shades, so
 that each color name is one color everywhere, set
-:ref:`configuration/front_end_styling:ADMINLTE2_CONSISTENT_COLORS` to True.
+:ref:`configuration/front_end_styling:ADMINLTE2_CONSISTENT_COLORS` to True,
+or to a list of the parts you want.
 
 
 Changing a color

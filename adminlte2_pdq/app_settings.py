@@ -163,6 +163,23 @@ class Setting:
         return self.convert(value) if self.convert else value
 
 
+def _consistent_color_parts(value):
+    """ADMINLTE2_CONSISTENT_COLORS, as the parts to load, in their load order. True is every part, False none."""
+    parts = _color_css.CONSISTENT_COLOR_PARTS
+    if isinstance(value, bool) or value is None:
+        return parts if value else ()
+    if isinstance(value, str) or not isinstance(value, (list, tuple, set, frozenset)):
+        raise ImproperlyConfigured(
+            f"ADMINLTE2_CONSISTENT_COLORS must be True, False, or a list of parts from {list(parts)}. Got {value!r}."
+        )
+    unknown = sorted(str(part) for part in value if part not in parts)
+    if unknown:
+        raise ImproperlyConfigured(
+            f"ADMINLTE2_CONSISTENT_COLORS has unknown parts {unknown}. The parts are {list(parts)}."
+        )
+    return tuple(part for part in parts if part in value)
+
+
 def _message(value):
     """A message setting, as a string without surrounding whitespace."""
     return str(value).strip()
@@ -214,7 +231,8 @@ class AppSettings:
     SKIN_CLASS_LIGHT = Setting(None)
     SKIN_CLASS_DARK = Setting(None)
     SKIN_FOLLOW_BROWSER = Setting(True, bool)
-    CONSISTENT_COLORS = Setting(False, bool)
+    # The parts to load, in order (see _consistent_color_parts). An empty tuple when off.
+    CONSISTENT_COLORS = Setting(False, _consistent_color_parts)
     DEMO_CSS_COLORS = Setting(DEFAULT_DEMO_CSS_COLORS, dict)
     # Whether messages of the same level show in one alert (see the get_message_items template tag).
     GROUP_MESSAGES = Setting(False, bool)
