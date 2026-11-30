@@ -297,6 +297,7 @@ class DemoCssViewsTestCase(TestCase):
 
     def test__pages_render(self):
         """Each demo page renders its template, its content, and the demo menu."""
+        self.client.force_login(UserModel.objects.create_user("demo-user"))
         for url_name, template_name, page_text in DEMO_CSS_PAGES:
             with self.subTest(url=url_name):
                 response = self.client.get(reverse(f"adminlte2_pdq:{url_name}"))
@@ -308,6 +309,15 @@ class DemoCssViewsTestCase(TestCase):
                     self.assertContains(response, menu_text)
                 # The default menu's sections are included when their routes exist.
                 self.assertContains(response, "Change Password")
+
+    def test__change_password_only_for_logged_in_users(self):
+        """Django's password change view requires login with Django's own decorator, so the default menu shows its
+        link only to logged-in users."""
+        url = reverse("adminlte2_pdq:demo-css")
+        self.assertNotContains(self.client.get(url), "Change Password")
+
+        self.client.force_login(UserModel.objects.create_user("demo-user"))
+        self.assertContains(self.client.get(url), "Change Password")
 
     def test__breadcrumbs_link_back_to_the_demo_home(self):
         """Each demo page's breadcrumbs link to the demo home and end with the page's name."""

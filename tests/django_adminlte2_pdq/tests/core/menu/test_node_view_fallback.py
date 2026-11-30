@@ -25,12 +25,15 @@ from tests.django_adminlte2_pdq.tests.core.menu.base_test_case import N, PERMISS
 # Module Variables.
 
 # Each kind of view, and its route. "{view_type}" is "function" or "class".
-# "none" is a view without a decorator or mixin.
+# "none" is a view without a decorator or mixin. "django_login_required" uses Django's own login_required or
+# LoginRequiredMixin, which sends logged-out users to the login page even when a whitelist lets them past the
+# package's checks.
 # The "(string)" views define a single permission as a string: auth.add_foo.
 VIEW_ROUTES = {
     "none": "adminlte2_pdq_tests:{view_type}-standard",
     "allow_anonymous_access": "adminlte2_pdq_tests:{view_type}-allow-anonymous-access",
     "login_required": "adminlte2_pdq_tests:{view_type}-login-required",
+    "django_login_required": "adminlte2_pdq_tests:{view_type}-django-login-required",
     "allow_without_permissions": "adminlte2_pdq_tests:{view_type}-allow-without-permissions",
     "one_permission_required": "adminlte2_pdq_tests:{view_type}-one-permission-required",
     "one_permission_required (string)": "adminlte2_pdq_tests:{view_type}-one-permission-required-as-string",
@@ -70,6 +73,7 @@ LOOSE_MODE = {
     "none":                                (Y,   Y, Y, Y, Y, Y, Y, Y,   Y, Y, Y, Y, Y, Y, Y,   Y),
     "allow_anonymous_access":              (Y,   Y, Y, Y, Y, Y, Y, Y,   Y, Y, Y, Y, Y, Y, Y,   Y),
     "login_required":                      (N,   Y, Y, Y, Y, Y, Y, Y,   Y, Y, Y, Y, Y, Y, Y,   Y),
+    "django_login_required":               (N,   Y, Y, Y, Y, Y, Y, Y,   Y, Y, Y, Y, Y, Y, Y,   Y),
     "allow_without_permissions":           (N,   Y, Y, Y, Y, Y, Y, Y,   Y, Y, Y, Y, Y, Y, Y,   Y),
     "one_permission_required":             (N,   N, N, Y, Y, N, Y, Y,   N, N, Y, Y, N, Y, Y,   Y),
     "one_permission_required (string)":    (N,   N, N, Y, Y, N, Y, Y,   N, N, Y, Y, N, Y, Y,   Y),
@@ -83,6 +87,7 @@ LOGIN_REQUIRED_MODE = {
     "none":                                (N,   Y, Y, Y, Y, Y, Y, Y,   Y, Y, Y, Y, Y, Y, Y,   Y),
     "allow_anonymous_access":              (Y,   Y, Y, Y, Y, Y, Y, Y,   Y, Y, Y, Y, Y, Y, Y,   Y),
     "login_required":                      (N,   Y, Y, Y, Y, Y, Y, Y,   Y, Y, Y, Y, Y, Y, Y,   Y),
+    "django_login_required":               (N,   Y, Y, Y, Y, Y, Y, Y,   Y, Y, Y, Y, Y, Y, Y,   Y),
     "allow_without_permissions":           (N,   Y, Y, Y, Y, Y, Y, Y,   Y, Y, Y, Y, Y, Y, Y,   Y),
     "one_permission_required":             (N,   N, N, Y, Y, N, Y, Y,   N, N, Y, Y, N, Y, Y,   Y),
     "one_permission_required (string)":    (N,   N, N, Y, Y, N, Y, Y,   N, N, Y, Y, N, Y, Y,   Y),
@@ -96,6 +101,7 @@ LOGIN_REQUIRED_MODE__LOGIN_WHITELIST = {
     "none":                                (Y,   Y, Y, Y, Y, Y, Y, Y,   Y, Y, Y, Y, Y, Y, Y,   Y),
     "allow_anonymous_access":              (Y,   Y, Y, Y, Y, Y, Y, Y,   Y, Y, Y, Y, Y, Y, Y,   Y),
     "login_required":                      (Y,   Y, Y, Y, Y, Y, Y, Y,   Y, Y, Y, Y, Y, Y, Y,   Y),
+    "django_login_required":               (N,   Y, Y, Y, Y, Y, Y, Y,   Y, Y, Y, Y, Y, Y, Y,   Y),
     "allow_without_permissions":           (Y,   Y, Y, Y, Y, Y, Y, Y,   Y, Y, Y, Y, Y, Y, Y,   Y),
     "one_permission_required":             (N,   N, N, Y, Y, N, Y, Y,   N, N, Y, Y, N, Y, Y,   Y),
     "one_permission_required (string)":    (N,   N, N, Y, Y, N, Y, Y,   N, N, Y, Y, N, Y, Y,   Y),
@@ -109,6 +115,7 @@ STRICT_MODE = {
     "none":                                (N,   N, N, N, N, N, N, N,   N, N, N, N, N, N, N,   Y),
     "allow_anonymous_access":              (Y,   Y, Y, Y, Y, Y, Y, Y,   Y, Y, Y, Y, Y, Y, Y,   Y),
     "login_required":                      (N,   N, N, N, N, N, N, N,   N, N, N, N, N, N, N,   Y),
+    "django_login_required":               (N,   N, N, N, N, N, N, N,   N, N, N, N, N, N, N,   Y),
     "allow_without_permissions":           (N,   Y, Y, Y, Y, Y, Y, Y,   Y, Y, Y, Y, Y, Y, Y,   Y),
     "one_permission_required":             (N,   N, N, Y, Y, N, Y, Y,   N, N, Y, Y, N, Y, Y,   Y),
     "one_permission_required (string)":    (N,   N, N, Y, Y, N, Y, Y,   N, N, Y, Y, N, Y, Y,   Y),
@@ -122,6 +129,7 @@ STRICT_MODE__LOGIN_WHITELIST = {
     "none":                                (N,   N, N, N, N, N, N, N,   N, N, N, N, N, N, N,   Y),
     "allow_anonymous_access":              (Y,   Y, Y, Y, Y, Y, Y, Y,   Y, Y, Y, Y, Y, Y, Y,   Y),
     "login_required":                      (N,   N, N, N, N, N, N, N,   N, N, N, N, N, N, N,   Y),
+    "django_login_required":               (N,   N, N, N, N, N, N, N,   N, N, N, N, N, N, N,   Y),
     "allow_without_permissions":           (Y,   Y, Y, Y, Y, Y, Y, Y,   Y, Y, Y, Y, Y, Y, Y,   Y),
     "one_permission_required":             (N,   N, N, Y, Y, N, Y, Y,   N, N, Y, Y, N, Y, Y,   Y),
     "one_permission_required (string)":    (N,   N, N, Y, Y, N, Y, Y,   N, N, Y, Y, N, Y, Y,   Y),
@@ -135,6 +143,7 @@ STRICT_MODE__PERMISSION_WHITELIST = {
     "none":                                (N,   Y, Y, Y, Y, Y, Y, Y,   Y, Y, Y, Y, Y, Y, Y,   Y),
     "allow_anonymous_access":              (Y,   Y, Y, Y, Y, Y, Y, Y,   Y, Y, Y, Y, Y, Y, Y,   Y),
     "login_required":                      (N,   Y, Y, Y, Y, Y, Y, Y,   Y, Y, Y, Y, Y, Y, Y,   Y),
+    "django_login_required":               (N,   Y, Y, Y, Y, Y, Y, Y,   Y, Y, Y, Y, Y, Y, Y,   Y),
     "allow_without_permissions":           (N,   Y, Y, Y, Y, Y, Y, Y,   Y, Y, Y, Y, Y, Y, Y,   Y),
     "one_permission_required":             (N,   Y, Y, Y, Y, Y, Y, Y,   Y, Y, Y, Y, Y, Y, Y,   Y),
     "one_permission_required (string)":    (N,   Y, Y, Y, Y, Y, Y, Y,   Y, Y, Y, Y, Y, Y, Y,   Y),
@@ -148,6 +157,7 @@ STRICT_MODE__BOTH_WHITELISTS = {
     "none":                                (Y,   Y, Y, Y, Y, Y, Y, Y,   Y, Y, Y, Y, Y, Y, Y,   Y),
     "allow_anonymous_access":              (Y,   Y, Y, Y, Y, Y, Y, Y,   Y, Y, Y, Y, Y, Y, Y,   Y),
     "login_required":                      (Y,   Y, Y, Y, Y, Y, Y, Y,   Y, Y, Y, Y, Y, Y, Y,   Y),
+    "django_login_required":               (N,   Y, Y, Y, Y, Y, Y, Y,   Y, Y, Y, Y, Y, Y, Y,   Y),
     "allow_without_permissions":           (Y,   Y, Y, Y, Y, Y, Y, Y,   Y, Y, Y, Y, Y, Y, Y,   Y),
     "one_permission_required":             (Y,   Y, Y, Y, Y, Y, Y, Y,   Y, Y, Y, Y, Y, Y, Y,   Y),
     "one_permission_required (string)":    (Y,   Y, Y, Y, Y, Y, Y, Y,   Y, Y, Y, Y, Y, Y, Y,   Y),

@@ -33,6 +33,7 @@ NO_PERMISSIONS = {
     "one_of_permissions": [],
     "full_permissions": [],
     "node_requires_permissions": False,
+    "view_checks_login": False,
 }
 
 # Each node's settings (besides its text and icon), and how its result differs from NO_PERMISSIONS. A setting on the

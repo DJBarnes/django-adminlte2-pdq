@@ -6,6 +6,7 @@ Template tags and logic for rendering sidebar menu
 
 # Third-Party Imports.
 from django import template
+from django.contrib.auth.mixins import AccessMixin
 from django.core.exceptions import ImproperlyConfigured
 from django.http import Http404
 from django.urls import resolve, reverse, NoReverseMatch
@@ -241,8 +242,31 @@ def render_link(context, node):
 # region Permission Handling Functions
 
 
+def view_checks_login_itself(view_func, view_class=None):
+    """Whether Django's own login_required, permission_required, or user_passes_test decorator, or one of Django's
+    access mixins, protects the view. They send logged-out users to the login page, whatever the policy and the
+    whitelists say.
+
+    Django's decorators leave login_url and redirect_field_name on the function they return, and method_decorator
+    copies them onto a class's dispatch.
+    """
+    if view_class is not None:
+        if issubclass(view_class, AccessMixin):
+            return True
+        view_func = getattr(view_class, "dispatch", None)
+    while view_func is not None:
+        if hasattr(view_func, "login_url") and hasattr(view_func, "redirect_field_name"):
+            return True
+        view_func = getattr(view_func, "__wrapped__", None)
+    return False
+
+
 def get_permissions_from_view(view):
-    """Get the permission/access data from a view."""
+    """Get the permission/access data from a view.
+
+    A view without the package's decorators or mixins, but with Django's own login check (see
+    view_checks_login_itself), requires login, and "checks_login_itself" is True.
+    """
 
     view_data = {}
     view_class = getattr(view.func, "view_class", None)
@@ -270,6 +294,9 @@ def get_permissions_from_view(view):
     view_data["allow_without_permissions"] = admin_pdq_data.get("allow_without_permissions", None)
     view_data["one_of_permissions"] = permission_required_one_value
     view_data["full_permissions"] = permission_required_value
+    view_data["checks_login_itself"] = not admin_pdq_data and view_checks_login_itself(view.func, view_class)
+    if view_data["checks_login_itself"]:
+        view_data["login_required"] = True
 
     return view_data
 
@@ -347,6 +374,7 @@ def get_permissions_from_node(node):
             "full_permissions": node_full_permissions,
             # Special case for handling a view in STRICT POLICY WHITELIST but the node says permission is required.
             "node_requires_permissions": (bool(node_one_of_permissions) or bool(node_full_permissions)),
+            "view_checks_login": False,
         }
 
     # Default our values to None.
@@ -355,6 +383,7 @@ def get_permissions_from_node(node):
     view_allow_without_permissions = None
     view_one_of_permissions = None
     view_full_permissions = None
+    view_checks_login = False
 
     # Get the view from the node.
     view = get_view_from_node(node)
@@ -367,6 +396,7 @@ def get_permissions_from_node(node):
         view_allow_without_permissions = view_data["allow_without_permissions"]
         view_one_of_permissions = view_data["one_of_permissions"]
         view_full_permissions = view_data["full_permissions"]
+        view_checks_login = view_data.get("checks_login_itself", False)
 
         # If any of these are strings, set as iterables.
         if isinstance(view_one_of_permissions, str):
@@ -445,6 +475,10 @@ def get_permissions_from_node(node):
         "full_permissions": list(full_permissions or []),
         # Special case for handling a view in STRICT POLICY WHITELIST but the node says permission is required.
         "node_requires_permissions": (bool(node_one_of_permissions) or bool(node_full_permissions)),
+        # The view sends logged-out users to the login page itself, unless the node says otherwise.
+        "view_checks_login": (
+            view_checks_login and node_login_required is None and node_allow_anonymous_access is None
+        ),
     }
 
 
@@ -522,6 +556,11 @@ def is_allowed_node(user, node):
         # Final result is the combination of passing both if both are required.
         # Otherwise, only passing one is required so we can just check that.
         passes_permission_check = both_passed if requires_both_to_pass else one_passed
+
+    # A view with Django's own login check sends logged-out users to the login page, even when a whitelist lets them
+    # past the package's checks.
+    if return_data["view_checks_login"] and not user.is_authenticated:
+        passes_login_check = False
 
     # Return True if passes both types of checks. False otherwise.
     return passes_login_check and passes_permission_check

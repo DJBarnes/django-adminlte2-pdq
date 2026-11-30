@@ -3,6 +3,8 @@ Views for UnitTests.
 """
 
 # Third-Party Imports.
+from django.contrib.auth.decorators import login_required as django_login_required
+from django.contrib.auth.mixins import LoginRequiredMixin as DjangoLoginRequiredMixin
 from django.shortcuts import render
 from django.views.generic import TemplateView
 
@@ -39,6 +41,12 @@ def allow_anonymous_access_view(request):
 @login_required
 def login_required_view(request):
     """Testing view with login requirement."""
+    return render(request, "django_adminlte2_pdq_tests/templates/login_required_view.html")
+
+
+@django_login_required
+def django_login_required_view(request):
+    """Testing view with Django's own login_required decorator, instead of the package's."""
     return render(request, "django_adminlte2_pdq_tests/templates/login_required_view.html")
 
 
@@ -132,6 +140,12 @@ class AllowAnonymousAccessView(AllowAnonymousAccessMixin, TemplateView):
 
 class LoginRequiredView(LoginRequiredMixin, TemplateView):
     """Testing view for LOOSE mode, with login requirement."""
+
+    template_name = "django_adminlte2_pdq_tests/templates/login_required_view.html"
+
+
+class DjangoLoginRequiredView(DjangoLoginRequiredMixin, TemplateView):
+    """Testing view with Django's own LoginRequiredMixin, instead of the package's."""
 
     template_name = "django_adminlte2_pdq_tests/templates/login_required_view.html"
 

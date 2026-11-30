@@ -49,6 +49,14 @@ Other Changes
   starting, and also raises ``ImproperlyConfigured`` in a test that overrides
   settings that way.
 
+* Fix the sidebar showing links to logged-out users for views that Django's own
+  ``login_required``, ``permission_required``, or ``user_passes_test``
+  decorators, or Django's access mixins, protect, such as the default menu's
+  Change Password link. Those views send logged-out users to the login page,
+  so the sidebar now hides their links from logged-out users, even when the
+  view's route is in a whitelist. See the ``login_required`` key in
+  :doc:`menu/building_blocks`.
+
 * Fix the ``showviews`` management command failing with an ``AttributeError``
   when a project sets ``ADMINLTE2_LOGIN_EXEMPT_WHITELIST`` but not
   ``ADMINLTE2_STRICT_POLICY_WHITELIST``, and missing namespaced routes in the

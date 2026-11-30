@@ -360,6 +360,23 @@ the system to see the node.
     This key may be useful when you have an external link that needs to also
     be shown or hidden based on the user being logged in.
 
+.. note::
+
+    A node that links to a view protected by Django's own ``login_required``,
+    ``permission_required``, or ``user_passes_test`` decorator, or by one of
+    Django's access mixins such as ``LoginRequiredMixin``, is hidden from
+    logged-out users. Those views send logged-out users to the login page, so
+    this applies even when the view's route is in a whitelist. Django's
+    password change page is one, so the default menu's Change Password link
+    shows only to logged-in users.
+
+    The sidebar can't read the permissions that Django's ``permission_required``
+    needs. To hide those links from logged-in users without the permissions,
+    use the package's decorators and mixins, or set ``permissions`` on the node.
+
+    Setting ``login_required`` or ``allow_anonymous_access`` on the node
+    overrides this.
+
 
 **allow_anonymous_access**, **allow_without_permissions**
 

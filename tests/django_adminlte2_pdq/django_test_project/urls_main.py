@@ -29,6 +29,11 @@ urlpatterns = [
                     name="function-login-required",
                 ),
                 path(
+                    "django_login/",
+                    views.django_login_required_view,
+                    name="function-django-login-required",
+                ),
+                path(
                     "allow_without_permissions/",
                     views.allow_without_permissions_view,
                     name="function-allow-without-permissions",
@@ -85,6 +90,11 @@ urlpatterns = [
                     "login/",
                     views.LoginRequiredView.as_view(),
                     name="class-login-required",
+                ),
+                path(
+                    "django_login/",
+                    views.DjangoLoginRequiredView.as_view(),
+                    name="class-django-login-required",
                 ),
                 path(
                     "allow_without_permissions/",

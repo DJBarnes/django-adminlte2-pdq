@@ -44,12 +44,22 @@ class ViewsDefinePermissionsCheckTestCase(SimpleTestCase):
 
         Views exempt from permissions aren't listed: whitelisted views (such as the package's home, sample form,
         and demo pages), the Django admin, and redirect views. The test project's home and demo_css views are
-        listed: their no-slash routes aren't in the whitelist.
+        listed: their no-slash routes aren't in the whitelist. So are the views with Django's own login_required or
+        LoginRequiredMixin, which don't define permissions.
         """
         warnings = check_views_define_permissions(None)
 
         self.assertEqual(
-            BROKEN_VIEWS | {"StandardView", "standard_view", "home", "demo_css"}, _flagged_view_names(warnings)
+            BROKEN_VIEWS
+            | {
+                "StandardView",
+                "standard_view",
+                "home",
+                "demo_css",
+                "DjangoLoginRequiredView",
+                "django_login_required_view",
+            },
+            _flagged_view_names(warnings),
         )
         # The package's own home and demo_css routes are whitelisted, so each view is listed once, for its test route.
         self.assertEqual(
