@@ -74,6 +74,10 @@ Other Changes
   labels, the phone, range, and color field properties, and the form error
   summary. The field property examples are the forms the screenshots use.
 
+* Documentation: screenshots of the menu building blocks, taken from the
+  examples on the page. The sub-tree example's icon is ``fa-folder``, since
+  Font Awesome 4.7, which the package uses, has no ``fa-box``.
+
 * ``override_settings`` works for every ``ADMINLTE2_*`` setting, in the
   package's tests and in a project's. The settings are read through
   ``adminlte2_pdq.app_settings``, which caches each value until a setting

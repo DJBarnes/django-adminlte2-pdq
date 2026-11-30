@@ -3,7 +3,7 @@ Takes the docs screenshots, in Firefox (with Selenium), and saves them in a fold
 
     template/       The templates page (docs/source/templates/templates.rst).
     configuration/  The settings pages (docs/source/configuration/).
-    menu/           The menu examples (docs/source/menu/examples.rst), and the index page.
+    menu/           The menu examples and building blocks (docs/source/menu/), and the index page.
     forms/          The form settings, field properties, and error summary (docs/source/configuration/form.rst,
                     docs/source/templates/fields.rst, and docs/source/templates/forms.rst).
     admin/          The admin pages and settings (docs/source/configuration/admin.rst, docs/source/menu/admin.rst,
@@ -33,11 +33,13 @@ when it is named on the command line.
 """
 
 # System Imports.
+import ast
 import datetime
 import importlib
 import io
 import os
 import tempfile
+import textwrap
 from pathlib import Path
 from types import ModuleType
 
@@ -106,6 +108,19 @@ def templates_with(example):
     """The TEMPLATES setting, with the example's folder searched first. None for the package's own templates."""
     folders = [str(SCREENSHOTS_DIR / "templates" / example)] if example else []
     return [{**settings.TEMPLATES[0], "DIRS": folders}]
+
+
+def docs_example(page, heading):
+    """The Python value in the first code block under a heading of a docs page, such as a menu building block."""
+    text = (REPOSITORY_DIR / "docs" / "source" / page).read_text(encoding="utf-8")
+    after_heading = text[text.index(f"\n{heading}\n") :]
+    lines = after_heading[after_heading.index(".. code:: python") :].split("\n")[1:]
+    code = []
+    for line in lines:
+        if line.strip() and not line.startswith("    "):
+            break
+        code.append(line)
+    return ast.literal_eval(textwrap.dedent("\n".join(code)).strip())
 
 
 def example_settings(*modules):
@@ -586,3 +601,26 @@ class TemplateScreenshots(StaticLiveServerTestCase):
             with self.subTest(example=name):
                 self.open("forms", url, 1100, 900)
                 self.save(self.content().screenshot_as_png, name, folder="forms")
+
+    def test__menu_building_blocks(self):
+        """The menu building blocks, from the examples on docs/source/menu/building_blocks.rst, in the sidebar."""
+        self.user.is_superuser = True
+        self.user.save()
+        self.log_in()
+        page = "menu/building_blocks.rst"
+        section = docs_example(page, "Section Example")
+        separator = docs_example(page, "Separator Example")
+        tree = docs_example(page, "Tree Example")
+        for menu, name in (
+            ([section], "menu-section"),
+            ([section, separator, {"text": "Samples", "nodes": [tree]}], "menu-separator"),
+            ([{"text": "Samples", "nodes": [tree]}], "menu-tree"),
+            (
+                [{"text": "Samples", "nodes": [docs_example(page, "Tree Example with sub-tree and a Node")]}],
+                "menu-tree-subtree",
+            ),
+        ):
+            with self.subTest(example=name), override_settings(**ADMIN_DEFAULTS, ADMINLTE2_MENU=menu):
+                self.open(None, "/home/", 1100, 700)
+                self.open_trees()
+                self.save(self.sidebar(), name, folder="menu")

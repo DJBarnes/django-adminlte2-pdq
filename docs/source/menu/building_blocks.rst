@@ -70,6 +70,11 @@ Section Example
         ],
     }
 
+As the only section in the sidebar:
+
+.. image:: ../../img/menu/django-adminlte2-pdq-menu-section.webp
+    :alt: A sidebar with a Home section header and a Home node
+
 
 ----
 
@@ -130,6 +135,12 @@ Separator Example
         'nodes': [],
         'separator': True,
     }
+
+Between the section example and a section with the tree example, the separator
+is the line above the Samples section:
+
+.. image:: ../../img/menu/django-adminlte2-pdq-menu-separator.webp
+    :alt: A sidebar with a line between the Home section and the Samples section
 
 
 ----
@@ -645,7 +656,12 @@ Tree Example
                 'icon': 'fa fa-building',
             },
         ],
-    },
+    }
+
+In a Samples section, opened:
+
+.. image:: ../../img/menu/django-adminlte2-pdq-menu-tree.webp
+    :alt: A sidebar with an open Sample Tree that holds a Sample2 node
 
 
 Tree Example with a Link
@@ -667,7 +683,7 @@ collapses the tree.
                 'icon': 'fa fa-building',
             },
         ],
-    },
+    }
 
 
 Tree Example with sub-tree and a Node
@@ -680,7 +696,7 @@ Tree Example with sub-tree and a Node
         'nodes': [
             {
                 'text': 'Sub Tree',
-                'icon': 'fa fa-box',
+                'icon': 'fa fa-folder',
                 'nodes': [
                     {
                         'route': 'adminlte2_pdq:sample2',
@@ -690,4 +706,9 @@ Tree Example with sub-tree and a Node
                 ],
             },
         ],
-    },
+    }
+
+In a Samples section, with both trees opened:
+
+.. image:: ../../img/menu/django-adminlte2-pdq-menu-tree-subtree.webp
+    :alt: A sidebar with an open Sample Tree that holds an open Sub Tree with a Sample2 node
