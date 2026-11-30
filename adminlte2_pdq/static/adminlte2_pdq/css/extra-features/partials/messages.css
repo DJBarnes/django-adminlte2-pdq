@@ -1,0 +1,16 @@
+/**
+ * Grouped messages (ADMINLTE2_GROUP_MESSAGES): a line between the messages in a level's alert.
+ */
+.alert > .pdq-message-separator {
+  margin: 8px 0;
+  border: 0;
+  border-top: 2px solid currentColor;
+  /* The alert's text color. Browsers give <hr> its own gray color, so currentColor alone would be gray. */
+  color: inherit;
+  opacity: 0.35;
+}
+
+/* A message's own list or paragraphs don't add space at the bottom of its part of the alert. */
+.alert > .pdq-message > :last-child {
+  margin-bottom: 0;
+}

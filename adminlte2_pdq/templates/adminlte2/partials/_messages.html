@@ -1,44 +1,52 @@
-{# Grouping messages of the same type together is #43. #}
+{% load adminlte_tags %}
+{% comment %}
+  Each message is an alert, with a block for each level to set its class. With ADMINLTE2_GROUP_MESSAGES on, each
+  level's messages are one alert, most severe first: "message" is the level's first message, and "message_list" holds
+  all of them when there are two or more (see the get_message_items template tag).
+{% endcomment %}
 
 
 {% if messages %}
-  {% for message in messages %}
-    {% if message.level == DEFAULT_MESSAGE_LEVELS.DEBUG %}
+  {% get_message_items messages as message_items %}
+  {% for item in message_items %}
+    {% with message=item.message message_list=item.message_list %}
+      {% if message.level == DEFAULT_MESSAGE_LEVELS.DEBUG %}
 
-      {% block message_debug %}
-        {% include "adminlte2/partials/_message.html" with alert_class="alert-info" %}
-      {% endblock message_debug %}
+        {% block message_debug %}
+          {% include "adminlte2/partials/_message.html" with alert_class="alert-info" %}
+        {% endblock message_debug %}
 
-    {% elif message.level == DEFAULT_MESSAGE_LEVELS.INFO %}
+      {% elif message.level == DEFAULT_MESSAGE_LEVELS.INFO %}
 
-      {% block message_info %}
-        {% include "adminlte2/partials/_message.html" with alert_class="alert-primary" %}
-      {% endblock message_info %}
+        {% block message_info %}
+          {% include "adminlte2/partials/_message.html" with alert_class="alert-primary" %}
+        {% endblock message_info %}
 
-    {% elif message.level == DEFAULT_MESSAGE_LEVELS.SUCCESS %}
+      {% elif message.level == DEFAULT_MESSAGE_LEVELS.SUCCESS %}
 
-      {% block message_success %}
-        {% include "adminlte2/partials/_message.html" with alert_class="alert-success" %}
-      {% endblock message_success %}
+        {% block message_success %}
+          {% include "adminlte2/partials/_message.html" with alert_class="alert-success" %}
+        {% endblock message_success %}
 
-    {% elif message.level == DEFAULT_MESSAGE_LEVELS.WARNING %}
+      {% elif message.level == DEFAULT_MESSAGE_LEVELS.WARNING %}
 
-      {% block message_warning %}
-        {% include "adminlte2/partials/_message.html" with alert_class="alert-warning" %}
-      {% endblock message_warning %}
+        {% block message_warning %}
+          {% include "adminlte2/partials/_message.html" with alert_class="alert-warning" %}
+        {% endblock message_warning %}
 
-    {% elif message.level == DEFAULT_MESSAGE_LEVELS.ERROR %}
+      {% elif message.level == DEFAULT_MESSAGE_LEVELS.ERROR %}
 
-      {% block message_error %}
-        {% include "adminlte2/partials/_message.html" with alert_class="alert-error" %}
-      {% endblock message_error %}
+        {% block message_error %}
+          {% include "adminlte2/partials/_message.html" with alert_class="alert-error" %}
+        {% endblock message_error %}
 
-    {% else %}
+      {% else %}
 
-      {% block message_default %}
-        {% include "adminlte2/partials/_message.html" with alert_class="alert-default" %}
-      {% endblock message_default %}
+        {% block message_default %}
+          {% include "adminlte2/partials/_message.html" with alert_class="alert-default" %}
+        {% endblock message_default %}
 
-    {% endif %}
+      {% endif %}
+    {% endwith %}
   {% endfor %}
 {% endif %}

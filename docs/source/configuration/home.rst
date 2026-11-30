@@ -169,3 +169,39 @@ mode. The value is used as given, so it can be any skin class.
 Example::
 
     ADMINLTE2_SKIN_CLASS_DARK = 'skin-purple-dark'
+
+
+----
+
+
+Messages Configuration
+======================
+
+ADMINLTE2_GROUP_MESSAGES
+------------------------
+
+Whether the messages of the same level, such as all the errors, show in one
+alert, with a line between the messages, instead of one alert per message. The
+alerts are ordered from the most severe level to the least: errors, warnings,
+successes, infos, and debug messages. A level with one message looks the same
+as without grouping.
+
+The messages come from the
+`Django messages framework <https://docs.djangoproject.com/en/dev/ref/contrib/messages/>`_,
+and show at the top of every page.
+
+.. note::
+
+    A project that overrides a ``message_*`` block of
+    ``adminlte2/partials/_messages.html``, or
+    ``adminlte2/partials/_message.html``, should also show
+    ``message_list`` when it is set: with grouping on, ``message`` is the
+    level's first message, and ``message_list`` holds all of the level's
+    messages when there are two or more.
+
+:Type: ``bool``
+:Default: ``False``
+
+Example::
+
+    ADMINLTE2_GROUP_MESSAGES = True

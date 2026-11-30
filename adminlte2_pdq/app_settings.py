@@ -214,6 +214,8 @@ class AppSettings:
     SKIN_FOLLOW_BROWSER = Setting(True, bool)
     CONSISTENT_COLORS = Setting(False, bool)
     DEMO_CSS_COLORS = Setting(DEFAULT_DEMO_CSS_COLORS, dict)
+    # Whether messages of the same level show in one alert (see the get_message_items template tag).
+    GROUP_MESSAGES = Setting(False, bool)
 
     # Menu (see docs/source/configuration/menu.rst). MENU None: the package's default menu, when its routes are
     # registered (see the sidebar_menu template tags).

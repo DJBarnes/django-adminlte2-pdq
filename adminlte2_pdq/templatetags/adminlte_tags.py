@@ -346,6 +346,27 @@ def get_consistent_colors():
 
 
 @register.simple_tag()
+def get_message_items(messages):
+    """The messages to show, each as a dict with the message, and with the messages its alert shows.
+
+    With ADMINLTE2_GROUP_MESSAGES off, each message is its own item, in the order the messages were added. With it
+    on, the messages of each level are one item, most severe level first, and "message" is the level's first message.
+    "message_list" holds the level's messages when there are two or more, and is None for a single message, so a
+    single message looks the same either way.
+    """
+    messages = list(messages or [])
+    if not app_settings.GROUP_MESSAGES:
+        return [{"message": message, "message_list": None} for message in messages]
+    by_level = {}
+    for message in messages:
+        by_level.setdefault(message.level, []).append(message)
+    return [
+        {"message": level_messages[0], "message_list": level_messages if len(level_messages) > 1 else None}
+        for _level, level_messages in sorted(by_level.items(), key=lambda item: item[0], reverse=True)
+    ]
+
+
+@register.simple_tag()
 def get_skin_follow_browser():
     """Get whether the skin follows the browser's light or dark mode. Defaults to True."""
     return app_settings.SKIN_FOLLOW_BROWSER

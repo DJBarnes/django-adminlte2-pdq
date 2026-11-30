@@ -32,6 +32,10 @@ Action Needed When Upgrading
 Other Changes
 -------------
 
+* Add the :ref:`configuration/home:ADMINLTE2_GROUP_MESSAGES` setting. When
+  it is True, the messages of the same level show in one alert, with a line
+  between the messages, most severe level first. It is False by default, so messages show as before.
+
 * Documentation: every example on the configuration pages shows a value a
   project would use, and works when copied into ``settings.py``: the
   whitelist and menu examples aren't empty, each whitelist example sets its
