@@ -67,12 +67,69 @@ NOTE: Checked on 08-29-22 and seemed to make no difference. Left in case still n
 }
 
 /*
-Put django admin object tools closer to the filter so it doesn't clash with other elements.
+Put django admin object tools closer to the filter so it doesn't clash with other elements, on the right, as Django 5.2
+and before draw them. Django 6.0 aligns them with text-align instead of a float, and Django 6.1 doesn't align them.
 */
 .object-tools {
-    margin-top: 0px;
+    float: right;
     position: inherit;
-    margin:  0 15px 15px 15px;
+    padding: 0;
+    margin: 0 15px 15px 15px;
+    overflow: visible;
+    text-align: initial;
+}
+
+.object-tools li {
+    display: block;
+    float: left;
+    margin-left: 5px;
+}
+
+/*
+Django 6.0 underlines the links in the admin's content, with a selector as specific as an id. Draw them as AdminLTE
+does, without an underline, as with Django 5.2 and before: the same selector, loaded after Django's.
+*/
+a:not(
+    [role="button"],
+    #header a,
+    #nav-sidebar a,
+    #content-main.app-list a,
+    .object-tools a
+) {
+    text-decoration: none;
+}
+
+/*
+The package's change_list.html keeps Django 5.2's change list: the search, results, and pagination in
+.changelist-form-container, with the filters beside it. Django 6.0 moved the filters into the container, and its flex
+layout with them, which puts the search beside the results and the filters below them. Lay the change list out as
+Django 5.2 does, on every Django version.
+*/
+#changelist {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+}
+
+#changelist .changelist-form-container {
+    display: block;
+    flex: 1 1 auto;
+    min-width: 0;
+    width: auto;
+}
+
+/*
+Django 6.1 wraps each checkbox and its label in div.checkbox, which is also Bootstrap's class for its own checkboxes.
+Bootstrap moves the input 20px to the left, out of view. Draw it where Django does. Django's own label padding already
+wins over Bootstrap's.
+*/
+.form-row div.checkbox {
+    margin: 0;
+}
+
+.form-row div.checkbox input[type="checkbox"] {
+    position: static;
+    margin-left: 0;
 }
 
 /*

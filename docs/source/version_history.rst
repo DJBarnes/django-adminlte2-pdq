@@ -100,6 +100,13 @@ Other Changes
   view's route is in a whitelist. See the ``login_required`` key in
   :doc:`menu/building_blocks`.
 
+* Fix the Django admin pages on Django 6.0 and 6.1. Links in the admin's
+  content are no longer underlined, the change list's filters are beside the
+  results again instead of below them, the add and history buttons are on the
+  right, and checkboxes on Django 6.1's forms show again, where Bootstrap's
+  ``checkbox`` class moved them out of view. Django 6.1's own form layout, with
+  each label above its field, is kept.
+
 * Fix AdminLTE's ``btn-outline`` buttons being white, and unreadable, in
   modals with dark text: ``modal-default``, ``modal-gray``, ``modal-lime``,
   and colors made with ``generate_color_css`` that have dark text. They now
