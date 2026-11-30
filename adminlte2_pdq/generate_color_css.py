@@ -860,6 +860,12 @@ def _component_rules(name, color=None):
         header = [f"{modal} .modal-header", f"{modal} .modal-footer", f"{modal} .modal-header .alert-{name}"]
     yield "modal", _rule(header, [f"color: {text}", f"background-color: {active}", f"border-color: {border}"])
     yield "modal", _rule(f"{modal} .modal-body", [f"color: {text}", f"background-color: {base}"])
+    if color.has_dark_text:
+        # AdminLTE's btn-outline is white, for its dark modals. On a light modal, it takes the modal's dark text, and
+        # fades on hover as AdminLTE's does.
+        outline = f".modal.modal-{name} .btn-outline"
+        yield "modal", _rule(outline, [f"color: {text}", f"border-color: {text}"])
+        yield "modal", _rule([f"{outline}:hover", f"{outline}:focus", f"{outline}:active"], ["opacity: 0.7"])
 
     # Small box.
     if color.has_dark_text:

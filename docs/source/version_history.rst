@@ -100,6 +100,11 @@ Other Changes
   view's route is in a whitelist. See the ``login_required`` key in
   :doc:`menu/building_blocks`.
 
+* Fix AdminLTE's ``btn-outline`` buttons being white, and unreadable, in
+  modals with dark text: ``modal-default``, ``modal-gray``, ``modal-lime``,
+  and colors made with ``generate_color_css`` that have dark text. They now
+  take the modal's text color. Modals with white text are unchanged.
+
 * Fix the ``showviews`` management command failing with an ``AttributeError``
   when a project sets ``ADMINLTE2_LOGIN_EXEMPT_WHITELIST`` but not
   ``ADMINLTE2_STRICT_POLICY_WHITELIST``, and missing namespaced routes in the

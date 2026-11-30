@@ -3958,6 +3958,17 @@ a.label.label-gray:focus {
     background-color: var(--pdq-default-base);
 }
 
+.modal.modal-default .btn-outline {
+    color: var(--pdq-default-text);
+    border-color: var(--pdq-default-text);
+}
+
+.modal.modal-default .btn-outline:hover,
+.modal.modal-default .btn-outline:focus,
+.modal.modal-default .btn-outline:active {
+    opacity: 0.7;
+}
+
 .modal-primary .modal-header,
 .modal-primary .modal-footer {
     color: var(--pdq-primary-text) !important;
@@ -4161,6 +4172,17 @@ a.label.label-gray:focus {
     background-color: var(--pdq-lime-base);
 }
 
+.modal.modal-lime .btn-outline {
+    color: var(--pdq-lime-text);
+    border-color: var(--pdq-lime-text);
+}
+
+.modal.modal-lime .btn-outline:hover,
+.modal.modal-lime .btn-outline:focus,
+.modal.modal-lime .btn-outline:active {
+    opacity: 0.7;
+}
+
 .modal.modal-orange .modal-header,
 .modal.modal-orange .modal-footer,
 .modal.modal-orange .modal-header .alert-orange {
@@ -4237,6 +4259,17 @@ a.label.label-gray:focus {
 .modal.modal-gray .modal-body {
     color: var(--pdq-gray-text);
     background-color: var(--pdq-gray-base);
+}
+
+.modal.modal-gray .btn-outline {
+    color: var(--pdq-gray-text);
+    border-color: var(--pdq-gray-text);
+}
+
+.modal.modal-gray .btn-outline:hover,
+.modal.modal-gray .btn-outline:focus,
+.modal.modal-gray .btn-outline:active {
+    opacity: 0.7;
 }
 
 .modal.modal-indigo .modal-header,

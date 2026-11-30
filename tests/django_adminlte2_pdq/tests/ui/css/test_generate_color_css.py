@@ -332,6 +332,26 @@ class ColorCssTestCase(SimpleTestCase):
         with self.assertRaises(ValueError):
             color_css.render_consistent_colors("borders")
 
+    def test__outline_buttons_on_light_modals(self):
+        """On a modal with dark text, AdminLTE's white btn-outline takes the modal's text color. Dark modals keep
+        AdminLTE's white one."""
+        css = color_css.render_components()
+
+        for name in ("default", "lime", "gray"):
+            with self.subTest(color=name):
+                self.assertIn(
+                    f".modal.modal-{name} .btn-outline {{\n"
+                    f"    color: var(--pdq-{name}-text);\n"
+                    f"    border-color: var(--pdq-{name}-text);\n}}",
+                    css,
+                )
+                self.assertIn(f".modal.modal-{name} .btn-outline:hover,", css)
+        for name in ("primary", "navy", "maroon"):
+            with self.subTest(color=name):
+                self.assertNotIn(f"modal-{name} .btn-outline", css)
+        brand = color_css.render_custom_color(color_css.make_color("brand", "#ffe066"))
+        self.assertIn(".modal.modal-brand .btn-outline {", brand)
+
     def test__custom_color(self):
         """--custom prints variables and every component class for a new color."""
         color = color_css.Color("brand", base="#6610f2")
