@@ -25,7 +25,7 @@ Additionally, this app provides additional template filters, template tags,
 and more, to aid in the rapid development of a site.
 
 
-.. image:: ../img/menu/django-adminlte2-pdq-static-menu.png
+.. image:: ../img/menu/django-adminlte2-pdq-static-menu.webp
     :alt: Site with static menu using settings
 
 

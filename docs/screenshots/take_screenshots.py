@@ -1,10 +1,14 @@
 """
-Takes the docs screenshots that show examples: the ones for docs/source/templates/templates.rst, saved in
-docs/img/template/, and the ones for the settings in docs/source/configuration/, saved in docs/img/configuration/.
+Takes the docs screenshots, in Firefox (with Selenium), and saves them in a folder of docs/img/:
 
-Each templates example in the docs is a template under docs/screenshots/templates/<example>/, which the docs include
-as is. For each screenshot, the test project renders a page with that example's folder first in the template folders,
-in Firefox (with Selenium).
+    template/       The templates page (docs/source/templates/templates.rst).
+    configuration/  The settings pages (docs/source/configuration/).
+    menu/           The menu examples (docs/source/menu/examples.rst), and the index page.
+    authorization/  The function view and class view tutorials (docs/source/authorization/), which share them.
+
+The docs include each example's files as they are: the templates under docs/screenshots/templates/<example>/, and the
+settings, URLs, and views under docs/screenshots/examples/. For each screenshot, the test project renders a page with
+the example's templates first in the template folders, its settings, and its URLs.
 
 Run it from the repository root, with the dev packages installed:
 
@@ -24,16 +28,20 @@ when it is named on the command line.
 
 # System Imports.
 import datetime
+import importlib
 import io
 import os
 from pathlib import Path
+from types import ModuleType
 
 # Third-Party Imports.
 from django.conf import settings
 from django.contrib.auth import get_user_model
+from django.contrib.auth.models import Permission
 from django.contrib.staticfiles.testing import StaticLiveServerTestCase
 from django.test import override_settings
-from PIL import Image
+from django.urls import include, path
+from PIL import Image, ImageChops
 from selenium import webdriver
 from selenium.webdriver.common.by import By
 from selenium.webdriver.firefox.service import Service
@@ -44,6 +52,14 @@ SCREENSHOTS_DIR = Path(__file__).resolve().parent
 REPOSITORY_DIR = SCREENSHOTS_DIR.parent.parent
 IMAGE_DIR = REPOSITORY_DIR / "docs" / "img"
 FILE_PREFIX = "django-adminlte2-pdq-"
+EXAMPLES = "docs.screenshots.examples"
+# The authorization tutorials' steps: the policy, the step, its settings modules, and its views folder.
+AUTHORIZATION_STEPS = (
+    ("loose", "wrong", ["loose_settings"], "loose"),
+    ("loose", "correct", ["loose_settings"], "loose_fixed"),
+    ("strict", "wrong", ["strict_settings"], "strict"),
+    ("strict", "correct", ["strict_settings", "strict_fixed_settings"], "strict_fixed"),
+)
 # The date the page assets example's script shows, so its screenshot is the same on every run.
 REPORT_DATE = "2026-11-25T12:00:00Z"
 
@@ -66,9 +82,34 @@ def templates_with(example):
     return [{**settings.TEMPLATES[0], "DIRS": folders}]
 
 
+def example_settings(*modules):
+    """The settings in the example settings modules, under docs/screenshots/examples/."""
+    values = {}
+    for module in modules:
+        values.update(
+            {
+                name: value
+                for name, value in vars(importlib.import_module(f"{EXAMPLES}.{module}")).items()
+                if name.isupper()
+            }
+        )
+    return values
+
+
+def urlconf_with(urls_module):
+    """A ROOT_URLCONF with an example's URLs first, then the URLs the base template and the login page need."""
+    # A module, since Django caches the URL resolvers by their URL conf.
+    urlconf = ModuleType(f"{EXAMPLES}.{urls_module}_root")
+    urlconf.urlpatterns = [
+        path("", include(f"{EXAMPLES}.{urls_module}")),
+        path("", include("docs.screenshots.urls")),
+    ]
+    return urlconf
+
+
 @override_settings(ROOT_URLCONF="docs.screenshots.urls", STATICFILES_DIRS=[str(SCREENSHOTS_DIR / "static")])
 class TemplateScreenshots(StaticLiveServerTestCase):
-    """Screenshots for the docs examples, each before and after an example's change."""
+    """Screenshots for the docs examples."""
 
     @classmethod
     def setUpClass(cls):
@@ -96,19 +137,23 @@ class TemplateScreenshots(StaticLiveServerTestCase):
         self.user.date_joined = datetime.datetime(2026, 1, 15, 9, 30, tzinfo=datetime.timezone.utc)
         self.user.save()
 
-    def log_in(self):
-        """Log the browser in as the user."""
-        self.client.force_login(self.user)
+    def log_in(self, user=None):
+        """Log the browser in as the user, by default the one in the templates screenshots. None logs it out."""
+        self.client.logout()
+        self.client.force_login(user or self.user)
         # A cookie can only be set on a page of its site.
         self.driver.get(self.live_server_url + "/static/adminlte2_pdq/css/conflicts/conflicts.css")
         self.driver.delete_all_cookies()
         self.driver.add_cookie({"name": "sessionid", "value": self.client.cookies["sessionid"].value, "path": "/"})
 
-    def open(self, example, path, width, height):
+    def open(self, example, url, width, height):
         """Open the page with the example's templates, in a window of the given size, and wait for its images."""
         with override_settings(TEMPLATES=templates_with(example)):
             self.driver.set_window_size(width, height)
-            self.driver.get(self.live_server_url + path)
+            self.driver.get(self.live_server_url + url)
+            # A screenshot of an error page is no use. The live server shows only this text for a server error.
+            self.assertNotIn("A server error occurred", self.driver.page_source, f"{url} failed.")
+            self.assertNotIn("Not Found", self.driver.title, f"{url} wasn't found.")
             self.driver.execute_script("return document.fonts.ready")
             # Keep the screenshots the same on every run: turn off CSS transitions, so none is caught halfway, and
             # unfocus the field that has autofocus, so neither its focus color nor its blinking cursor shows. Firefox
@@ -125,6 +170,10 @@ class TemplateScreenshots(StaticLiveServerTestCase):
             self.driver.execute_script(
                 "return Promise.all([...document.images].map("
                 "image => image.complete || new Promise(done => { image.onload = image.onerror = done; })))"
+            )
+            # The dashboard's charts animate for up to 1.7 seconds after the page loads.
+            self.driver.execute_script(
+                "return new Promise(done => setTimeout(done, document.querySelector('canvas') ? 2000 : 0))"
             )
 
     def save(self, png, name, folder="template"):
@@ -217,3 +266,73 @@ class TemplateScreenshots(StaticLiveServerTestCase):
                 self.open(None, "/messages/", 1000, 900)
                 content = self.driver.find_element(By.CSS_SELECTOR, "section.content")
                 self.save(content.screenshot_as_png, name, folder="configuration")
+
+    def test__menu(self):
+        """The menu examples: a menu from settings, and one with nodes from the view's context too."""
+        # The package's sample pages need permissions. A superuser sees the whole menu.
+        self.user.is_superuser = True
+        self.user.save()
+        self.log_in()
+        # The test project also shows the admin menu on every page. The examples don't.
+        with override_settings(
+            ADMINLTE2_INCLUDE_ADMIN_NAV_ON_MAIN_PAGES=False, **example_settings("menu.static_settings")
+        ):
+            self.open(None, "/home/", 1000, 660)
+            # Open the tree, to show the node inside it.
+            self.driver.find_element(By.PARTIAL_LINK_TEXT, "Sample Tree").click()
+            self.driver.execute_script("return new Promise(done => setTimeout(done, 600))")
+            self.save(self.driver.get_screenshot_as_png(), "static-menu", folder="menu")
+        with override_settings(
+            ROOT_URLCONF=urlconf_with("menu.urls"),
+            ADMINLTE2_INCLUDE_ADMIN_NAV_ON_MAIN_PAGES=False,
+            **example_settings("menu.dynamic_settings"),
+        ):
+            self.open("menu_dynamic", "/dynamic/", 1000, 500)
+            self.save(self.driver.get_screenshot_as_png(), "dynamic-menu", folder="menu")
+
+    def tutorial_users(self):
+        """The users in the authorization tutorials, by the name in their screenshots' file names."""
+        no_perms = get_user_model().objects.create_user("no_perms", first_name="No", last_name="Permissions")
+        with_perms = get_user_model().objects.create_user("with_perms", first_name="With", last_name="Permissions")
+        with_perms.user_permissions.add(
+            *Permission.objects.filter(
+                content_type__app_label="auth", codename__in=["add_permission", "view_permission"]
+            )
+        )
+        superuser = get_user_model().objects.create_superuser("superuser", first_name="Super", last_name="User")
+        return {"anonymous": None, "no-perms": no_perms, "with-perms": with_perms, "superuser": superuser}
+
+    def test__authorization(self):
+        """The authorization tutorials: what each user sees, before and after fixing each example's mistake.
+
+        The function view and class view tutorials share the screenshots, so the class views must look the same.
+        """
+        users = self.tutorial_users()
+        for policy, step, settings_modules, folder in AUTHORIZATION_STEPS:
+            step_settings = example_settings(*(f"authorization.{module}" for module in settings_modules))
+            for user_name, user in users.items():
+                name = f"{policy}-policy-{user_name}-{step}"
+                # Anonymous users can't open Home with the strict policy. Demo CSS shows whether they can open it.
+                url = "/demo-css/" if policy == "strict" and user is None else "/home/"
+                screenshots = {}
+                for views in ("function_views", "class_views"):
+                    views_settings = override_settings(
+                        ROOT_URLCONF=urlconf_with(f"authorization.{views}.{folder}.urls"),
+                        ADMINLTE2_INCLUDE_ADMIN_NAV_ON_MAIN_PAGES=False,
+                        **step_settings,
+                    )
+                    with self.subTest(example=name, views=views), views_settings:
+                        if user:
+                            self.log_in(user)
+                        else:
+                            self.driver.delete_all_cookies()
+                        self.open(None, url, 1000, 520)
+                        screenshots[views] = self.driver.get_screenshot_as_png()
+                self.save(screenshots["function_views"], name, folder="authorization")
+                function_image, class_image = (
+                    Image.open(io.BytesIO(screenshots[views])).convert("RGB") for views in screenshots
+                )
+                self.assertIsNone(
+                    ImageChops.difference(function_image, class_image).getbbox(),
+                    f"{name}: the class views look different from the function views.",
+                )

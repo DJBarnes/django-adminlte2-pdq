@@ -183,6 +183,8 @@ extend-ignore-names = ["assert*", "TestFormSets"]
 # Test views and hooks take arguments they don't use, tests call private helpers, and they import inside test methods
 # to load patched settings.
 "tests/**" = ["ARG001", "PLC0415", "SLF001"]
+# The docs include the example files as they are, as a project's own files: without a module docstring.
+"docs/screenshots/examples/**" = ["D100"]
 
 # Esbonio settings
 [tool.esbonio.sphinx]

@@ -294,126 +294,50 @@ permissions at first, then show how to correct it. The views are as follows:
 
 **settings.py**
 
-.. code:: python
-
-    # Sidebar menu definition.
-    ADMINLTE2_MENU = [
-        {
-            'text': 'Home',
-            'nodes': [
-                {
-                    'route': 'home',
-                    'text': 'Home',
-                    'icon': 'fa fa-dashboard',
-                },
-                {
-                    'route': 'sample_form',
-                    'text': 'Sample Form',
-                    'icon': 'fa fa-list-alt'
-                },
-                {
-                    'route': 'sample1',
-                    'text': 'Sample1',
-                    'icon': 'fa fa-bank'
-                },
-                {
-                    'route': 'sample2',
-                    'text': 'Sample2',
-                    'icon': 'fa fa-building'
-                },
-                {
-                    'route': 'demo-css',
-                    'text': 'Demo CSS',
-                    'icon': 'fa fa-file'
-                },
-            ]
-        },
-    ]
-    # Ensures that we are using the Loose Policy.
-    ADMINLTE2_USE_STRICT_POLICY = False
+.. literalinclude:: ../../screenshots/examples/authorization/loose_settings.py
+    :language: python
 
 
 .. _loose_mixin_urls.py:
 
 **urls.py**
 
-.. code:: python
-
-    urlpatterns = [
-        path('home/', views.Home.as_view(), name="home"),
-        path('sample_form/', views.SampleForm.as_view(), name="sample_form"),
-        path('sample1/', views.Sample1.as_view(), name="sample1"),
-        path('sample2/', views.Sample2.as_view(), name="sample2"),
-        path('demo-css/', views.DemoCss.as_view(),name="demo-css"),
-    ]
+.. literalinclude:: ../../screenshots/examples/authorization/class_views/loose/urls.py
+    :language: python
 
 
 .. _loose_mixin_views.py:
 
 **views.py**
 
-.. code:: python
+.. literalinclude:: ../../screenshots/examples/authorization/class_views/loose/views.py
+    :language: python
 
-    from django.shortcuts import render
-    from django.views import View
-    from adminlte2_pdq.mixins import (
-        LoginRequiredMixin,
-        PermissionRequiredMixin,
-    )
 
-    class Home(View):
-        """Show home page"""
-        def get(self, request, *args, **kwargs):
-            return render(request, 'adminlte2/home.html', {})
-
-    class SampleForm(LoginRequiredMixin, View):
-        """Show Sample Form Page"""
-
-        def get(self, request):
-            form = SampleForm()
-            return render(request, 'adminlte2/sample_form.html', {'form':form})
-
-    class Sample1(PermissionRequiredMixin, View):
-        """Show sample1 page"""
-
-        permission_required = ['auth.add_permission', 'auth.view_permission',]
-
-        def get(self, request, *args, **kwargs):
-            return render(request, 'adminlte2/sample1.html', {})
-
-    class Sample2(View):
-        """Show sample2 page"""
-
-        def get(self, request, *args, **kwargs):
-            return render(request, 'adminlte2/sample2.html', {})
-
-    class DemoCss(View):
-        """Show the demo CSS home page."""
-        def get(self, request):
-            return render(request, 'adminlte2_demo_css/home.html')
-
+Each screenshot below shows the **Home** page for one kind of user, with the
+sidebar links that user can see.
 
 **What logged out anonymous users can see and access:**
 
-.. image:: ../../img/authorization/loose_policy_anonymous_wrong.png
+.. image:: ../../img/authorization/django-adminlte2-pdq-loose-policy-anonymous-wrong.webp
     :alt: Loose Policy with anonymous user and missed mixin.
 
 
 **What logged in users without correct permissions can see and access:**
 
-.. image:: ../../img/authorization/loose_policy_no_perms_wrong.png
+.. image:: ../../img/authorization/django-adminlte2-pdq-loose-policy-no-perms-wrong.webp
     :alt: Loose Policy with no permission user and missed mixin.
 
 
-**What logged in users with correct perm can see and access:**
+**What logged in users with correct permissions can see and access:**
 
-.. image:: ../../img/authorization/loose_policy_with_perms_wrong.png
+.. image:: ../../img/authorization/django-adminlte2-pdq-loose-policy-with-perms-wrong.webp
     :alt: Loose Policy with full permission user and missed mixin.
 
 
 **What logged in superusers can see and access:**
 
-.. image:: ../../img/authorization/loose_policy_superuser_wrong.png
+.. image:: ../../img/authorization/django-adminlte2-pdq-loose-policy-superuser-wrong.webp
     :alt: Loose Policy with superuser and missed mixin.
 
 
@@ -438,41 +362,35 @@ Let's fix our mistake so that **Sample2** is protected and see the difference.
 Add the missing ``PermissionRequiredMixin`` mixin and the
 ``permission_required_one`` attribute to the Sample2 view.
 
-.. code:: python
-
-    class Sample2(PermissionRequiredMixin, View):
-        """Show sample2 page"""
-
-        permission_required_one = [
-            'auth.add_permission',
-            'auth.view_permission',
-        ]
-
-        def get(self, request, *args, **kwargs):
-            return render(request, 'adminlte2/sample2.html', {})
+.. literalinclude:: ../../screenshots/examples/authorization/class_views/loose_fixed/views.py
+    :language: python
+    :pyobject: Sample2
 
 
 **What logged out users can see and access now:**
 
-.. image:: ../../img/authorization/loose_policy_anonymous_correct.png
+Logged out users can now open **Demo CSS**, and it is the only link in their
+sidebar. The other routes still redirect them to the login page.
+
+.. image:: ../../img/authorization/django-adminlte2-pdq-loose-policy-anonymous-correct.webp
     :alt: Loose Policy with anonymous user and correct mixin.
 
 
 **What logged in users without correct permissions can see and access now:**
 
-.. image:: ../../img/authorization/loose_policy_no_perms_correct.png
+.. image:: ../../img/authorization/django-adminlte2-pdq-loose-policy-no-perms-correct.webp
     :alt: Loose Policy with no permission user and correct mixin.
 
 
-**What logged in user with correct perms can see and access now:**
+**What logged in users with correct permissions can see and access now:**
 
-.. image:: ../../img/authorization/loose_policy_with_perms_correct.png
+.. image:: ../../img/authorization/django-adminlte2-pdq-loose-policy-with-perms-correct.webp
     :alt: Loose Policy with full permission user and correct mixin.
 
 
 **What logged in superusers can see and access now:**
 
-.. image:: ../../img/authorization/loose_policy_superuser_correct.png
+.. image:: ../../img/authorization/django-adminlte2-pdq-loose-policy-superuser-correct.webp
     :alt: Loose Policy with superuser and correct mixin.
 
 The pages in our example are now displaying as they're supposed to be.
@@ -524,106 +442,29 @@ follows:
 
 **settings.py**
 
-.. code:: python
-
-    # Sidebar menu definition.
-    ADMINLTE2_MENU = [
-        {
-            'text': 'Home',
-            'nodes': [
-                {
-                    'route': 'home',
-                    'text': 'Home',
-                    'icon': 'fa fa-dashboard',
-                },
-                {
-                    'route': 'sample_form',
-                    'text': 'Sample Form',
-                    'icon': 'fa fa-list-alt'
-                },
-                {
-                    'route': 'sample1',
-                    'text': 'Sample1',
-                    'icon': 'fa fa-bank'
-                },
-                {
-                    'route': 'sample2',
-                    'text': 'Sample2',
-                    'icon': 'fa fa-building'
-                },
-                {
-                    'route': 'demo-css',
-                    'text': 'Demo CSS',
-                    'icon': 'fa fa-file'
-                },
-            ]
-        },
-    ]
-    # Ensures that we are using the Strict Policy.
-    ADMINLTE2_USE_STRICT_POLICY = True
-    # The home route, which the permission whitelist includes by default.
-    ADMINLTE2_HOME_ROUTE = 'home'
+.. literalinclude:: ../../screenshots/examples/authorization/strict_settings.py
+    :language: python
 
 .. _strict_mixin_urls.py:
 
 
 **urls.py**
 
-.. code:: python
-
-    urlpatterns = [
-        path('home/', views.Home.as_view(), name="home"),
-        path('sample_form/', views.SampleForm.as_view(), name="sample_form"),
-        path('sample1/', views.Sample1.as_view(), name="sample1"),
-        path('sample2/', views.Sample2.as_view(), name="sample2"),
-        path('demo-css/', views.DemoCss.as_view(),name="demo-css"),
-    ]
+.. literalinclude:: ../../screenshots/examples/authorization/class_views/strict/urls.py
+    :language: python
 
 .. _strict_mixin_views.py:
 
 
 **views.py**
 
-.. code:: python
+.. literalinclude:: ../../screenshots/examples/authorization/class_views/strict/views.py
+    :language: python
 
-    from django.shortcuts import render
-    from django.views import View
-    from adminlte2_pdq.mixins import (
-        AllowWithoutPermissionsMixin,
-        PermissionRequiredMixin,
-    )
 
-    class Home(View):
-        """Show home page"""
-        def get(self, request, *args, **kwargs):
-            return render(request, 'adminlte2/home.html', {})
-
-    class SampleForm(AllowWithoutPermissionsMixin, View):
-        """Show Sample Form Page"""
-
-        def get(self, request):
-            form = SampleForm()
-            return render(request, 'adminlte2/sample_form.html', {'form':form})
-
-    class Sample1(PermissionRequiredMixin, View):
-        """Show sample1 page"""
-
-        permission_required = ['auth.add_permission', 'auth.view_permission',]
-
-        def get(self, request, *args, **kwargs):
-            return render(request, 'adminlte2/sample1.html', {})
-
-    class Sample2(View):
-        """Show sample2 page"""
-
-        def get(self, request, *args, **kwargs):
-            return render(request, 'adminlte2/sample2.html', {})
-
-    class DemoCss(View):
-        """Show the demo CSS home page."""
-        def get(self, request):
-            return render(request, 'adminlte2_demo_css/home.html')
-
+Each screenshot below shows the **Home** page for one kind of logged-in user,
+with the sidebar links that user can see. Logged out users can't open
+**Home**, so their screenshots show what they get when they open **Demo CSS**.
 
 **What logged out users can see and access:**
 
@@ -638,19 +479,19 @@ follows:
         For more information about the automatically included routes, check out
         the :ref:`authorization/policies:strict policy` section.
 
-.. image:: ../../img/authorization/strict_policy_anonymous_wrong.png
+.. image:: ../../img/authorization/django-adminlte2-pdq-strict-policy-anonymous-wrong.webp
     :alt: Strict Policy with anonymous user and missed mixin and setting.
 
 
 **What logged in users without correct permissions can see and access:**
 
-.. image:: ../../img/authorization/strict_policy_no_perms_wrong.png
+.. image:: ../../img/authorization/django-adminlte2-pdq-strict-policy-no-perms-wrong.webp
     :alt: Strict Policy with no permission user and missed mixin/setting.
 
 
-**What logged in users with correct perm can see and access:**
+**What logged in users with correct permissions can see and access:**
 
-.. image:: ../../img/authorization/strict_policy_with_perms_wrong.png
+.. image:: ../../img/authorization/django-adminlte2-pdq-strict-policy-with-perms-wrong.webp
     :alt: Strict Policy with full permission user and missed mixin/setting.
 
 
@@ -663,7 +504,7 @@ follows:
         redirects to the home page: a view without permissions can't be opened
         by anyone in strict mode, superusers included.
 
-.. image:: ../../img/authorization/strict_policy_superuser_wrong.png
+.. image:: ../../img/authorization/django-adminlte2-pdq-strict-policy-superuser-wrong.webp
     :alt: Strict Policy with superuser and missed mixin/setting.
 
 
@@ -703,12 +544,8 @@ who they are supposed to be.
 Add the missing whitelists to the settings file and ensure they include the
 demo-css route.
 
-.. code:: python
-
-    # Lists the routes that do not need login.
-    ADMINLTE2_LOGIN_EXEMPT_WHITELIST = ['demo-css']
-    # Lists the routes that do not need permissions.
-    ADMINLTE2_STRICT_POLICY_WHITELIST = ['demo-css']
+.. literalinclude:: ../../screenshots/examples/authorization/strict_fixed_settings.py
+    :language: python
 
 
 .. _strict_mixin_fixed_views.py:
@@ -718,41 +555,35 @@ demo-css route.
 Add the missing ``PermissionRequiredMixin`` mixin and
 ``permission_required_one`` attribute to the Sample2 view.
 
-.. code:: python
-
-    class Sample2(PermissionRequiredMixin, View):
-        """Show sample2 page"""
-
-        permission_required_one = [
-            'auth.add_permission',
-            'auth.view_permission',
-        ]
-
-        def get(self, request, *args, **kwargs):
-            return render(request, 'adminlte2/sample2.html', {})
+.. literalinclude:: ../../screenshots/examples/authorization/class_views/strict_fixed/views.py
+    :language: python
+    :pyobject: Sample2
 
 
 **What logged out users can see and access now:**
 
-.. image:: ../../img/authorization/strict_policy_anonymous_correct.png
+Logged out users can now open **Demo CSS**, and it is the only link in their
+sidebar. The other routes still redirect them to the login page.
+
+.. image:: ../../img/authorization/django-adminlte2-pdq-strict-policy-anonymous-correct.webp
     :alt: Strict Policy with anonymous user and correct mixin/setting.
 
 
 **What logged in users without correct permissions can see and access now:**
 
-.. image:: ../../img/authorization/strict_policy_no_perms_correct.png
+.. image:: ../../img/authorization/django-adminlte2-pdq-strict-policy-no-perms-correct.webp
     :alt: Strict Policy with no permission user and correct mixin/setting.
 
 
-**What logged in user with correct perms can see and access now:**
+**What logged in users with correct permissions can see and access now:**
 
-.. image:: ../../img/authorization/strict_policy_with_perms_correct.png
+.. image:: ../../img/authorization/django-adminlte2-pdq-strict-policy-with-perms-correct.webp
     :alt: Strict Policy with full permission user and correct mixin/setting.
 
 
 **What logged in superusers can see and access now:**
 
-.. image:: ../../img/authorization/strict_policy_superuser_correct.png
+.. image:: ../../img/authorization/django-adminlte2-pdq-strict-policy-superuser-correct.webp
     :alt: Strict Policy with superuser and correct mixin/setting.
 
 The pages in our example are now displaying as they're supposed to be.

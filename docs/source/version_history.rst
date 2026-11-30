@@ -42,6 +42,13 @@ Other Changes
   policy, and the ``{True|False}`` placeholders are real values. A test runs
   each example and checks its values.
 
+* Documentation: the screenshots in the menu examples and the function view
+  and class view tutorials are taken from the code the docs show, with the
+  current version, by the docs screenshot script. The tutorials' screenshots
+  show what each user sees with today's rules: with the strict policy,
+  logged out users get the login page. The class view tutorial's Sample Form
+  view no longer has the same name as the form it uses.
+
 * ``override_settings`` works for every ``ADMINLTE2_*`` setting, in the
   package's tests and in a project's. The settings are read through
   ``adminlte2_pdq.app_settings``, which caches each value until a setting

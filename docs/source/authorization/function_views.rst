@@ -319,122 +319,50 @@ Below is all the code required to generate these views.
 
 **settings.py**
 
-.. code:: python
-
-    # Sidebar menu definition.
-    ADMINLTE2_MENU = [
-        {
-            'text': 'Home',
-            'nodes': [
-                {
-                    'route': 'home',
-                    'text': 'Home',
-                    'icon': 'fa fa-dashboard',
-                },
-                {
-                    'route': 'sample_form',
-                    'text': 'Sample Form',
-                    'icon': 'fa fa-list-alt'
-                },
-                {
-                    'route': 'sample1',
-                    'text': 'Sample1',
-                    'icon': 'fa fa-bank'
-                },
-                {
-                    'route': 'sample2',
-                    'text': 'Sample2',
-                    'icon': 'fa fa-building'
-                },
-                {
-                    'route': 'demo-css',
-                    'text': 'Demo CSS',
-                    'icon': 'fa fa-file'
-                },
-            ]
-        },
-    ]
-    # Ensures that we are using the Loose Policy.
-    ADMINLTE2_USE_STRICT_POLICY = False
+.. literalinclude:: ../../screenshots/examples/authorization/loose_settings.py
+    :language: python
 
 
 .. _loose_decorator_urls.py:
 
 **urls.py**
 
-.. code:: python
-
-    urlpatterns = [
-        path('home/', views.home, name="home"),
-        path('sample_form/', views.sample_form, name="sample_form"),
-        path('sample1/', views.sample1, name="sample1"),
-        path('sample2/', views.sample2, name="sample2"),
-        path('demo-css/', views.demo_css, name="demo-css"),
-    ]
+.. literalinclude:: ../../screenshots/examples/authorization/function_views/loose/urls.py
+    :language: python
 
 
 .. _loose_decorator_views.py:
 
 **views.py**
 
-.. code:: python
-
-    from django.shortcuts import render
-    from adminlte2_pdq.decorators import (
-        login_required,
-        permission_required,
-        permission_required_one,
-    )
-
-    def home(request):
-        """Show home page"""
-        return render(request, 'adminlte2/home.html', {})
+.. literalinclude:: ../../screenshots/examples/authorization/function_views/loose/views.py
+    :language: python
 
 
-    @login_required()
-    def sample_form(request):
-        """Show sample form"""
-        form = SampleForm()
-        return render(request, 'adminlte2/sample_form.html', {'form':form})
-
-
-    @permission_required(['auth.add_permission', 'auth.view_permission',])
-    def sample1(request):
-        """Show sample1 page"""
-        return render(request, 'adminlte2/sample1.html', {})
-
-
-    def sample2(request):
-        """Show sample2 page"""
-        return render(request, 'adminlte2/sample2.html', {})
-
-
-    def demo_css(request):
-        """Show the demo CSS home page."""
-        return render(request, 'adminlte2_demo_css/home.html')
-
+Each screenshot below shows the **Home** page for one kind of user, with the
+sidebar links that user can see.
 
 **What logged out anonymous users can see and access:**
 
-.. image:: ../../img/authorization/loose_policy_anonymous_wrong.png
+.. image:: ../../img/authorization/django-adminlte2-pdq-loose-policy-anonymous-wrong.webp
     :alt: Loose Policy with anonymous user and missed decorator.
 
 
 **What logged in users without correct permissions can see and access:**
 
-.. image:: ../../img/authorization/loose_policy_no_perms_wrong.png
+.. image:: ../../img/authorization/django-adminlte2-pdq-loose-policy-no-perms-wrong.webp
     :alt: Loose Policy with no permission user and missed decorator.
 
 
 **What logged in users with correct permissions can see and access:**
 
-.. image:: ../../img/authorization/loose_policy_with_perms_wrong.png
+.. image:: ../../img/authorization/django-adminlte2-pdq-loose-policy-with-perms-wrong.webp
     :alt: Loose Policy with full permission user and missed decorator.
 
 
 **What logged in superusers can see and access:**
 
-.. image:: ../../img/authorization/loose_policy_superuser_wrong.png
+.. image:: ../../img/authorization/django-adminlte2-pdq-loose-policy-superuser-wrong.webp
     :alt: Loose Policy with superuser and missed decorator.
 
 
@@ -456,37 +384,38 @@ Let's fix our mistake so that **Sample2** is protected and see the difference.
 
 **views.py**
 
-Add the missing ``permission_required_one`` decorator to the Sample2 view.
+Add the missing ``permission_required_one`` decorator to the Sample2 view, and
+import it.
 
-.. code:: python
-
-    @permission_required_one(['auth.add_permission', 'auth.view_permission',])
-    def sample2(request):
-        """Show sample2 page"""
-        return render(request, 'adminlte2/sample2.html', {})
+.. literalinclude:: ../../screenshots/examples/authorization/function_views/loose_fixed/views.py
+    :language: python
+    :pyobject: sample2
 
 
 **What logged out users can see and access now:**
 
-.. image:: ../../img/authorization/loose_policy_anonymous_correct.png
+Logged out users can now open **Demo CSS**, and it is the only link in their
+sidebar. The other routes still redirect them to the login page.
+
+.. image:: ../../img/authorization/django-adminlte2-pdq-loose-policy-anonymous-correct.webp
     :alt: Loose Policy with anonymous user and correct decorator.
 
 
 **What logged in users without correct permissions can see and access now:**
 
-.. image:: ../../img/authorization/loose_policy_no_perms_correct.png
+.. image:: ../../img/authorization/django-adminlte2-pdq-loose-policy-no-perms-correct.webp
     :alt: Loose Policy with no permission user and correct decorator.
 
 
 **What logged in users with correct permissions can see and access now:**
 
-.. image:: ../../img/authorization/loose_policy_with_perms_correct.png
+.. image:: ../../img/authorization/django-adminlte2-pdq-loose-policy-with-perms-correct.webp
     :alt: Loose Policy with full permission user and correct decorator.
 
 
 **What logged in superusers can see and access now:**
 
-.. image:: ../../img/authorization/loose_policy_superuser_correct.png
+.. image:: ../../img/authorization/django-adminlte2-pdq-loose-policy-superuser-correct.webp
     :alt: Loose Policy with superuser and correct decorator.
 
 The pages in our example are now displaying as they're supposed to be.
@@ -540,102 +469,29 @@ Below is all the code required to generate these views.
 
 **settings.py**
 
-.. code:: python
-
-    # Sidebar menu definition.
-    ADMINLTE2_MENU = [
-        {
-            'text': 'Home',
-            'nodes': [
-                {
-                    'route': 'home',
-                    'text': 'Home',
-                    'icon': 'fa fa-dashboard',
-                },
-                {
-                    'route': 'sample_form',
-                    'text': 'Sample Form',
-                    'icon': 'fa fa-list-alt'
-                },
-                {
-                    'route': 'sample1',
-                    'text': 'Sample1',
-                    'icon': 'fa fa-bank'
-                },
-                {
-                    'route': 'sample2',
-                    'text': 'Sample2',
-                    'icon': 'fa fa-building'
-                },
-                {
-                    'route': 'demo-css',
-                    'text': 'Demo CSS',
-                    'icon': 'fa fa-file'
-                },
-            ]
-        },
-    ]
-    # Ensures that we are using the Strict Policy.
-    ADMINLTE2_USE_STRICT_POLICY = True
-    # The home route, which the permission whitelist includes by default.
-    ADMINLTE2_HOME_ROUTE = 'home'
+.. literalinclude:: ../../screenshots/examples/authorization/strict_settings.py
+    :language: python
 
 
 .. _strict_decorator_urls.py:
 
 **urls.py**
 
-.. code:: python
-
-    urlpatterns = [
-        path('home/', views.home, name="home"),
-        path('sample_form/', views.sample_form, name="sample_form"),
-        path('sample1/', views.sample1, name="sample1"),
-        path('sample2/', views.sample2, name="sample2"),
-        path('demo-css/', views.demo_css, name="demo-css"),
-    ]
+.. literalinclude:: ../../screenshots/examples/authorization/function_views/strict/urls.py
+    :language: python
 
 
 .. _strict_decorator_views.py:
 
 **views.py**
 
-.. code:: python
-
-    from django.shortcuts import render
-    from adminlte2_pdq.decorators import (
-        allow_without_permissions,
-        permission_required,
-        permission_required_one,
-    )
-
-    def home(request):
-        """Show home page"""
-        return render(request, 'adminlte2/home.html', {})
+.. literalinclude:: ../../screenshots/examples/authorization/function_views/strict/views.py
+    :language: python
 
 
-    @allow_without_permissions
-    def sample_form(request):
-        """Show sample form"""
-        form = SampleForm()
-        return render(request, 'adminlte2/sample_form.html', {'form':form})
-
-
-    @permission_required(['auth.add_permission', 'auth.view_permission',])
-    def sample1(request):
-        """Show sample1 page"""
-        return render(request, 'adminlte2/sample1.html', {})
-
-
-    def sample2(request):
-        """Show sample2 page"""
-        return render(request, 'adminlte2/sample2.html', {})
-
-
-    def demo_css(request):
-        """Show the demo CSS home page."""
-        return render(request, 'adminlte2_demo_css/home.html')
-
+Each screenshot below shows the **Home** page for one kind of logged-in user,
+with the sidebar links that user can see. Logged out users can't open
+**Home**, so their screenshots show what they get when they open **Demo CSS**.
 
 **What logged out users can see and access:**
 
@@ -648,19 +504,19 @@ Below is all the code required to generate these views.
         by default, so it doesn't need permissions, but it isn't in the login
         whitelist.
 
-.. image:: ../../img/authorization/strict_policy_anonymous_wrong.png
+.. image:: ../../img/authorization/django-adminlte2-pdq-strict-policy-anonymous-wrong.webp
     :alt: Strict Policy with anonymous user and missed decorator and setting.
 
 
 **What logged in users without correct permissions can see and access:**
 
-.. image:: ../../img/authorization/strict_policy_no_perms_wrong.png
+.. image:: ../../img/authorization/django-adminlte2-pdq-strict-policy-no-perms-wrong.webp
     :alt: Strict Policy with no permission user and missed decorator/setting.
 
 
-**What logged in users with correct perm can see and access:**
+**What logged in users with correct permissions can see and access:**
 
-.. image:: ../../img/authorization/strict_policy_with_perms_wrong.png
+.. image:: ../../img/authorization/django-adminlte2-pdq-strict-policy-with-perms-wrong.webp
     :alt: Strict Policy with full permission user and missed decorator/setting.
 
 
@@ -673,7 +529,7 @@ Below is all the code required to generate these views.
         redirects to the home page: a view without permissions can't be opened
         by anyone in strict mode, superusers included.
 
-.. image:: ../../img/authorization/strict_policy_superuser_wrong.png
+.. image:: ../../img/authorization/django-adminlte2-pdq-strict-policy-superuser-wrong.webp
     :alt: Strict Policy with superuser and missed decorator/setting.
 
 
@@ -713,49 +569,46 @@ who they are supposed to be.
 Add the missing whitelists to the settings file and ensure they include the
 demo-css route.
 
-.. code:: python
-
-    # Lists the routes that do not need login.
-    ADMINLTE2_LOGIN_EXEMPT_WHITELIST = ['demo-css']
-    # Lists the routes that do not need permissions.
-    ADMINLTE2_STRICT_POLICY_WHITELIST = ['demo-css']
+.. literalinclude:: ../../screenshots/examples/authorization/strict_fixed_settings.py
+    :language: python
 
 
 .. _strict_decorator_fixed_views.py:
 
 **views.py**
 
-Add the missing ``permission_required_one`` decorator to the Sample2 view.
+Add the missing ``permission_required_one`` decorator to the Sample2 view, and
+import it.
 
-.. code:: python
-
-    @permission_required_one(['auth.add_permission', 'auth.view_permission',])
-    def sample2(request):
-        """Show sample2 page"""
-        return render(request, 'adminlte2/sample2.html', {})
+.. literalinclude:: ../../screenshots/examples/authorization/function_views/strict_fixed/views.py
+    :language: python
+    :pyobject: sample2
 
 
 **What logged out users can see and access now:**
 
-.. image:: ../../img/authorization/strict_policy_anonymous_correct.png
+Logged out users can now open **Demo CSS**, and it is the only link in their
+sidebar. The other routes still redirect them to the login page.
+
+.. image:: ../../img/authorization/django-adminlte2-pdq-strict-policy-anonymous-correct.webp
     :alt: Strict Policy with anonymous user and correct decorator/setting.
 
 
 **What logged in users without correct permissions can see and access now:**
 
-.. image:: ../../img/authorization/strict_policy_no_perms_correct.png
+.. image:: ../../img/authorization/django-adminlte2-pdq-strict-policy-no-perms-correct.webp
     :alt: Strict Policy with no permission user and correct decorator/setting.
 
 
 **What logged in users with correct permissions can see and access now:**
 
-.. image:: ../../img/authorization/strict_policy_with_perms_correct.png
+.. image:: ../../img/authorization/django-adminlte2-pdq-strict-policy-with-perms-correct.webp
     :alt: Strict Policy with full permission user and correct decorator/setting.
 
 
 **What logged in superusers can see and access now:**
 
-.. image:: ../../img/authorization/strict_policy_superuser_correct.png
+.. image:: ../../img/authorization/django-adminlte2-pdq-strict-policy-superuser-correct.webp
     :alt: Strict Policy with superuser and correct decorator/setting.
 
 The pages in our example are now displaying as they're supposed to be.
