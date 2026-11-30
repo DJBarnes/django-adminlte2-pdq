@@ -78,6 +78,9 @@ Other Changes
   examples on the page. The sub-tree example's icon is ``fa-folder``, since
   Font Awesome 4.7, which the package uses, has no ``fa-box``.
 
+* Documentation: the quickstart and longstart pages show the home page a new
+  project sees at the end of their steps.
+
 * ``override_settings`` works for every ``ADMINLTE2_*`` setting, in the
   package's tests and in a project's. The settings are read through
   ``adminlte2_pdq.app_settings``, which caches each value until a setting

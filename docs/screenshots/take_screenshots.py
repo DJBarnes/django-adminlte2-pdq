@@ -4,6 +4,7 @@ Takes the docs screenshots, in Firefox (with Selenium), and saves them in a fold
     template/       The templates page (docs/source/templates/templates.rst).
     configuration/  The settings pages (docs/source/configuration/).
     menu/           The menu examples and building blocks (docs/source/menu/), and the index page.
+    quickstart/     The quickstart and longstart pages.
     forms/          The form settings, field properties, and error summary (docs/source/configuration/form.rst,
                     docs/source/templates/fields.rst, and docs/source/templates/forms.rst).
     admin/          The admin pages and settings (docs/source/configuration/admin.rst, docs/source/menu/admin.rst,
@@ -624,3 +625,11 @@ class TemplateScreenshots(StaticLiveServerTestCase):
                 self.open(None, "/home/", 1100, 700)
                 self.open_trees()
                 self.save(self.sidebar(), name, folder="menu")
+
+    def test__quickstart(self):
+        """What the quickstart's last step shows: the root URL, logged out, with the package's default settings."""
+        self.driver.get(self.live_server_url + "/static/adminlte2_pdq/css/conflicts/conflicts.css")
+        self.driver.delete_all_cookies()
+        with override_settings(**ADMIN_DEFAULTS):
+            self.open(None, "/", 1100, 620)
+            self.save(self.driver.get_screenshot_as_png(), "quickstart-home", folder="quickstart")

@@ -128,3 +128,6 @@ Longstart
 8.  The package should now have the required bare minimum setup complete.
     You should be able to run the server and see the default pages located at:
     ``http://localhost:8000``
+
+    .. image:: ../img/quickstart/django-adminlte2-pdq-quickstart-home.webp
+        :alt: The package's home page, with the default sidebar menu and sample dashboard boxes and charts
