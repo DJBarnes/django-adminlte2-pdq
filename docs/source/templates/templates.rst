@@ -65,7 +65,7 @@ The Login Page
 
 The login page is ``registration/login.html``. By default, it looks like this:
 
-.. image:: ../../img/template/django-adminlte2-pdq-login-template-original.png
+.. image:: ../../img/template/django-adminlte2-pdq-login-template-original.webp
     :alt: The package's default login page
 
 To change it:
@@ -88,7 +88,7 @@ An empty ``social_auth_links`` block removes the social login buttons:
 .. literalinclude:: ../../screenshots/templates/login_no_social/registration/login.html
     :language: html+django
 
-.. image:: ../../img/template/django-adminlte2-pdq-login-template-no-social.png
+.. image:: ../../img/template/django-adminlte2-pdq-login-template-no-social.webp
     :alt: The login page without the social login buttons
 
 **Replacing the social links**
@@ -98,7 +98,7 @@ A ``social_auth_links`` block with content replaces the buttons:
 .. literalinclude:: ../../screenshots/templates/login_github/registration/login.html
     :language: html+django
 
-.. image:: ../../img/template/django-adminlte2-pdq-login-template-github.png
+.. image:: ../../img/template/django-adminlte2-pdq-login-template-github.webp
     :alt: The login page with a GitHub sign-in button
 
 **Changing several parts**
@@ -111,7 +111,7 @@ doesn't let users register themselves:
 .. literalinclude:: ../../screenshots/templates/login_more/registration/login.html
     :language: html+django
 
-.. image:: ../../img/template/django-adminlte2-pdq-login-template-more.png
+.. image:: ../../img/template/django-adminlte2-pdq-login-template-more.webp
     :alt: The login page with new instructions, no social links, and no register link
 
 The other pages for users who aren't logged in, such as the password reset
@@ -128,7 +128,7 @@ and nothing else:
 .. literalinclude:: ../../screenshots/templates/page_before/reports/monthly_report.html
     :language: html+django
 
-.. image:: ../../img/template/django-adminlte2-pdq-page-original.png
+.. image:: ../../img/template/django-adminlte2-pdq-page-original.webp
     :alt: A page with no blocks overridden
 
 This page sets the title shown in the browser tab, the page name and
@@ -139,7 +139,7 @@ description, the breadcrumbs, and the content:
 .. literalinclude:: ../../screenshots/templates/page/reports/monthly_report.html
     :language: html+django
 
-.. image:: ../../img/template/django-adminlte2-pdq-page-custom.png
+.. image:: ../../img/template/django-adminlte2-pdq-page-custom.webp
     :alt: The monthly report page with a title, breadcrumbs, and content
 
 To show a page in the sidebar, add it to the menu (see :doc:`../menu/general_information`).
@@ -189,12 +189,12 @@ and show when the page was loaded:
 
 Before, as in the previous example:
 
-.. image:: ../../img/template/django-adminlte2-pdq-page-custom.png
+.. image:: ../../img/template/django-adminlte2-pdq-page-custom.webp
     :alt: The monthly report page without its stylesheet and script
 
 After:
 
-.. image:: ../../img/template/django-adminlte2-pdq-page-assets.png
+.. image:: ../../img/template/django-adminlte2-pdq-page-assets.webp
     :alt: The monthly report page with a large green total and an updated date
 
 For styles and scripts on every page, override
@@ -231,7 +231,7 @@ The footer shows a copyright with the current year, and a version number. To
 set the version number, use the :ref:`configuration/home:ADMINLTE2_VERSION`
 setting; no template is needed.
 
-.. image:: ../../img/template/django-adminlte2-pdq-footer-original.png
+.. image:: ../../img/template/django-adminlte2-pdq-footer-original.webp
     :alt: The default footer
 
 For other changes, override the footer's blocks. They are in
@@ -244,7 +244,7 @@ block:
 .. literalinclude:: ../../screenshots/templates/footer/adminlte2/partials/_main_footer.html
     :language: html+django
 
-.. image:: ../../img/template/django-adminlte2-pdq-footer-custom.png
+.. image:: ../../img/template/django-adminlte2-pdq-footer-custom.webp
     :alt: The footer with a company copyright and no version
 
 
@@ -254,7 +254,7 @@ The User Dropdown
 Clicking the user's name in the top right opens a dropdown with "Change
 password" and "Sign out" buttons:
 
-.. image:: ../../img/template/django-adminlte2-pdq-user-dropdown-original.png
+.. image:: ../../img/template/django-adminlte2-pdq-user-dropdown-original.webp
     :alt: The default user dropdown
 
 Its blocks are in ``adminlte2/partials/_main_header.html``. This one replaces
@@ -267,7 +267,7 @@ your project's profile view:
 .. literalinclude:: ../../screenshots/templates/dropdown/adminlte2/partials/_main_header.html
     :language: html+django
 
-.. image:: ../../img/template/django-adminlte2-pdq-user-dropdown-custom.png
+.. image:: ../../img/template/django-adminlte2-pdq-user-dropdown-custom.webp
     :alt: The user dropdown with a Profile button
 
 The dropdown only has room for two buttons side by side. A third one wraps
@@ -279,7 +279,7 @@ The Sidebar User Panel
 
 The top of the sidebar shows the user's picture and name:
 
-.. image:: ../../img/template/django-adminlte2-pdq-sidebar-original.png
+.. image:: ../../img/template/django-adminlte2-pdq-sidebar-original.webp
     :alt: The sidebar with the user panel
 
 Its blocks are in ``adminlte2/partials/_main_sidebar.html``. An empty
@@ -290,7 +290,7 @@ Its blocks are in ``adminlte2/partials/_main_sidebar.html``. An empty
 .. literalinclude:: ../../screenshots/templates/sidebar/adminlte2/partials/_main_sidebar.html
     :language: html+django
 
-.. image:: ../../img/template/django-adminlte2-pdq-sidebar-custom.png
+.. image:: ../../img/template/django-adminlte2-pdq-sidebar-custom.webp
     :alt: The sidebar without the user panel
 
 

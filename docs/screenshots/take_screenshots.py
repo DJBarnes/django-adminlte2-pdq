@@ -121,8 +121,8 @@ class TemplateScreenshots(StaticLiveServerTestCase):
             )
 
     def save(self, png, name):
-        """Save a screenshot."""
-        Image.open(io.BytesIO(png)).save(OUTPUT_DIR / f"{FILE_PREFIX}{name}.png", optimize=True)
+        """Save a screenshot as lossless WebP, which is less than half the size of the PNG."""
+        Image.open(io.BytesIO(png)).save(OUTPUT_DIR / f"{FILE_PREFIX}{name}.webp", lossless=True, quality=100, method=6)
 
     def test__login_page(self):
         """The login page examples."""
