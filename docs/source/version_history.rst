@@ -62,6 +62,10 @@ Other Changes
   logged out users get the login page. The class view tutorial's Sample Form
   view no longer has the same name as the form it uses.
 
+* Documentation: screenshots of dark mode, of
+  ``ADMINLTE2_CONSISTENT_COLORS`` off and on, of the color classes, and of a
+  color added with ``generate_color_css``.
+
 * ``override_settings`` works for every ``ADMINLTE2_*`` setting, in the
   package's tests and in a project's. The settings are read through
   ``adminlte2_pdq.app_settings``, which caches each value until a setting

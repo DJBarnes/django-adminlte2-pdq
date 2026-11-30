@@ -87,6 +87,17 @@ Example, with Bootstrap's pale ``bg-{color}`` tints kept::
 
 An unknown part raises ``ImproperlyConfigured`` when the project starts.
 
+By default:
+
+.. image:: ../../img/configuration/django-adminlte2-pdq-consistent-colors-off.webp
+    :alt: Bootstrap's bg classes as pale tints next to AdminLTE's, pale header and footer rows, and a gray default box
+
+With ``ADMINLTE2_CONSISTENT_COLORS = True``, every part:
+
+.. image:: ../../img/configuration/django-adminlte2-pdq-consistent-colors-on.webp
+    :alt: Bootstrap's bg and text classes in AdminLTE's colors, colored header and footer rows, and a default box and label in the default button's colors
+
+
 ----
 
 
@@ -103,7 +114,16 @@ The package adds a dark version of each AdminLTE skin color:
 * ``skin-green-dark``
 
 Each dark skin uses the header color of the AdminLTE skin with the same name,
-a dark sidebar, and dark page content. Dark mode covers Bootstrap and AdminLTE
+a dark sidebar, and dark page content. The same page with ``skin-blue`` and
+with ``skin-blue-dark``:
+
+.. image:: ../../img/configuration/django-adminlte2-pdq-dark-mode-light.webp
+    :alt: The home page with the skin-blue skin
+
+.. image:: ../../img/configuration/django-adminlte2-pdq-dark-mode-dark.webp
+    :alt: The home page with the skin-blue-dark skin: dark page background, boxes, and text
+
+Dark mode covers Bootstrap and AdminLTE
 elements, the package's color classes, the login page, and the Django admin
 pages.
 

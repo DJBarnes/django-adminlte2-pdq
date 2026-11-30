@@ -31,10 +31,25 @@ def messages_page(request):
     return render(request, "adminlte2/base.html", {})
 
 
+def sample_page(request, name):
+    """A sample page for a screenshot, from samples/<name>.html, with the colors in the colors query parameter."""
+    colors = request.GET.get("colors", "primary,teal,orange,purple,maroon,indigo").split(",")
+    return render(
+        request,
+        f"samples/{name}.html",
+        {
+            "colors": colors,
+            "bootstrap_colors": ["primary", "info", "success", "warning", "danger"],
+            "adminlte_colors": ["light-blue", "aqua", "green", "yellow", "red"],
+        },
+    )
+
+
 urlpatterns = [
     path("reports/monthly/", TemplateView.as_view(template_name="reports/monthly_report.html"), name="monthly_report"),
     # The user dropdown example links to a profile page.
     path("profile/", TemplateView.as_view(template_name="adminlte2/home.html"), name="profile"),
     path("messages/", messages_page),
+    path("samples/<slug:name>/", sample_page),
     path("", include("tests.django_adminlte2_pdq.django_test_project.urls")),
 ]

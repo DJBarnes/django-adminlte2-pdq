@@ -1,0 +1,64 @@
+{% extends "adminlte2/base.html" %}
+{% block title %}Consistent colors{% endblock title %}
+{% block content %}
+  <div class="row">
+    <div class="col-xs-6">
+      <div class="box">
+        <div class="box-header with-border"><h3 class="box-title">Bootstrap names</h3></div>
+        <div class="box-body">
+          {% for color in bootstrap_colors %}
+            <p class="bg-{{ color }}" style="padding: 6px 10px;">bg-{{ color }}</p>
+          {% endfor %}
+          <p>
+            {% for color in bootstrap_colors %}
+              <strong class="text-{{ color }}" style="display: inline-block; margin-right: 8px;">text-{{ color }}</strong>
+            {% endfor %}
+          </p>
+        </div>
+      </div>
+    </div>
+    <div class="col-xs-6">
+      <div class="box">
+        <div class="box-header with-border"><h3 class="box-title">AdminLTE names</h3></div>
+        <div class="box-body">
+          {% for color in adminlte_colors %}
+            <p class="bg-{{ color }}" style="padding: 6px 10px;">bg-{{ color }}</p>
+          {% endfor %}
+          <p>
+            {% for color in adminlte_colors %}
+              <strong class="text-{{ color }}" style="display: inline-block; margin-right: 8px;">text-{{ color }}</strong>
+            {% endfor %}
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="pdq-flex" style="gap: 12px; margin-bottom: 20px;">
+    {% for color in bootstrap_colors %}
+      <table class="table table-bordered pdq-flex-grow" style="background: #fff; margin-bottom: 0;">
+        <thead><tr class="{{ color }}"><th>thead &gt; tr.{{ color }}</th></tr></thead>
+        <tbody><tr class="{{ color }}"><td>tbody &gt; tr.{{ color }}</td></tr></tbody>
+        <tfoot><tr class="{{ color }}"><th>tfoot &gt; tr.{{ color }}</th></tr></tfoot>
+      </table>
+    {% endfor %}
+  </div>
+  <div class="row">
+    <div class="col-xs-6">
+      <div class="box box-default box-solid">
+        <div class="box-header with-border"><h3 class="box-title">box-solid box-default</h3></div>
+        <div class="box-body">
+          <span class="label label-default">label-default</span>
+          <button type="button" class="btn btn-default">btn-default</button>
+        </div>
+      </div>
+    </div>
+    <div class="col-xs-6">
+      <div class="box box-default">
+        <div class="box-header with-border"><h3 class="box-title">box-default</h3></div>
+        <div class="box-body">
+          <div class="callout callout-default" style="margin-bottom: 0;">callout-default</div>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock content %}

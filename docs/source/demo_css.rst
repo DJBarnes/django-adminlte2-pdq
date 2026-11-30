@@ -82,6 +82,11 @@ Tooltip                    ``tooltip-{color}`` class or
                            element that has the tooltip
 =========================  ==================================================
 
+Some of the classes, with a few of the colors:
+
+.. image:: ../img/demo_css/django-adminlte2-pdq-color-classes.webp
+    :alt: Solid boxes, buttons, labels, text, and callouts in primary, teal, orange, purple, maroon, and indigo
+
 Classes that AdminLTE or Bootstrap already define, such as ``btn-primary``,
 ``label-danger``, and ``bg-maroon``, look the same as with AdminLTE alone, in
 every state (hover, focus, pressed, and disabled). They use the package's color
@@ -191,7 +196,10 @@ command, and load the file after the package's CSS (see
 
     python manage.py generate_color_css brand '#6610f2'
 
-The file has the color's properties and every color class for ``brand``.
+The file has the color's properties and every color class for ``brand``:
+
+.. image:: ../img/demo_css/django-adminlte2-pdq-added-color-brand.webp
+    :alt: A solid box, button, label, text, and callout in the brand color
 
 To show the new color on the demo pages, add it to
 :ref:`configuration/front_end_styling:ADMINLTE2_DEMO_CSS_COLORS`.
@@ -226,15 +234,8 @@ After writing the file, the command prints how to load it. Load it after the
 package's colors, in the ``styles_main_fixes__extra_colors`` block, by adding
 ``adminlte2/partials/_styles.html`` to your project's templates:
 
-.. code:: html+django
-
-    {% extends "adminlte2/partials/_styles.html" %}
-    {% load static %}
-
-    {% block styles_main_fixes__extra_colors %}
-      {{ block.super }}
-      <link rel="stylesheet" href="{% static 'css/colors/brand.css' %}">
-    {% endblock styles_main_fixes__extra_colors %}
+.. literalinclude:: ../screenshots/templates/brand_color/adminlte2/partials/_styles.html
+    :language: html+django
 
 
 Other classes

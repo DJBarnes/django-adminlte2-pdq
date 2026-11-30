@@ -1,0 +1,21 @@
+{% extends "adminlte2/base.html" %}
+{% block title %}Colors{% endblock title %}
+{% block content %}
+  <div class="row">
+    {% for color in colors %}
+      <div class="col-xs-4">
+        <div class="box box-solid box-{{ color }}">
+          <div class="box-header with-border"><h3 class="box-title">box-{{ color }}</h3></div>
+          <div class="box-body">
+            <p>
+              <button type="button" class="btn btn-{{ color }}">btn-{{ color }}</button>
+              <span class="label label-{{ color }}">label-{{ color }}</span>
+            </p>
+            <p class="text-{{ color }}"><strong>text-{{ color }}</strong></p>
+            <div class="callout callout-{{ color }}" style="margin-bottom: 0;">callout-{{ color }}</div>
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{% endblock content %}

@@ -1,0 +1,7 @@
+{% extends "adminlte2/partials/_styles.html" %}
+{% load static %}
+
+{% block styles_main_fixes__extra_colors %}
+  {{ block.super }}
+  <link rel="stylesheet" href="{% static 'css/colors/brand.css' %}">
+{% endblock styles_main_fixes__extra_colors %}
