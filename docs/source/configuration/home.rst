@@ -190,6 +190,16 @@ The messages come from the
 `Django messages framework <https://docs.djangoproject.com/en/dev/ref/contrib/messages/>`_,
 and show at the top of every page.
 
+The same messages, by default:
+
+.. image:: ../../img/configuration/django-adminlte2-pdq-messages-separate.webp
+    :alt: Seven messages, each in its own alert, in the order they were added
+
+And with ``ADMINLTE2_GROUP_MESSAGES = True``:
+
+.. image:: ../../img/configuration/django-adminlte2-pdq-messages-grouped.webp
+    :alt: The same messages in four alerts, one per level, with the errors first
+
 .. note::
 
     A project that overrides a ``message_*`` block of

@@ -1,9 +1,10 @@
 """
-Takes the screenshots for docs/source/templates/templates.rst, and saves them in docs/img/template/.
+Takes the docs screenshots that show examples: the ones for docs/source/templates/templates.rst, saved in
+docs/img/template/, and the ones for the settings in docs/source/configuration/, saved in docs/img/configuration/.
 
-Each example in the docs is a template under docs/screenshots/templates/<example>/, which the docs include as is.
-For each screenshot, the test project renders a page with that example's folder first in the template folders, in
-Firefox (with Selenium).
+Each templates example in the docs is a template under docs/screenshots/templates/<example>/, which the docs include
+as is. For each screenshot, the test project renders a page with that example's folder first in the template folders,
+in Firefox (with Selenium).
 
 Run it from the repository root, with the dev packages installed:
 
@@ -41,8 +42,10 @@ from selenium.webdriver.firefox.service import Service
 # Module Variables.
 SCREENSHOTS_DIR = Path(__file__).resolve().parent
 REPOSITORY_DIR = SCREENSHOTS_DIR.parent.parent
-OUTPUT_DIR = REPOSITORY_DIR / "docs" / "img" / "template"
+IMAGE_DIR = REPOSITORY_DIR / "docs" / "img"
 FILE_PREFIX = "django-adminlte2-pdq-"
+# The date the page assets example's script shows, so its screenshot is the same on every run.
+REPORT_DATE = "2026-11-25T12:00:00Z"
 
 
 def screenshot_email():
@@ -65,7 +68,7 @@ def templates_with(example):
 
 @override_settings(ROOT_URLCONF="docs.screenshots.urls", STATICFILES_DIRS=[str(SCREENSHOTS_DIR / "static")])
 class TemplateScreenshots(StaticLiveServerTestCase):
-    """Screenshots for the templates docs, each before and after an example's change."""
+    """Screenshots for the docs examples, each before and after an example's change."""
 
     @classmethod
     def setUpClass(cls):
@@ -108,21 +111,47 @@ class TemplateScreenshots(StaticLiveServerTestCase):
             self.driver.get(self.live_server_url + path)
             self.driver.execute_script("return document.fonts.ready")
             # Keep the screenshots the same on every run: turn off CSS transitions, so none is caught halfway, and
-            # unfocus the field that has autofocus, so neither its focus color nor its blinking cursor shows.
+            # unfocus the field that has autofocus, so neither its focus color nor its blinking cursor shows. Firefox
+            # can focus it a frame after the page loads, so wait two frames first.
             self.driver.execute_script(
                 "const style = document.createElement('style');"
                 "style.textContent = '*, *::before, *::after { transition: none !important; }';"
                 "document.head.appendChild(style);"
-                "document.activeElement.blur();"
+                "return new Promise(done => requestAnimationFrame(() => requestAnimationFrame(() => {"
+                "  document.activeElement.blur();"
+                "  done();"
+                "})));"
             )
             self.driver.execute_script(
                 "return Promise.all([...document.images].map("
                 "image => image.complete || new Promise(done => { image.onload = image.onerror = done; })))"
             )
 
-    def save(self, png, name):
-        """Save a screenshot as lossless WebP, which is less than half the size of the PNG."""
-        Image.open(io.BytesIO(png)).save(OUTPUT_DIR / f"{FILE_PREFIX}{name}.webp", lossless=True, quality=100, method=6)
+    def save(self, png, name, folder="template"):
+        """Save a screenshot in a folder of docs/img/, as lossless WebP, which is less than half the size of the PNG."""
+        (IMAGE_DIR / folder).mkdir(exist_ok=True)
+        Image.open(io.BytesIO(png)).save(
+            IMAGE_DIR / folder / f"{FILE_PREFIX}{name}.webp", lossless=True, quality=100, method=6
+        )
+
+    def run_report_script_on(self, date):
+        """Run the page's reports/js/ scripts again, with the browser's clock set to the date, if the page has any."""
+        self.driver.execute_script(
+            "const fixed = new Date(arguments[0]).getTime();"
+            "const RealDate = Date;"
+            "window.Date = class extends RealDate {"
+            "  constructor(...args) { super(...(args.length ? args : [fixed])); }"
+            "  static now() { return fixed; }"
+            "};"
+            "return Promise.all([...document.querySelectorAll('script[src*=\"/reports/js/\"]')].map(old => {"
+            "  const script = document.createElement('script');"
+            "  script.src = old.src;"
+            "  const loaded = new Promise(done => { script.onload = script.onerror = done; });"
+            "  document.body.appendChild(script);"
+            "  return loaded;"
+            "}))",
+            date,
+        )
 
     def test__login_page(self):
         """The login page examples."""
@@ -146,6 +175,7 @@ class TemplateScreenshots(StaticLiveServerTestCase):
         ):
             with self.subTest(example=name):
                 self.open(example, "/reports/monthly/", 1100, 560)
+                self.run_report_script_on(REPORT_DATE)
                 self.save(self.driver.get_screenshot_as_png(), name)
 
     def test__footer(self):
@@ -178,3 +208,12 @@ class TemplateScreenshots(StaticLiveServerTestCase):
                 buffer = io.BytesIO()
                 page.crop((0, 0, width, 360)).save(buffer, format="PNG")
                 self.save(buffer.getvalue(), name)
+
+    def test__messages(self):
+        """The ADMINLTE2_GROUP_MESSAGES example: the same messages, one alert each, and grouped by level."""
+        self.log_in()
+        for group, name in ((False, "messages-separate"), (True, "messages-grouped")):
+            with self.subTest(example=name), override_settings(ADMINLTE2_GROUP_MESSAGES=group):
+                self.open(None, "/messages/", 1000, 900)
+                content = self.driver.find_element(By.CSS_SELECTOR, "section.content")
+                self.save(content.screenshot_as_png, name, folder="configuration")

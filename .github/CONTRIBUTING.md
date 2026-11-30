@@ -97,7 +97,7 @@ Add project terms, such as template variable names, to the `words` list in `cspe
 
 ## Docs screenshots
 
-The screenshots on the templates docs page (`docs/img/template/`) are taken by `docs/screenshots/take_screenshots.py`. Each example's template is a file under `docs/screenshots/templates/`, which the docs include, so the code in the docs is the code in the screenshot. When you change an example, or a template that shows in the screenshots, take them again:
+The screenshots on the templates docs page (`docs/img/template/`), and the ones that show a setting (`docs/img/configuration/`), are taken by `docs/screenshots/take_screenshots.py`. Each templates example's template is a file under `docs/screenshots/templates/`, which the docs include, so the code in the docs is the code in the screenshot. When you change an example, or a template that shows in the screenshots, take them again:
 
 ```bash
 uv run pytest docs/screenshots/take_screenshots.py
