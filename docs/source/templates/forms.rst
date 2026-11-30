@@ -8,6 +8,12 @@ By default, this package renders form/formset errors the same as Django's
 default behavior. That is, forms and formsets will display an error summary
 with non-field errors at the top of the form and field errors at each field.
 
+A signup form with an error for the whole form (the passwords don't match),
+and errors on two of its fields:
+
+.. image:: ../../img/forms/django-adminlte2-pdq-errors-default.webp
+    :alt: An error summary above the page with the passwords error, and each field error below its field
+
 There are a few attributes that you can add to a form to change this behavior
 if needed. Those options are explained below.
 
@@ -90,6 +96,11 @@ Example setting on an already instantiated form.
 
     form = context['form']
     form.adminlte2_show_field_errors_in_summary = True
+
+The same form, with this attribute ``True``:
+
+.. image:: ../../img/forms/django-adminlte2-pdq-errors-all-in-summary.webp
+    :alt: The error summary lists the passwords error and both field errors, which also show below their fields
 
 
 adminlte2_use_error_summary

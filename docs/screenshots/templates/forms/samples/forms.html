@@ -1,0 +1,14 @@
+{% extends "adminlte2/base.html" %}
+{% load adminlte_tags %}
+{% block content %}
+  <div class="row">
+    {% for name, each_form in sample_forms %}
+      <div class="col-xs-6">
+        <div class="box" id="form-{{ name }}">
+          <div class="box-header with-border"><h3 class="box-title">{{ name }}</h3></div>
+          <div class="box-body">{% render_form each_form %}</div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{% endblock content %}

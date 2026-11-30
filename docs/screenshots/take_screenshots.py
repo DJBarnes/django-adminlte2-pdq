@@ -4,6 +4,8 @@ Takes the docs screenshots, in Firefox (with Selenium), and saves them in a fold
     template/       The templates page (docs/source/templates/templates.rst).
     configuration/  The settings pages (docs/source/configuration/).
     menu/           The menu examples (docs/source/menu/examples.rst), and the index page.
+    forms/          The form settings, field properties, and error summary (docs/source/configuration/form.rst,
+                    docs/source/templates/fields.rst, and docs/source/templates/forms.rst).
     admin/          The admin pages and settings (docs/source/configuration/admin.rst, docs/source/menu/admin.rst,
                     and the admin settings in docs/source/configuration/menu.rst).
     authorization/  The function view and class view tutorials (docs/source/authorization/), which share them.
@@ -179,12 +181,14 @@ class TemplateScreenshots(StaticLiveServerTestCase):
             self.assertNotIn("A server error occurred", self.driver.page_source, f"{url} failed.")
             self.assertNotIn("Not Found", self.driver.title, f"{url} wasn't found.")
             self.driver.execute_script("return document.fonts.ready")
-            # Keep the screenshots the same on every run: turn off CSS transitions, so none is caught halfway, and
-            # unfocus the field that has autofocus, so neither its focus color nor its blinking cursor shows. Firefox
-            # can focus it a frame after the page loads, so wait two frames first.
+            # Keep the screenshots the same on every run: turn off CSS transitions, so none is caught halfway, hide the
+            # text cursor, which blinks, and unfocus the field that has autofocus, so its focus color doesn't show.
+            # Firefox can focus it a frame after the page loads, so wait two frames first.
             self.driver.execute_script(
                 "const style = document.createElement('style');"
-                "style.textContent = '*, *::before, *::after { transition: none !important; }';"
+                "style.textContent = '*, *::before, *::after {"
+                "  transition: none !important; caret-color: transparent !important;"
+                "}';"
                 "document.head.appendChild(style);"
                 "return new Promise(done => requestAnimationFrame(() => requestAnimationFrame(() => {"
                 "  document.activeElement.blur();"
@@ -532,3 +536,53 @@ class TemplateScreenshots(StaticLiveServerTestCase):
                 with self.subTest(example=example), override_settings(**{**ADMIN_DEFAULTS, setting: value}):
                     self.open(None, url, 1100, 1300)
                     self.save(self.sidebar(), example, folder="admin")
+
+    def form_box(self, name):
+        """A screenshot of the box with the example form of that name."""
+        return self.driver.find_element(By.ID, f"form-{name}").screenshot_as_png
+
+    def test__forms(self):
+        """The form examples: the field properties, the date and time widgets, required fields, and the error
+        summary."""
+        self.log_in()
+        self.open("forms", "/forms/fields/", 1100, 900)
+        # The phone field shows its mask while someone types in it.
+        self.driver.find_element(By.CSS_SELECTOR, "#form-PhoneForm input").send_keys("555")
+        for form, name in (
+            ("PhoneForm", "field-phone"),
+            ("RangeForm", "field-range"),
+            ("ColorForm", "field-color"),
+            ("RangeDatalistForm", "field-range-datalist"),
+        ):
+            with self.subTest(example=name):
+                self.save(self.form_box(form), name, folder="forms")
+        for widgets, name in (
+            ({}, "widgets-native"),
+            (
+                {
+                    "ADMINLTE2_DATETIME_WIDGET": "jquery",
+                    "ADMINLTE2_DATE_WIDGET": "jquery",
+                    "ADMINLTE2_TIME_WIDGET": "jquery",
+                },
+                "widgets-jquery",
+            ),
+            ({"ADMINLTE2_DATE_WIDGET": "bootstrap"}, "widgets-date-bootstrap"),
+        ):
+            with self.subTest(example=name), override_settings(**widgets):
+                self.open("forms", "/forms/widgets/", 1100, 700)
+                self.save(self.form_box("EventForm"), name, folder="forms")
+        for required, name in (
+            ({}, "required-default"),
+            ({"ADMINLTE2_BOLD_REQUIRED_FIELDS": False}, "required-no-bold"),
+            ({"ADMINLTE2_ASTERISK_REQUIRED_FIELDS": False}, "required-no-asterisk"),
+        ):
+            with self.subTest(example=name), override_settings(**required):
+                self.open("forms", "/forms/required/", 1100, 700)
+                self.save(self.form_box("ProfileForm"), name, folder="forms")
+        for url, name in (
+            ("/forms/errors/", "errors-default"),
+            ("/forms/errors/?summary=all", "errors-all-in-summary"),
+        ):
+            with self.subTest(example=name):
+                self.open("forms", url, 1100, 900)
+                self.save(self.content().screenshot_as_png, name, folder="forms")

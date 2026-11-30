@@ -70,6 +70,10 @@ Other Changes
   custom admin menu icons. The icon examples are the admin file of the Blog
   app the screenshots use.
 
+* Documentation: screenshots of the date and time widgets, required field
+  labels, the phone, range, and color field properties, and the form error
+  summary. The field property examples are the forms the screenshots use.
+
 * ``override_settings`` works for every ``ADMINLTE2_*`` setting, in the
   package's tests and in a project's. The settings are read through
   ``adminlte2_pdq.app_settings``, which caches each value until a setting

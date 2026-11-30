@@ -108,18 +108,9 @@ Setting phone_info in a Form class
 
 **forms.py**
 
-.. code:: python
-
-    class SampleForm(forms.Form):
-        """Sample Form with phone field type"""
-        sample_phone = forms.CharField()
-
-        def __init__(self, *args, **kwargs):
-            super().__init__(*args, **kwargs)
-            self['sample_phone'].phone_info = {
-                'pattern': r'\([0-9]{3}\) [0-9]{3}-[0-9]{4}',
-                'inputmask': '(999) 999-9999'
-            }
+.. literalinclude:: ../../screenshots/examples/forms/forms.py
+    :language: python
+    :pyobject: PhoneForm
 
 Setting phone_info in a View class
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -133,6 +124,11 @@ Setting phone_info in a View class
         'pattern': r'\([0-9]{3}\) [0-9]{3}-[0-9]{4}',
         'inputmask': '(999) 999-9999'
     }
+
+The field, while someone types a phone number in it:
+
+.. image:: ../../img/forms/django-adminlte2-pdq-field-phone.webp
+    :alt: A text field showing the mask (555) ___-____ as a number is typed
 
 
 range_min_max
@@ -166,15 +162,9 @@ Setting range_min_max in a Form class
 
 **forms.py**
 
-.. code:: python
-
-    class SampleForm(forms.Form):
-        """Sample Form with range field type"""
-        sample_range = forms.CharField()
-
-        def __init__(self, *args, **kwargs):
-            super().__init__(*args, **kwargs)
-            self['sample_range'].range_min_max={'min':5, 'max':9}
+.. literalinclude:: ../../screenshots/examples/forms/forms.py
+    :language: python
+    :pyobject: RangeForm
 
 Setting range_min_max in a View class
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -185,6 +175,11 @@ Setting range_min_max in a View class
 
     form = SampleForm()
     form['sample_range'].range_min_max={'min':5, 'max':9}
+
+The field:
+
+.. image:: ../../img/forms/django-adminlte2-pdq-field-range.webp
+    :alt: A range slider
 
 is_color
 --------
@@ -207,15 +202,9 @@ Setting is_color in a Form class
 
 **forms.py**
 
-.. code:: python
-
-    class SampleForm(forms.Form):
-        """Sample Form with color field type"""
-        sample_color = forms.CharField()
-
-        def __init__(self, *args, **kwargs):
-            super().__init__(*args, **kwargs)
-            self['sample_color'].is_color = True
+.. literalinclude:: ../../screenshots/examples/forms/forms.py
+    :language: python
+    :pyobject: ColorForm
 
 Setting is_color in a View class
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -226,6 +215,11 @@ Setting is_color in a View class
 
     form = SampleForm()
     form['sample_color'].is_color = True
+
+The field, which opens the browser's color picker when clicked:
+
+.. image:: ../../img/forms/django-adminlte2-pdq-field-color.webp
+    :alt: A color swatch
 
 datalist
 --------
@@ -269,21 +263,9 @@ Setting datalist in a Form class
 
 **forms.py**
 
-.. code:: python
-
-    class SampleForm(forms.Form):
-        """Sample Form with range field type"""
-        sample_text = forms.CharField()
-
-        def __init__(self, *args, **kwargs):
-            super().__init__(*args, **kwargs)
-            self['sample_text'].datalist={
-                'name':'my_fancy_datalist',
-                'data': [
-                    'My First Option',
-                    'My Final Option',
-                ],
-            }
+.. literalinclude:: ../../screenshots/examples/forms/forms.py
+    :language: python
+    :pyobject: DatalistForm
 
 Setting datalist in a View class
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -322,19 +304,9 @@ Setting datalist and range_min_max in a Form class
 
 **forms.py**
 
-.. code:: python
-
-    class SampleForm(forms.Form):
-        """Sample Form with range field type"""
-        sample_range = forms.CharField()
-
-        def __init__(self, *args, **kwargs):
-            super().__init__(*args, **kwargs)
-            self['sample_range'].range_min_max={'min':5, 'max':9}
-            self['sample_range'].datalist={
-                'name':'my_fancy_datalist',
-                'data': [5, 7, 9],
-            }
+.. literalinclude:: ../../screenshots/examples/forms/forms.py
+    :language: python
+    :pyobject: RangeDatalistForm
 
 Setting datalist and range_min_max in a View class
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -349,3 +321,8 @@ Setting datalist and range_min_max in a View class
         'name':'my_fancy_datalist',
         'data': [5, 7, 9],
     }
+
+The field, with tick marks at 5, 7, and 9:
+
+.. image:: ../../img/forms/django-adminlte2-pdq-field-range-datalist.webp
+    :alt: A range slider with tick marks below it

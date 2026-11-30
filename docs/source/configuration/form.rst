@@ -24,6 +24,18 @@ Example::
 
     ADMINLTE2_DATETIME_WIDGET = 'jquery'
 
+A form with a date and time, a date, and a time field, with the default
+``native`` widgets:
+
+.. image:: ../../img/forms/django-adminlte2-pdq-widgets-native.webp
+    :alt: Date and time, date, and time fields with the browser's own inputs and icons
+
+With ``jquery`` for all three settings, before your JavaScript turns them into
+pickers:
+
+.. image:: ../../img/forms/django-adminlte2-pdq-widgets-jquery.webp
+    :alt: The same fields as text inputs, each with a calendar or clock icon beside it
+
 
 ADMINLTE2_DATE_WIDGET
 -------------------------
@@ -48,6 +60,12 @@ JS bootstrap-datepicker.js library or the jquery-datetimepicker.js library.
 Example::
 
     ADMINLTE2_DATE_WIDGET = 'jquery'
+
+With ``ADMINLTE2_DATE_WIDGET = 'bootstrap'``, and the other two at
+``native``:
+
+.. image:: ../../img/forms/django-adminlte2-pdq-widgets-date-bootstrap.webp
+    :alt: The date field as a text input with a calendar icon, between two native inputs
 
 
 ADMINLTE2_TIME_WIDGET
@@ -87,6 +105,15 @@ Example::
 
     ADMINLTE2_BOLD_REQUIRED_FIELDS = False
 
+A form with two required fields and an optional one, by default, and with
+``ADMINLTE2_BOLD_REQUIRED_FIELDS = False``:
+
+.. image:: ../../img/forms/django-adminlte2-pdq-required-default.webp
+    :alt: The required fields' labels in bold with an asterisk, and the optional one plain
+
+.. image:: ../../img/forms/django-adminlte2-pdq-required-no-bold.webp
+    :alt: The required fields' labels with an asterisk only
+
 ADMINLTE2_ASTERISK_REQUIRED_FIELDS
 ----------------------------------
 
@@ -100,3 +127,8 @@ the template tags that help render out forms.
 Example::
 
     ADMINLTE2_ASTERISK_REQUIRED_FIELDS = False
+
+With ``ADMINLTE2_ASTERISK_REQUIRED_FIELDS = False``:
+
+.. image:: ../../img/forms/django-adminlte2-pdq-required-no-asterisk.webp
+    :alt: The required fields' labels in bold only
