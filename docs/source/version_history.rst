@@ -49,6 +49,15 @@ Other Changes
   starting, and also raises ``ImproperlyConfigured`` in a test that overrides
   settings that way.
 
+* Add sign in links for logged-out users: "Sign in" in the header, where the
+  user menu goes, and "Guest" with a "Sign in" link in the sidebar user panel,
+  which was empty. They go to ``LOGIN_URL``, with the current page as
+  ``next`` when ``ADMINLTE2_USE_LOGIN_NEXT`` is True, and are left out when
+  the project has no page at ``LOGIN_URL``. Their blocks are ``sign_in`` in
+  ``adminlte2/partials/_main_header.html`` and ``sb_sign_in`` in
+  ``adminlte2/partials/_main_sidebar.html`` (see
+  :ref:`templates/templates:The Sign In Links`).
+
 * Fix the sidebar showing links to logged-out users for views that Django's own
   ``login_required``, ``permission_required``, or ``user_passes_test``
   decorators, or Django's access mixins, protect, such as the default menu's

@@ -133,6 +133,21 @@
                       </li>
                       {# End of click-able user menu on top-right of page. #}
 
+                    {% else %}
+
+                      {# For logged-out users, a link to the login page, where the user menu goes. #}
+                      {% block sign_in %}
+                        {% get_sign_in_url as sign_in_url %}
+                        {% if sign_in_url %}
+                          <li class="sign-in">
+                            <a href="{% block sign_in_url %}{{ sign_in_url }}{% endblock sign_in_url %}">
+                              <i class="fa fa-sign-in"></i>
+                              {% block sign_in_text %}{% trans "Sign in" %}{% endblock sign_in_text %}
+                            </a>
+                          </li>
+                        {% endif %}
+                      {% endblock sign_in %}
+
                     {% endif %}
                   {% endblock header_dropdowns %}
                 {% endblock custom_menu_nav %}

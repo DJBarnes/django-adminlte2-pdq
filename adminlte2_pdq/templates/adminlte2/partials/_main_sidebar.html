@@ -1,4 +1,4 @@
-{% load adminlte_tags %}
+{% load adminlte_tags i18n %}
 {% load sidebar_menu %}
 
 
@@ -21,7 +21,18 @@
 
           {% block sb_username %}
             <div class="pull-left info">
-              <p>{% firstof request.user.get_full_name request.user.username %}</p>
+              {% if request.user.is_authenticated %}
+                <p>{% firstof request.user.get_full_name request.user.username %}</p>
+              {% else %}
+                {# For logged-out users, as AdminLte2 shows a name and a status link. #}
+                {% block sb_sign_in %}
+                  <p>{% block sb_guest_name %}{% trans "Guest" %}{% endblock sb_guest_name %}</p>
+                  {% get_sign_in_url as sign_in_url %}
+                  {% if sign_in_url %}
+                    <a href="{{ sign_in_url }}"><i class="fa fa-sign-in"></i> {% trans "Sign in" %}</a>
+                  {% endif %}
+                {% endblock sb_sign_in %}
+              {% endif %}
             </div>
             <div class="info-height-retainer"></div>
           {% endblock sb_username %}

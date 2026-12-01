@@ -9,7 +9,9 @@ import logging
 import re
 
 from django import template
-from django.urls import reverse
+from django.contrib.auth.views import redirect_to_login
+from django.shortcuts import resolve_url
+from django.urls import NoReverseMatch, Resolver404, resolve, reverse
 from adminlte2_pdq.app_settings import app_settings
 
 
@@ -270,6 +272,26 @@ def render_horizontal_formset(formset, section_heading):
 def get_login_url():
     """Get the log in URL from Django's LOGIN_URL setting."""
     return app_settings.login_url
+
+
+@register.simple_tag(takes_context=True)
+def get_sign_in_url(context):
+    """Get the URL of the sign in links that logged-out users see: Django's LOGIN_URL, with the current page as next
+    when ADMINLTE2_USE_LOGIN_NEXT is True, so signing in comes back to it.
+
+    Empty when LOGIN_URL is a route name or path that the project's URLs don't have, so no link goes to a missing
+    page.
+    """
+    try:
+        login_url = resolve_url(app_settings.login_url)
+        if login_url.startswith("/"):
+            resolve(login_url.split("?")[0])
+    except (NoReverseMatch, Resolver404):
+        return ""
+    request = context.get("request")
+    if not app_settings.USE_LOGIN_NEXT or request is None:
+        return login_url
+    return redirect_to_login(request.get_full_path(), login_url).url
 
 
 @register.simple_tag()

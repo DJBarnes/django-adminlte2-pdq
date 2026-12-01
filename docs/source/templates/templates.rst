@@ -294,6 +294,35 @@ Its blocks are in ``adminlte2/partials/_main_sidebar.html``. An empty
     :alt: The sidebar without the user panel
 
 
+The Sign In Links
+-----------------
+
+Logged-out users see a link to the login page in the header, where the user
+menu goes, and in the sidebar user panel, under the name "Guest".
+
+The links go to Django's ``LOGIN_URL``, with the current page as ``next``
+when :ref:`configuration/authorization:ADMINLTE2_USE_LOGIN_NEXT` is True, so
+signing in comes back to the page. They're left out when the project has no
+page at ``LOGIN_URL``.
+
+The header link is the ``sign_in`` block of
+``adminlte2/partials/_main_header.html``, with ``sign_in_url`` and
+``sign_in_text`` blocks inside it. The sidebar's name and link are the
+``sb_sign_in`` block of ``adminlte2/partials/_main_sidebar.html``, with an
+``sb_guest_name`` block inside it. This example changes the header link's
+text, and removes the sidebar's name and link:
+
+**adminlte2/partials/_main_header.html**
+
+.. literalinclude:: ../../screenshots/templates/sign_in/adminlte2/partials/_main_header.html
+    :language: html+django
+
+**adminlte2/partials/_main_sidebar.html**
+
+.. literalinclude:: ../../screenshots/templates/sign_in/adminlte2/partials/_main_sidebar.html
+    :language: html+django
+
+
 All Templates and Blocks
 ========================
 
