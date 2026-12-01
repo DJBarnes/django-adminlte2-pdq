@@ -1,0 +1,31 @@
+{% extends "adminlte2/samples/base.html" %}
+
+
+{% block sample_decorator %}permission_required_one{% endblock sample_decorator %}
+{% block sample_mixin %}PermissionRequiredMixin with permission_required_one{% endblock sample_mixin %}
+
+{% block sample_summary %}
+  This page requires at least one of the listed permissions: auth.add_permission, auth.change_permission, or
+  auth.delete_permission. Its link in the sidebar shows only to users who have one. A logged-in user without any is
+  sent to the home page, and anyone else to the login page.
+{% endblock sample_summary %}
+
+{% block sample_policies %}
+  For every policy.
+{% endblock sample_policies %}
+
+{% block sample_function_code %}from adminlte2_pdq.decorators import permission_required_one
+
+
+@permission_required_one(["auth.add_permission", "auth.change_permission", "auth.delete_permission"])
+def sample_decorator_permission_required_one(request):
+    return render(request, "permission_required_one.html")
+{% endblock sample_function_code %}
+
+{% block sample_class_code %}from adminlte2_pdq.mixins import PermissionRequiredMixin
+
+
+class SampleMixinPermissionRequiredOneView(PermissionRequiredMixin, TemplateView):
+    permission_required_one = ["auth.add_permission", "auth.change_permission", "auth.delete_permission"]
+    template_name = "permission_required_one.html"
+{% endblock sample_class_code %}

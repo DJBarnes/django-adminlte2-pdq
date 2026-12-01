@@ -1,0 +1,30 @@
+{% extends "adminlte2/samples/base.html" %}
+
+
+{% block sample_decorator %}allow_anonymous_access{% endblock sample_decorator %}
+{% block sample_mixin %}AllowAnonymousAccessMixin{% endblock sample_mixin %}
+
+{% block sample_summary %}
+  Anyone can open this page, logged in or not, without any permissions, and its link in the sidebar shows to
+  everyone.
+{% endblock sample_summary %}
+
+{% block sample_policies %}
+  For the login required and strict policies, where pages require login unless they say otherwise. Under the loose
+  policy every page is already open to everyone, so this isn't allowed there, and this page isn't available.
+{% endblock sample_policies %}
+
+{% block sample_function_code %}from adminlte2_pdq.decorators import allow_anonymous_access
+
+
+@allow_anonymous_access
+def sample_decorator_allow_anonymous_access(request):
+    return render(request, "allow_anonymous_access.html")
+{% endblock sample_function_code %}
+
+{% block sample_class_code %}from adminlte2_pdq.mixins import AllowAnonymousAccessMixin
+
+
+class SampleMixinAllowAnonymousAccessView(AllowAnonymousAccessMixin, TemplateView):
+    template_name = "allow_anonymous_access.html"
+{% endblock sample_class_code %}

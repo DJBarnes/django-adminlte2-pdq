@@ -7,10 +7,6 @@ import logging
 from django.shortcuts import render
 
 # Internal Imports.
-from adminlte2_pdq.decorators import (
-    permission_required,
-    permission_required_one,
-)
 from adminlte2_pdq.forms import SampleForm, SampleFormset
 
 
@@ -64,13 +60,11 @@ def sample_form(request):
     )
 
 
-@permission_required(["auth.add_group", "auth.change_group", "auth.delete_group"])
 def sample1(request):
     """Show default sample1 page"""
     return render(request, "adminlte2/sample1.html", {})
 
 
-@permission_required_one(["auth.add_permission", "auth.change_permission", "auth.delete_permission"])
 def sample2(request):
     """Show default sample2 page"""
     return render(request, "adminlte2/sample2.html", {})

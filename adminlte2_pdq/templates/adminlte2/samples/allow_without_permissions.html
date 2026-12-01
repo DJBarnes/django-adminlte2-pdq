@@ -1,0 +1,30 @@
+{% extends "adminlte2/samples/base.html" %}
+
+
+{% block sample_decorator %}allow_without_permissions{% endblock sample_decorator %}
+{% block sample_mixin %}AllowWithoutPermissionsMixin{% endblock sample_mixin %}
+
+{% block sample_summary %}
+  Every logged-in user can open this page, without any permissions, and its link in the sidebar shows to logged-in
+  users. Anyone else is sent to the login page.
+{% endblock sample_summary %}
+
+{% block sample_policies %}
+  For the strict policy, where pages require permissions unless they say otherwise. Under the loose and login
+  required policies pages don't require permissions, so this isn't allowed there, and this page isn't available.
+{% endblock sample_policies %}
+
+{% block sample_function_code %}from adminlte2_pdq.decorators import allow_without_permissions
+
+
+@allow_without_permissions
+def sample_decorator_allow_without_permissions(request):
+    return render(request, "allow_without_permissions.html")
+{% endblock sample_function_code %}
+
+{% block sample_class_code %}from adminlte2_pdq.mixins import AllowWithoutPermissionsMixin
+
+
+class SampleMixinAllowWithoutPermissionsView(AllowWithoutPermissionsMixin, TemplateView):
+    template_name = "allow_without_permissions.html"
+{% endblock sample_class_code %}

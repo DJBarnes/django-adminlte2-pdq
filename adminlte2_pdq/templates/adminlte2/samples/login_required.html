@@ -1,0 +1,30 @@
+{% extends "adminlte2/samples/base.html" %}
+
+
+{% block sample_decorator %}login_required{% endblock sample_decorator %}
+{% block sample_mixin %}LoginRequiredMixin{% endblock sample_mixin %}
+
+{% block sample_summary %}
+  This page requires login. Every logged-in user can open it, and its link in the sidebar shows only to logged-in
+  users. Anyone else is sent to the login page.
+{% endblock sample_summary %}
+
+{% block sample_policies %}
+  For the loose policy, where pages are open to everyone unless they say otherwise. Under the login required and
+  strict policies every page already requires login, so this isn't allowed there, and this page isn't available.
+{% endblock sample_policies %}
+
+{% block sample_function_code %}from adminlte2_pdq.decorators import login_required
+
+
+@login_required
+def sample_decorator_login_required(request):
+    return render(request, "login_required.html")
+{% endblock sample_function_code %}
+
+{% block sample_class_code %}from adminlte2_pdq.mixins import LoginRequiredMixin
+
+
+class SampleMixinLoginRequiredView(LoginRequiredMixin, TemplateView):
+    template_name = "login_required.html"
+{% endblock sample_class_code %}

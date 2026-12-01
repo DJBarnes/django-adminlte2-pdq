@@ -53,7 +53,7 @@ class TestLooseAuthenticationMixinsWithLogicBleed(BaseMixinTextCase):
         self.assertFalse(app_settings.login_required)
         self.assertFalse(app_settings.strict_policy)
         self.assertEqual(7, len(app_settings.login_exempt_whitelist))
-        self.assertEqual(26, len(app_settings.strict_policy_whitelist))  # 10 routes, and the package's 16 pages.
+        self.assertEqual(28, len(app_settings.strict_policy_whitelist))  # 10 routes, and the package's 18 pages.
 
     def test__bleeding_anonymous_with_permissions(self):
         """Bleeding tests for allow_anonymous_access mixin, in project "Loose" mode."""
@@ -326,7 +326,7 @@ class TestLooseAuthenticationMixinsWithLogicBleedInProduction(BaseMixinTextCase)
         self.assertFalse(app_settings.login_required)
         self.assertFalse(app_settings.strict_policy)
         self.assertEqual(7, len(app_settings.login_exempt_whitelist))
-        self.assertEqual(26, len(app_settings.strict_policy_whitelist))  # 10 routes, and the package's 16 pages.
+        self.assertEqual(28, len(app_settings.strict_policy_whitelist))  # 10 routes, and the package's 18 pages.
 
     def test__bleeding_one_permission_missing_permissions__in_production(self):
         """A permission mixin without permissions, in production: the error is logged, and users get

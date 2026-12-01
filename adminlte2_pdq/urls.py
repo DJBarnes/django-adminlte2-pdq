@@ -25,6 +25,74 @@ urlpatterns = [
     path("sample_form/", views.sample_form, name="sample_form"),
     path("sample1/", views.sample1, name="sample1"),
     path("sample2/", views.sample2, name="sample2"),
+    # The decorator and mixin sample pages (see ACCESS_SAMPLE_PAGES in menu.py).
+    path(
+        "sample/",
+        include(
+            [
+                path(
+                    "decorator/login-required/",
+                    views.sample_decorator_login_required,
+                    name="sample_decorator_login_required",
+                ),
+                path(
+                    "mixin/login-required/",
+                    views.SampleMixinLoginRequiredView.as_view(),
+                    name="sample_mixin_login_required",
+                ),
+                path(
+                    "decorator/anonymous-access/",
+                    views.sample_decorator_allow_anonymous_access,
+                    name="sample_decorator_allow_anonymous_access",
+                ),
+                path(
+                    "mixin/anonymous-access/",
+                    views.SampleMixinAllowAnonymousAccessView.as_view(),
+                    name="sample_mixin_allow_anonymous_access",
+                ),
+                path(
+                    "decorator/without-permissions/",
+                    views.sample_decorator_allow_without_permissions,
+                    name="sample_decorator_allow_without_permissions",
+                ),
+                path(
+                    "mixin/without-permissions/",
+                    views.SampleMixinAllowWithoutPermissionsView.as_view(),
+                    name="sample_mixin_allow_without_permissions",
+                ),
+                path(
+                    "decorator/permission-required/",
+                    views.sample_decorator_permission_required,
+                    name="sample_decorator_permission_required",
+                ),
+                path(
+                    "mixin/permission-required/",
+                    views.SampleMixinPermissionRequiredView.as_view(),
+                    name="sample_mixin_permission_required",
+                ),
+                path(
+                    "decorator/permission-required-one/",
+                    views.sample_decorator_permission_required_one,
+                    name="sample_decorator_permission_required_one",
+                ),
+                path(
+                    "mixin/permission-required-one/",
+                    views.SampleMixinPermissionRequiredOneView.as_view(),
+                    name="sample_mixin_permission_required_one",
+                ),
+                path(
+                    "decorator/both-permission-checks/",
+                    views.sample_decorator_both_permission_checks,
+                    name="sample_decorator_both_permission_checks",
+                ),
+                path(
+                    "mixin/both-permission-checks/",
+                    views.SampleMixinBothPermissionChecksView.as_view(),
+                    name="sample_mixin_both_permission_checks",
+                ),
+            ]
+        ),
+    ),
     # Demo CSS pages.
     path(
         "demo-css/",

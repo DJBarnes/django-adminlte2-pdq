@@ -67,15 +67,15 @@ PERMISSIONS_FROM_NODE = {
         {"one_of_permissions": ["add_sample2"], "node_requires_permissions": True},
     ),
     "one_of_permissions from the view": (
-        {"route": "adminlte2_pdq:sample2"},
+        {"route": "adminlte2_pdq:sample_decorator_permission_required_one"},
         {"login_required": True, "one_of_permissions": SAMPLE2_PERMISSIONS},
     ),
     "one_of_permissions from the view, by url": (
-        {"route": "#", "url": "/sample2/"},
+        {"route": "#", "url": "/sample/decorator/permission-required-one/"},
         {"login_required": True, "one_of_permissions": SAMPLE2_PERMISSIONS},
     ),
     "one_of_permissions on the node and the view": (
-        {"route": "adminlte2_pdq:sample2", "one_of_permissions": []},
+        {"route": "adminlte2_pdq:sample_decorator_permission_required_one", "one_of_permissions": []},
         {"login_required": True},
     ),
     "one_of_permissions on a node with an external url": (
@@ -92,15 +92,15 @@ PERMISSIONS_FROM_NODE = {
         {"full_permissions": ["add_sample1"], "node_requires_permissions": True},
     ),
     "permissions from the view": (
-        {"route": "adminlte2_pdq:sample1"},
+        {"route": "adminlte2_pdq:sample_decorator_permission_required"},
         {"login_required": True, "full_permissions": SAMPLE1_PERMISSIONS},
     ),
     "permissions from the view, by url": (
-        {"route": "#", "url": "/sample1/"},
+        {"route": "#", "url": "/sample/decorator/permission-required/"},
         {"login_required": True, "full_permissions": SAMPLE1_PERMISSIONS},
     ),
     "permissions on the node and the view": (
-        {"route": "adminlte2_pdq:sample1", "permissions": []},
+        {"route": "adminlte2_pdq:sample_decorator_permission_required", "permissions": []},
         {"login_required": True},
     ),
     "permissions from stacked view decorators": (
@@ -126,13 +126,48 @@ CONFLICTING_SETTINGS = {
 
 # Each node's settings, the exact and fuzzy whitelists, and whether the node is whitelisted.
 WHITELISTED_NODES = {
-    "route in the whitelist": ({"route": "adminlte2_pdq:sample2"}, ["adminlte2_pdq:sample2"], (), True),
-    "route not in the whitelist": ({"route": "adminlte2_pdq:sample2"}, ["adminlte2_pdq:sample1"], (), False),
-    "path in the whitelist": ({"route": "adminlte2_pdq:sample2"}, ["/sample2/"], (), True),
-    "url name in the whitelist": ({"route": "adminlte2_pdq:sample2"}, ["sample2"], (), True),
-    "url set on the node": ({"route": "#", "url": "/sample2/"}, ["adminlte2_pdq:sample2"], (), True),
-    "path starts with a fuzzy entry": ({"route": "adminlte2_pdq:sample2"}, [], ("/sample2",), True),
-    "path doesn't start with a fuzzy entry": ({"route": "adminlte2_pdq:sample2"}, [], ("/sample1",), False),
+    "route in the whitelist": (
+        {"route": "adminlte2_pdq:sample_decorator_permission_required_one"},
+        ["adminlte2_pdq:sample_decorator_permission_required_one"],
+        (),
+        True,
+    ),
+    "route not in the whitelist": (
+        {"route": "adminlte2_pdq:sample_decorator_permission_required_one"},
+        ["adminlte2_pdq:sample_decorator_permission_required"],
+        (),
+        False,
+    ),
+    "path in the whitelist": (
+        {"route": "adminlte2_pdq:sample_decorator_permission_required_one"},
+        ["/sample/decorator/permission-required-one/"],
+        (),
+        True,
+    ),
+    "url name in the whitelist": (
+        {"route": "adminlte2_pdq:sample_decorator_permission_required_one"},
+        ["sample_decorator_permission_required_one"],
+        (),
+        True,
+    ),
+    "url set on the node": (
+        {"route": "#", "url": "/sample/decorator/permission-required-one/"},
+        ["adminlte2_pdq:sample_decorator_permission_required_one"],
+        (),
+        True,
+    ),
+    "path starts with a fuzzy entry": (
+        {"route": "adminlte2_pdq:sample_decorator_permission_required_one"},
+        [],
+        ("/sample/decorator/permission-required-one",),
+        True,
+    ),
+    "path doesn't start with a fuzzy entry": (
+        {"route": "adminlte2_pdq:sample_decorator_permission_required_one"},
+        [],
+        ("/sample/mixin",),
+        False,
+    ),
     "hash route in the whitelist": ({"route": "#"}, ["#"], (), True),
     "hash route": ({"route": "#"}, [], ("/",), False),
     "external url": ({"route": "#", "url": EXTERNAL_URL}, [EXTERNAL_URL], ("https://",), False),
@@ -170,7 +205,11 @@ def nest(node, depth):
 
 def sample2_node():
     """A node for the sample2 view, which requires one of the add, change, or delete permission permissions."""
-    return {"route": "adminlte2_pdq:sample2", "text": "Sample2", "icon": "fa fa-building"}
+    return {
+        "route": "adminlte2_pdq:sample_decorator_permission_required_one",
+        "text": "Sample2",
+        "icon": "fa fa-building",
+    }
 
 
 class SidebarMenuHelpersTestCase(SidebarMenuBaseTestCase):
@@ -255,8 +294,14 @@ class SidebarMenuHelpersTestCase(SidebarMenuBaseTestCase):
     def test__ensure_node_has_url_property(self):
         """The node's url is kept if set, otherwise built from its route."""
         urls = {
-            "url already set": ({"route": "adminlte2_pdq:sample2", "url": "/foobar/"}, "/foobar/"),
-            "url from the route": ({"route": "adminlte2_pdq:sample2"}, "/sample2/"),
+            "url already set": (
+                {"route": "adminlte2_pdq:sample_decorator_permission_required_one", "url": "/foobar/"},
+                "/foobar/",
+            ),
+            "url from the route": (
+                {"route": "adminlte2_pdq:sample_decorator_permission_required_one"},
+                "/sample/decorator/permission-required-one/",
+            ),
             "hash route": ({"route": "#"}, "#"),
         }
         for name, (settings, expected_url) in urls.items():
@@ -349,14 +394,17 @@ class SidebarMenuHelpersTestCase(SidebarMenuBaseTestCase):
 
     def test__check_for_node_that_matches_request_path__no_nodes(self):
         """An empty node list has no match."""
-        request = RequestFactory().get("/sample2/")
+        request = RequestFactory().get("/sample/decorator/permission-required-one/")
 
         self.assertFalse(sidebar_menu.check_for_node_that_matches_request_path(request, []))
 
     def test__check_for_node_that_matches_request_path(self):
         """A node at any depth of the menu tree matches the request path of its url."""
         for depth in (1, 2, 3):
-            for path, expected in (("/sample2/", True), ("/sample1/", False)):
+            for path, expected in (
+                ("/sample/decorator/permission-required-one/", True),
+                ("/sample/decorator/permission-required/", False),
+            ):
                 with self.subTest(depth=depth, path=path):
                     request = RequestFactory().get(path)
                     nodes = nest(sample2_node(), depth)
@@ -367,14 +415,19 @@ class SidebarMenuHelpersTestCase(SidebarMenuBaseTestCase):
         """A node matches the same way it is highlighted, so a link to "/" doesn't match every page."""
         home = {"url": "/", "text": "Home", "icon": "fa fa-home"}
         exact_sample2 = {**sample2_node(), "active_requires_exact_url_match": True}
-        linked_tree = {"route": "adminlte2_pdq:sample2", "text": "Tree", "icon": "fa fa-leaf", "nodes": [home]}
+        linked_tree = {
+            "route": "adminlte2_pdq:sample_decorator_permission_required_one",
+            "text": "Tree",
+            "icon": "fa fa-leaf",
+            "nodes": [home],
+        }
 
         for name, (path, nodes, expected) in {
-            "home, on another page": ("/sample2/", [home], False),
+            "home, on another page": ("/sample/decorator/permission-required-one/", [home], False),
             "home, on the home page": ("/", [home], True),
             "exact required, on a sub page": ("/sample2/sub/", [exact_sample2], False),
-            "exact required, on the page": ("/sample2/", [exact_sample2], True),
-            "nested tree root links to the page": ("/sample2/", [linked_tree], True),
+            "exact required, on the page": ("/sample/decorator/permission-required-one/", [exact_sample2], True),
+            "nested tree root links to the page": ("/sample/decorator/permission-required-one/", [linked_tree], True),
         }.items():
             with self.subTest(name=name):
                 request = RequestFactory().get(path)

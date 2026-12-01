@@ -70,6 +70,47 @@ MENU = [
 ]
 
 
+# The sample pages for each decorator and mixin, with the policies each works under. The default menu shows each page
+# under its policies, in its Decorators or Mixins section, and the middleware handles it as a page that doesn't exist
+# under the others (see access_sample_available).
+ALL_POLICIES = ("loose", "login_required", "strict")
+ACCESS_SAMPLE_PAGES = [
+    {
+        "route": f"adminlte2_pdq:sample_{kind}_{name}",
+        "text": text,
+        "icon": icon,
+        "policies": policies,
+        "kind": kind,
+    }
+    for kind in ("decorator", "mixin")
+    for name, text, icon, policies in (
+        ("login_required", "Login Required", "fa fa-sign-in", ("loose",)),
+        ("allow_anonymous_access", "Anonymous Access", "fa fa-globe", ("login_required", "strict")),
+        ("allow_without_permissions", "Without Permissions", "fa fa-unlock", ("strict",)),
+        ("permission_required", "Permission Required", "fa fa-key", ALL_POLICIES),
+        ("permission_required_one", "Permission Required One", "fa fa-check", ALL_POLICIES),
+        ("both_permission_checks", "Both Permission Checks", "fa fa-lock", ALL_POLICIES),
+    )
+]
+
+
+def current_policy():
+    """The project's policy: "strict", "login_required", or "loose"."""
+    if app_settings.strict_policy:
+        return "strict"
+    if app_settings.login_required:
+        return "login_required"
+    return "loose"
+
+
+def access_sample_available(route):
+    """Whether a route is available under the current policy. Only the access sample pages depend on the policy."""
+    for page in ACCESS_SAMPLE_PAGES:
+        if route == page["route"]:
+            return current_policy() in page["policies"]
+    return True
+
+
 # Used only on the demo-css pages.
 # The demo views add the default menu's Profile and Samples sections when their routes are registered.
 CSS_MENU = [
@@ -182,8 +223,17 @@ def _with_home_route(menu):
 
 
 def get_default_menu():
-    """The default sidebar menu, used when the project doesn't set ADMINLTE2_MENU."""
-    return _with_home_route(MENU)
+    """The default sidebar menu, used when the project doesn't set ADMINLTE2_MENU. After its Samples section are the
+    Decorators and Mixins sections, with the sample pages for the current policy."""
+    menu = _with_home_route(MENU)
+    for kind, section_text in (("decorator", "Decorators"), ("mixin", "Mixins")):
+        nodes = [
+            {key: page[key] for key in ("route", "text", "icon")}
+            for page in ACCESS_SAMPLE_PAGES
+            if page["kind"] == kind and access_sample_available(page["route"])
+        ]
+        menu.append({"text": section_text, "nodes": nodes})
+    return menu
 
 
 def get_css_menu():

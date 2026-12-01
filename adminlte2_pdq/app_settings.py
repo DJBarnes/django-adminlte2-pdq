@@ -57,6 +57,8 @@ def _copy(value):
 # A decorator can't do this: each one is an error in at least one mode, so these pages use the whitelist.
 PACKAGE_PAGE_ROUTES = [
     "adminlte2_pdq:sample_form",
+    "adminlte2_pdq:sample1",
+    "adminlte2_pdq:sample2",
     "adminlte2_pdq:demo-css",
     "adminlte2_pdq:demo-css-alerts",
     "adminlte2_pdq:demo-css-boxes-solid",

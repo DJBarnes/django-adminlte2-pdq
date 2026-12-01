@@ -23,7 +23,7 @@ class SidebarRenderTestCase(SidebarMenuBaseTestCase):
         """render_section renders the section header and its nodes."""
         self._setup_staff_user("add_permission")
 
-        request = RequestFactory().get("/sample2/")
+        request = RequestFactory().get("/sample/decorator/permission-required-one/")
         request.user = self.staff_user
 
         section = {
@@ -34,7 +34,7 @@ class SidebarRenderTestCase(SidebarMenuBaseTestCase):
                     "icon": "fa fa-leaf",
                     "nodes": [
                         {
-                            "route": "adminlte2_pdq:sample2",
+                            "route": "adminlte2_pdq:sample_decorator_permission_required_one",
                             "text": "Sample2",
                             "icon": "fa fa-building",
                         },
@@ -65,7 +65,7 @@ class SidebarRenderTestCase(SidebarMenuBaseTestCase):
         """render_nodes renders each node."""
         self._setup_staff_user("add_permission")
 
-        request = RequestFactory().get("/sample2/")
+        request = RequestFactory().get("/sample/decorator/permission-required-one/")
         request.user = self.staff_user
 
         nodes = [
@@ -74,7 +74,7 @@ class SidebarRenderTestCase(SidebarMenuBaseTestCase):
                 "icon": "fa fa-leaf",
                 "nodes": [
                     {
-                        "route": "adminlte2_pdq:sample2",
+                        "route": "adminlte2_pdq:sample_decorator_permission_required_one",
                         "text": "Sample2",
                         "icon": "fa fa-building",
                     },
@@ -102,7 +102,7 @@ class SidebarRenderTestCase(SidebarMenuBaseTestCase):
         """render_tree renders the tree and its child nodes."""
         self._setup_staff_user("add_permission")
 
-        request = RequestFactory().get("/sample2/")
+        request = RequestFactory().get("/sample/decorator/permission-required-one/")
         request.user = self.staff_user
 
         node = {
@@ -110,7 +110,7 @@ class SidebarRenderTestCase(SidebarMenuBaseTestCase):
             "icon": "fa fa-leaf",
             "nodes": [
                 {
-                    "route": "adminlte2_pdq:sample2",
+                    "route": "adminlte2_pdq:sample_decorator_permission_required_one",
                     "text": "Sample2",
                     "icon": "fa fa-building",
                 },
@@ -137,14 +137,14 @@ class SidebarRenderTestCase(SidebarMenuBaseTestCase):
         """render_tree renders a tree without an icon."""
         self._setup_staff_user("add_permission")
 
-        request = RequestFactory().get("/sample2/")
+        request = RequestFactory().get("/sample/decorator/permission-required-one/")
         request.user = self.staff_user
 
         node = {
             "text": "Sample Tree",
             "nodes": [
                 {
-                    "route": "adminlte2_pdq:sample2",
+                    "route": "adminlte2_pdq:sample_decorator_permission_required_one",
                     "text": "Sample2",
                     "icon": "fa fa-building",
                 },
@@ -173,16 +173,16 @@ class SidebarRenderTestCase(SidebarMenuBaseTestCase):
         # The user can open the sample1 root and the sample2 link.
         self._setup_staff_user(["add_permission", "add_group", "change_group", "delete_group"])
 
-        request = RequestFactory().get("/sample2/")
+        request = RequestFactory().get("/sample/decorator/permission-required-one/")
         request.user = self.staff_user
 
         node = {
-            "route": "adminlte2_pdq:sample1",
+            "route": "adminlte2_pdq:sample_decorator_permission_required",
             "text": "Sample Tree",
             "icon": "fa fa-leaf",
             "nodes": [
                 {
-                    "route": "adminlte2_pdq:sample2",
+                    "route": "adminlte2_pdq:sample_decorator_permission_required_one",
                     "text": "Sample2",
                     "icon": "fa fa-building",
                 },
@@ -204,7 +204,7 @@ class SidebarRenderTestCase(SidebarMenuBaseTestCase):
         # The root is a plain link, and the toggle is a separate element right before the menu,
         # which is the element AdminLTE's tree code toggles.
         self.assertIn('<li class="treeview treeview-split active">', rendered_template)
-        self.assertIn('<a href="/sample1/" class="node-link" >', rendered_template)
+        self.assertIn('<a href="/sample/decorator/permission-required/" class="node-link" >', rendered_template)
         self.assertIn('class="treeview-toggle"', rendered_template)
         self.assertRegex(rendered_template, r'class="treeview-toggle".*?</a> <ul class="treeview-menu"')
         self.assertNotIn("pull-right-container", rendered_template.split('class="treeview-toggle"')[0])
@@ -213,7 +213,7 @@ class SidebarRenderTestCase(SidebarMenuBaseTestCase):
         """render_tree renders no separate toggle for a tree whose root has no route."""
         self._setup_staff_user("add_permission")
 
-        request = RequestFactory().get("/sample2/")
+        request = RequestFactory().get("/sample/decorator/permission-required-one/")
         request.user = self.staff_user
 
         node = {
@@ -221,7 +221,7 @@ class SidebarRenderTestCase(SidebarMenuBaseTestCase):
             "icon": "fa fa-leaf",
             "nodes": [
                 {
-                    "route": "adminlte2_pdq:sample2",
+                    "route": "adminlte2_pdq:sample_decorator_permission_required_one",
                     "text": "Sample2",
                     "icon": "fa fa-building",
                 },
@@ -292,12 +292,18 @@ class SidebarRenderTestCase(SidebarMenuBaseTestCase):
                 {
                     "text": "Inner Tree",
                     "icon": "fa fa-tree",
-                    "nodes": [{"route": "adminlte2_pdq:sample2", "text": "Sample2", "icon": "fa fa-building"}],
+                    "nodes": [
+                        {
+                            "route": "adminlte2_pdq:sample_decorator_permission_required_one",
+                            "text": "Sample2",
+                            "icon": "fa fa-building",
+                        }
+                    ],
                 },
             ],
         }
 
-        rendered_template = self._render_tree(node, "/sample2/")
+        rendered_template = self._render_tree(node, "/sample/decorator/permission-required-one/")
 
         self.assertEqual(2, rendered_template.count('<li class="treeview active">'))
         self.assertEqual(2, rendered_template.count('<ul class="treeview-menu" style="display: block;">'))
@@ -311,7 +317,12 @@ class SidebarRenderTestCase(SidebarMenuBaseTestCase):
             {"route": "#", "text": "Section A", "url": "#section-a"},
             {"route": "#", "text": "Section B", "url": "#section-b"},
         ]
-        tree = {"route": "adminlte2_pdq:sample2", "text": "My Page", "icon": "fa fa-file", "nodes": anchor_links}
+        tree = {
+            "route": "adminlte2_pdq:sample_decorator_permission_required_one",
+            "text": "My Page",
+            "icon": "fa fa-file",
+            "nodes": anchor_links,
+        }
         tree_without_page = {"text": "No Page", "icon": "fa fa-file", "nodes": [dict(link) for link in anchor_links]}
 
         # The sample2 page needs one of the add, change, or delete permission permissions.
@@ -340,15 +351,16 @@ class SidebarRenderTestCase(SidebarMenuBaseTestCase):
         # The sample2 root needs one of the add, change, or delete permission permissions, and the link inside the tree
         # needs auth.add_foo or auth.change_foo.
         tree = {
-            "route": "adminlte2_pdq:sample2",
+            "route": "adminlte2_pdq:sample_decorator_permission_required_one",
             "text": "My Tree",
             "icon": "fa fa-folder",
             "nodes": [
                 {"route": "adminlte2_pdq_tests:function-one-permission-required", "text": "Foo", "icon": "fa fa-file"}
             ],
         }
-        tree_link = '<a href="/sample2/" class="node-link" > <i class="fa fa-folder"></i> <span class="treeview-text"'
-        plain_link = '<a href="/sample2/" class="node-link" > <i class="fa fa-folder"></i> <span class="node-link-text"'
+        link = '<a href="/sample/decorator/permission-required-one/" class="node-link" > <i class="fa fa-folder"></i> '
+        tree_link = link + '<span class="treeview-text"'
+        plain_link = link + '<span class="node-link-text"'
         toggle_root = '<a href="#" class="node-link" > <i class="fa fa-folder"></i> <span class="treeview-text"'
 
         for permissions, expected in {
@@ -380,7 +392,7 @@ class SidebarRenderTestCase(SidebarMenuBaseTestCase):
             "icon": "fa fa-leaf",
             "nodes": [
                 {
-                    "route": "adminlte2_pdq:sample2",
+                    "route": "adminlte2_pdq:sample_decorator_permission_required_one",
                     "text": "Inner Tree",
                     "icon": "fa fa-folder",
                     "nodes": [
@@ -405,7 +417,7 @@ class SidebarRenderTestCase(SidebarMenuBaseTestCase):
         """render_tree renders a nested tree without a route."""
         self._setup_staff_user("add_permission")
 
-        request = RequestFactory().get("/sample2/")
+        request = RequestFactory().get("/sample/decorator/permission-required-one/")
         request.user = self.staff_user
 
         node = {
@@ -417,7 +429,7 @@ class SidebarRenderTestCase(SidebarMenuBaseTestCase):
                     "icon": "fa fa-tree",
                     "nodes": [
                         {
-                            "route": "adminlte2_pdq:sample2",
+                            "route": "adminlte2_pdq:sample_decorator_permission_required_one",
                             "text": "Sample2",
                             "icon": "fa fa-building",
                         },
@@ -449,7 +461,7 @@ class SidebarRenderTestCase(SidebarMenuBaseTestCase):
         request = RequestFactory().get("/some/path/")
 
         node = {
-            "route": "adminlte2_pdq:sample2",
+            "route": "adminlte2_pdq:sample_decorator_permission_required_one",
             "text": "Sample2",
             "icon": "fa fa-building",
         }
@@ -476,7 +488,7 @@ class SidebarRenderTestCase(SidebarMenuBaseTestCase):
         request = RequestFactory().get("/some/path/")
 
         node = {
-            "route": "adminlte2_pdq:sample2",
+            "route": "adminlte2_pdq:sample_decorator_permission_required_one",
             "text": "Sample2",
         }
 
@@ -502,7 +514,7 @@ class SidebarRenderTestCase(SidebarMenuBaseTestCase):
         request = RequestFactory().get("/some/path/")
 
         node = {
-            "route": "adminlte2_pdq:sample2",
+            "route": "adminlte2_pdq:sample_decorator_permission_required_one",
             "text": "Sample2",
             "hook": "tests.django_adminlte2_pdq.django_test_project.utils.valid_string_hook_function",
             "hook_args": ["foo"],
@@ -531,7 +543,7 @@ class SidebarRenderTestCase(SidebarMenuBaseTestCase):
         request = RequestFactory().get("/some/path/")
 
         node = {
-            "route": "adminlte2_pdq:sample2",
+            "route": "adminlte2_pdq:sample_decorator_permission_required_one",
             "text": "Sample2",
             "hook": "tests.django_adminlte2_pdq.django_test_project.utils.valid_tuple_hook_function",
             "hook_args": ["foo"],
@@ -567,7 +579,7 @@ class SidebarRenderTestCase(SidebarMenuBaseTestCase):
             ]
         )
 
-        request = RequestFactory().get("/sample2/")
+        request = RequestFactory().get("/sample/decorator/permission-required-one/")
         request.user = self.staff_user
 
         menu = [
@@ -579,7 +591,7 @@ class SidebarRenderTestCase(SidebarMenuBaseTestCase):
                         "icon": "fa fa-leaf",
                         "nodes": [
                             {
-                                "route": "adminlte2_pdq:sample2",
+                                "route": "adminlte2_pdq:sample_decorator_permission_required_one",
                                 "text": "Sample2",
                                 "icon": "fa fa-building",
                             },
@@ -623,7 +635,7 @@ class SidebarRenderTestCase(SidebarMenuBaseTestCase):
             ]
         )
 
-        request = RequestFactory().get("/sample2/")
+        request = RequestFactory().get("/sample/decorator/permission-required-one/")
         request.user = self.staff_user
 
         menu = [
@@ -635,7 +647,7 @@ class SidebarRenderTestCase(SidebarMenuBaseTestCase):
                         "icon": "fa fa-leaf",
                         "nodes": [
                             {
-                                "route": "adminlte2_pdq:sample2",
+                                "route": "adminlte2_pdq:sample_decorator_permission_required_one",
                                 "text": "Sample2",
                                 "icon": "fa fa-building",
                             },
@@ -680,7 +692,7 @@ class SidebarRenderTestCase(SidebarMenuBaseTestCase):
             ]
         )
 
-        request = RequestFactory().get("/sample2/")
+        request = RequestFactory().get("/sample/decorator/permission-required-one/")
         request.user = self.staff_user
 
         menu = [
@@ -692,7 +704,7 @@ class SidebarRenderTestCase(SidebarMenuBaseTestCase):
                         "icon": "fa fa-leaf",
                         "nodes": [
                             {
-                                "route": "adminlte2_pdq:sample2",
+                                "route": "adminlte2_pdq:sample_decorator_permission_required_one",
                                 "text": "Sample2",
                                 "icon": "fa fa-building",
                             },
@@ -707,7 +719,7 @@ class SidebarRenderTestCase(SidebarMenuBaseTestCase):
                 "text": "First",
                 "nodes": [
                     {
-                        "route": "adminlte2_pdq:sample1",
+                        "route": "adminlte2_pdq:sample_decorator_permission_required",
                         "text": "Sample1",
                         "icon": "fa fa-building",
                     }
@@ -752,7 +764,7 @@ class SidebarRenderTestCase(SidebarMenuBaseTestCase):
             ]
         )
 
-        request = RequestFactory().get("/sample2/")
+        request = RequestFactory().get("/sample/decorator/permission-required-one/")
         request.user = self.staff_user
 
         menu = [
@@ -764,7 +776,7 @@ class SidebarRenderTestCase(SidebarMenuBaseTestCase):
                         "icon": "fa fa-leaf",
                         "nodes": [
                             {
-                                "route": "adminlte2_pdq:sample2",
+                                "route": "adminlte2_pdq:sample_decorator_permission_required_one",
                                 "text": "Sample2",
                                 "icon": "fa fa-building",
                             },
@@ -779,7 +791,7 @@ class SidebarRenderTestCase(SidebarMenuBaseTestCase):
                 "text": "Last",
                 "nodes": [
                     {
-                        "route": "adminlte2_pdq:sample1",
+                        "route": "adminlte2_pdq:sample_decorator_permission_required",
                         "text": "Sample1",
                         "icon": "fa fa-building",
                     }
@@ -824,7 +836,7 @@ class SidebarRenderTestCase(SidebarMenuBaseTestCase):
             ]
         )
 
-        request = RequestFactory().get("/sample2/")
+        request = RequestFactory().get("/sample/decorator/permission-required-one/")
         request.user = self.staff_user
 
         menu = [
@@ -836,7 +848,7 @@ class SidebarRenderTestCase(SidebarMenuBaseTestCase):
                         "icon": "fa fa-leaf",
                         "nodes": [
                             {
-                                "route": "adminlte2_pdq:sample2",
+                                "route": "adminlte2_pdq:sample_decorator_permission_required_one",
                                 "text": "Sample2",
                                 "icon": "fa fa-building",
                             },
@@ -864,7 +876,7 @@ class SidebarRenderTestCase(SidebarMenuBaseTestCase):
                 "text": "Last",
                 "nodes": [
                     {
-                        "route": "adminlte2_pdq:sample1",
+                        "route": "adminlte2_pdq:sample_decorator_permission_required",
                         "text": "Sample1",
                         "icon": "fa fa-building",
                     }

@@ -14,7 +14,7 @@ from django.utils.module_loading import import_string
 
 # Internal Imports.
 from adminlte2_pdq.app_settings import app_settings
-from adminlte2_pdq.menu import get_default_menu
+from adminlte2_pdq.menu import ACCESS_SAMPLE_PAGES, get_default_menu
 from adminlte2_pdq.admin_menu import AdminMenu
 
 
@@ -920,6 +920,8 @@ def _default_routes_are_registered():
         _ = reverse("adminlte2_pdq:sample_form")
         _ = reverse("adminlte2_pdq:sample1")
         _ = reverse("adminlte2_pdq:sample2")
+        for page in ACCESS_SAMPLE_PAGES:
+            _ = reverse(page["route"])
     except NoReverseMatch:
         return False
     return True

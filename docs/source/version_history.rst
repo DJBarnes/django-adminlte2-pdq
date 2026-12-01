@@ -49,6 +49,16 @@ Other Changes
   starting, and also raises ``ImproperlyConfigured`` in a test that overrides
   settings that way.
 
+* Add a sample page for each decorator and mixin, in the default menu's new
+  Decorators and Mixins sections: login required, anonymous access, without
+  permissions, permission required, permission required one, and both
+  permission checks together. Each page shows its view's code, and which
+  policies it's for. It's in the menu only under those policies, and is
+  handled as a page that doesn't exist under the others. Sample1 and Sample2
+  no longer require permissions: like the sample form, they're open to the
+  same users as the home page under every policy. See
+  :ref:`authorization/policies:Sample Pages`.
+
 * Add sign in links for logged-out users: "Sign in" in the header, where the
   user menu goes, and "Guest" with a "Sign in" link in the sidebar user panel,
   which was empty. They go to ``LOGIN_URL``, with the current page as

@@ -211,6 +211,37 @@ Once you have determined what general policy you want to follow, use
 the corresponding section to properly set up and configure authorization.
 
 
+Sample Pages
+------------
+
+The package's sample pages show each decorator and mixin on a working page,
+with its code and which policies it's for. They're in the default menu's
+Decorators and Mixins sections, with the package's routes (see
+:doc:`../quickstart`). Each Decorators page is a function view with the
+decorator, and each Mixins page a class view with the mixin.
+
+Some decorators and mixins only work under some policies, so their pages, and
+their links, are only there under those policies. Under the others, the page is
+handled as a page that doesn't exist.
+
+=======================  ====================================  ==========================================  ======================
+Page                     Decorators page                       Mixins page                                 Policies
+=======================  ====================================  ==========================================  ======================
+Login Required           ``login_required``                    ``LoginRequiredMixin``                      Loose
+Anonymous Access         ``allow_anonymous_access``            ``AllowAnonymousAccessMixin``               Login required, strict
+Without Permissions      ``allow_without_permissions``         ``AllowWithoutPermissionsMixin``            Strict
+Permission Required      ``permission_required``               ``PermissionRequiredMixin`` with            Every policy
+                                                               ``permission_required``
+Permission Required One  ``permission_required_one``           ``PermissionRequiredMixin`` with            Every policy
+                                                               ``permission_required_one``
+Both Permission Checks   ``permission_required_one`` and       ``PermissionRequiredMixin`` with both       Every policy
+                         ``permission_required``
+=======================  ====================================  ==========================================  ======================
+
+The Sample Form, Sample1, and Sample2 pages, in the Samples section, are open
+to the same users as the home page under every policy.
+
+
 Loose Policy
 ------------
 
@@ -283,7 +314,8 @@ as the password change routes, the
 * register - As defined via the ``ADMINLTE2_REGISTER_ROUTE`` setting in
   ``settings.py``
 * home - As defined via the ``ADMINLTE2_HOME_ROUTE`` setting in ``settings.py``
-* adminlte2_pdq:sample_form, and the :doc:`../demo_css` pages
+* adminlte2_pdq:sample_form, adminlte2_pdq:sample1, adminlte2_pdq:sample2, and
+  the :doc:`../demo_css` pages
   (adminlte2_pdq:demo-css and the other adminlte2_pdq:demo-css-* routes)
 
 The permission whitelist exempts routes from the permission checks only. They

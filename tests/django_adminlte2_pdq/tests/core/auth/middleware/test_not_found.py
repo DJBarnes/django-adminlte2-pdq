@@ -114,8 +114,12 @@ class NotFound404LoginWallTestCase(MiddlewareBaseTestCase):
         self.assertEqual([], messages)
 
         # An existing page that requires login redirects the same way.
-        response, _messages = self._get("/sample1/")
-        self.assertRedirects(response, "/accounts/login/?next=%2Fsample1%2F", fetch_redirect_response=False)
+        response, _messages = self._get("/sample/decorator/permission-required/")
+        self.assertRedirects(
+            response,
+            "/accounts/login/?next=%2Fsample%2Fdecorator%2Fpermission-required%2F",
+            fetch_redirect_response=False,
+        )
 
     @override_settings(ADMINLTE2_USE_LOGIN_REQUIRED=True)
     @override_settings(ADMINLTE2_USE_STRICT_POLICY=True)

@@ -32,7 +32,7 @@ class TestStrictAuthenticationMixins(BaseMixinTextCase):
         self.assertTrue(app_settings.login_required)
         self.assertTrue(app_settings.strict_policy)
         self.assertEqual(7, len(app_settings.login_exempt_whitelist))
-        self.assertEqual(26, len(app_settings.strict_policy_whitelist))  # 10 routes, and the package's 16 pages.
+        self.assertEqual(28, len(app_settings.strict_policy_whitelist))  # 10 routes, and the package's 18 pages.
 
     @override_settings(DEBUG=False)
     @override_settings(ADMINLTE2_REDIRECT_TO_HOME_ON_403=False)
@@ -139,7 +139,7 @@ class TestStrictAuthenticationMixinsWithLogicBleed(BaseMixinTextCase):
         self.assertTrue(app_settings.login_required)
         self.assertTrue(app_settings.strict_policy)
         self.assertEqual(7, len(app_settings.login_exempt_whitelist))
-        self.assertEqual(26, len(app_settings.strict_policy_whitelist))  # 10 routes, and the package's 16 pages.
+        self.assertEqual(28, len(app_settings.strict_policy_whitelist))  # 10 routes, and the package's 18 pages.
 
     def test__bleeding_anonymous_with_permissions(self):
         """Bleeding tests for allow_anonymous_access mixin, in project "Strict" mode."""
@@ -579,7 +579,7 @@ class TestStrictAuthenticationMixinsWithLogicBleedInProduction(BaseMixinTextCase
         self.assertTrue(app_settings.login_required)
         self.assertTrue(app_settings.strict_policy)
         self.assertEqual(7, len(app_settings.login_exempt_whitelist))
-        self.assertEqual(26, len(app_settings.strict_policy_whitelist))  # 10 routes, and the package's 16 pages.
+        self.assertEqual(28, len(app_settings.strict_policy_whitelist))  # 10 routes, and the package's 18 pages.
 
     def test__bleeding_conflicting_permissions__in_production(self):
         """Bleeding tests for allow_without_permissions mixin, in project "Strict" mode in production."""

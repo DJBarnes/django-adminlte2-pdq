@@ -234,7 +234,7 @@ class WhitelistsTestCase(SimpleTestCase):
         self.assertEqual(["my_home", "my_register"], [r for r in app_settings.strict_policy_whitelist if "my_" in r])
 
     def test__package_pages(self):
-        """The package's pages are the sample form and every demo CSS page."""
+        """The package's pages are the sample form, Sample1, Sample2, and every demo CSS page."""
         demo_routes = {
             f"adminlte2_pdq:{match.url_name}"
             for _path, match in _resolved_patterns(package_urls.urlpatterns)
@@ -242,7 +242,10 @@ class WhitelistsTestCase(SimpleTestCase):
         }
 
         self.assertEqual(15, len(demo_routes))
-        self.assertEqual({"adminlte2_pdq:sample_form"} | demo_routes, set(PACKAGE_PAGE_ROUTES))
+        self.assertEqual(
+            {"adminlte2_pdq:sample_form", "adminlte2_pdq:sample1", "adminlte2_pdq:sample2"} | demo_routes,
+            set(PACKAGE_PAGE_ROUTES),
+        )
         self.assertEqual(len(PACKAGE_PAGE_ROUTES), len(set(PACKAGE_PAGE_ROUTES)))
 
 

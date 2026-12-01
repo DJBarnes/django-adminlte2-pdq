@@ -1,0 +1,33 @@
+{% extends "adminlte2/samples/base.html" %}
+
+
+{% block sample_decorator %}permission_required_one and permission_required{% endblock sample_decorator %}
+{% block sample_mixin %}PermissionRequiredMixin with both{% endblock sample_mixin %}
+
+{% block sample_summary %}
+  This page requires at least one of auth.view_group and auth.change_group, and also auth.view_user. Its link in the
+  sidebar shows only to users who pass both checks. A logged-in user who doesn't is sent to the home page, and
+  anyone else to the login page.
+{% endblock sample_summary %}
+
+{% block sample_policies %}
+  For every policy.
+{% endblock sample_policies %}
+
+{% block sample_function_code %}from adminlte2_pdq.decorators import permission_required, permission_required_one
+
+
+@permission_required_one(["auth.view_group", "auth.change_group"])
+@permission_required(["auth.view_user"])
+def sample_decorator_both_permission_checks(request):
+    return render(request, "both_permission_checks.html")
+{% endblock sample_function_code %}
+
+{% block sample_class_code %}from adminlte2_pdq.mixins import PermissionRequiredMixin
+
+
+class SampleMixinBothPermissionChecksView(PermissionRequiredMixin, TemplateView):
+    permission_required_one = ["auth.view_group", "auth.change_group"]
+    permission_required = ["auth.view_user"]
+    template_name = "both_permission_checks.html"
+{% endblock sample_class_code %}

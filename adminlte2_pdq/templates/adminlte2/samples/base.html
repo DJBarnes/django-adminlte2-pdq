@@ -1,0 +1,52 @@
+{% extends "adminlte2/base.html" %}
+{% load i18n %}
+{% comment %}
+  The layout of the decorator and mixin sample pages: what the page needs, which policies it's for, and the code of
+  its view. The view sets view_kind ("function" or "class") and sample_title. Each behavior's template fills in the
+  blocks, with the code for both kinds of view; the page shows the one for its own view.
+{% endcomment %}
+
+
+{% block breadcrumbs %}
+  <ol class="breadcrumb">
+    {% include "admin/partials/_breadcrumb_home.html" %}
+    <li>{% if view_kind == "class" %}{% trans "Mixins" %}{% else %}{% trans "Decorators" %}{% endif %}</li>
+    <li class="active">{{ sample_title }}</li>
+  </ol>
+{% endblock breadcrumbs %}
+
+
+{% block content %}
+  {% include "adminlte2/partials/_demo_links.html" %}
+  <div class="box box-primary">
+    <div class="box-header with-border">
+      <h3 class="box-title">
+        {{ sample_title }}:
+        {% if view_kind == "class" %}
+          {% block sample_mixin %}{% endblock sample_mixin %}
+        {% else %}
+          {% block sample_decorator %}{% endblock sample_decorator %}
+        {% endif %}
+      </h3>
+    </div>
+    <div class="box-body">
+      <p>{% block sample_summary %}{% endblock sample_summary %}</p>
+      <h4>{% trans "Policies" %}</h4>
+      <p>{% block sample_policies %}{% endblock sample_policies %}</p>
+      {% if view_kind == "class" %}
+        <h4>{% trans "Class view" %}</h4>
+        <pre>{% block sample_class_code %}{% endblock sample_class_code %}</pre>
+      {% else %}
+        <h4>{% trans "Function view" %}</h4>
+        <pre>{% block sample_function_code %}{% endblock sample_function_code %}</pre>
+      {% endif %}
+      <p>
+        {% blocktrans trimmed %}
+          The decorators and mixins also show or hide the page's link in the sidebar. See
+          <a href="https://django-adminlte2-pdq.readthedocs.io/en/latest/authorization/policies.html">Authorization</a>
+          in the docs.
+        {% endblocktrans %}
+      </p>
+    </div>
+  </div>
+{% endblock content %}

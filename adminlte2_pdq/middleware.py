@@ -19,6 +19,7 @@ from django.views.generic.base import RedirectView
 
 # Internal Imports.
 from adminlte2_pdq.app_settings import app_settings
+from adminlte2_pdq.menu import access_sample_available
 
 
 logger = logging.getLogger(__name__)
@@ -79,6 +80,11 @@ class AuthMiddleware:
 
         # Calculate data for decorated view, in order to determine permission logic.
         view_data = self.parse_request_data(request)
+
+        # An access sample page is only available under the policies its decorator works for. Under the others, handle
+        # it as a page that doesn't exist, instead of raising for the decorator.
+        if view_data["resolver"] is not None and not access_sample_available(view_data["fully_qualified_url_name"]):
+            view_data["resolver"] = None
 
         # Handle if an invalid url was entered.
         if view_data["resolver"] is None:

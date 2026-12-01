@@ -1,0 +1,31 @@
+{% extends "adminlte2/samples/base.html" %}
+
+
+{% block sample_decorator %}permission_required{% endblock sample_decorator %}
+{% block sample_mixin %}PermissionRequiredMixin with permission_required{% endblock sample_mixin %}
+
+{% block sample_summary %}
+  This page requires all of the listed permissions: auth.add_group, auth.change_group, and auth.delete_group. Its
+  link in the sidebar shows only to users who have them all. A logged-in user without them is sent to the home page,
+  and anyone else to the login page.
+{% endblock sample_summary %}
+
+{% block sample_policies %}
+  For every policy.
+{% endblock sample_policies %}
+
+{% block sample_function_code %}from adminlte2_pdq.decorators import permission_required
+
+
+@permission_required(["auth.add_group", "auth.change_group", "auth.delete_group"])
+def sample_decorator_permission_required(request):
+    return render(request, "permission_required.html")
+{% endblock sample_function_code %}
+
+{% block sample_class_code %}from adminlte2_pdq.mixins import PermissionRequiredMixin
+
+
+class SampleMixinPermissionRequiredView(PermissionRequiredMixin, TemplateView):
+    permission_required = ["auth.add_group", "auth.change_group", "auth.delete_group"]
+    template_name = "permission_required.html"
+{% endblock sample_class_code %}

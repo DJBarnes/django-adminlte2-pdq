@@ -8,6 +8,20 @@ from .general import (
     sample1,
     sample2,
 )
+from .samples import (
+    SampleMixinAllowAnonymousAccessView,
+    SampleMixinAllowWithoutPermissionsView,
+    SampleMixinBothPermissionChecksView,
+    SampleMixinLoginRequiredView,
+    SampleMixinPermissionRequiredOneView,
+    SampleMixinPermissionRequiredView,
+    sample_decorator_allow_anonymous_access,
+    sample_decorator_allow_without_permissions,
+    sample_decorator_both_permission_checks,
+    sample_decorator_login_required,
+    sample_decorator_permission_required,
+    sample_decorator_permission_required_one,
+)
 from .demo import (
     demo_css,
     demo_css_alerts,

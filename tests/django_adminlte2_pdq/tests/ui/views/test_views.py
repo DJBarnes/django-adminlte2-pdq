@@ -15,6 +15,7 @@ from django.urls import reverse
 # Internal Imports.
 from adminlte2_pdq import views
 from adminlte2_pdq.app_settings import PACKAGE_PAGE_ROUTES
+from adminlte2_pdq.menu import ACCESS_SAMPLE_PAGES, get_default_menu
 
 
 UserModel = get_user_model()
@@ -137,39 +138,18 @@ class ViewsTestCase(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "This is the sample form page!")
 
-    def test_sample1_view_redirects_to_login_when_not_authenticated(self):
-        """Test sample1 view redirects to login when not authenticated"""
-        response = self.client.get(reverse("adminlte2_pdq:sample1"), follow=True)
-        self.assertEqual(response.status_code, 200)
-        self.assertNotContains(response, "This is the sample1 page!")
-        self.assertContains(response, "Username")
-        self.assertContains(response, "Login")
-
-    def test_sample2_view_redirects_to_login_when_not_authenticated(self):
-        """Test sample2 view redirects to login when not authenticated"""
-        response = self.client.get(reverse("adminlte2_pdq:sample2"), follow=True)
-        self.assertEqual(response.status_code, 200)
-        self.assertNotContains(response, "This is the sample2 page!")
-        self.assertContains(response, "Username")
-        self.assertContains(response, "Login")
-
-    def test_sample1_view_redirects_to_login_when_authenticated_with_incorrect_permissions(self):
-        """Test sample1 view redirects to login when authenticated with incorrect permissions"""
-        self.client.force_login(self.test_user_no_perms)
-        response = self.client.get(reverse("adminlte2_pdq:sample1"), follow=True)
-        self.assertEqual(response.status_code, 200)
-        self.assertNotContains(response, "This is the sample1 page!")
-        self.assertContains(response, "Dashboard")
-        self.assertContains(response, "Visitors Report")
-
-    def test_sample2_view_redirects_to_login_when_authenticated_with_incorrect_permissions(self):
-        """Test sample2 view redirects to login when authenticated with incorrect permissions"""
-        self.client.force_login(self.test_user_no_perms)
-        response = self.client.get(reverse("adminlte2_pdq:sample2"), follow=True)
-        self.assertEqual(response.status_code, 200)
-        self.assertNotContains(response, "This is the sample2 page!")
-        self.assertContains(response, "Dashboard")
-        self.assertContains(response, "Visitors Report")
+    def test_sample1_and_sample2_work_for_everyone(self):
+        """In loose mode, anonymous users and users without permissions can open Sample1 and Sample2, like the home
+        page and the sample form. The decorator and mixin sample pages show the permission checks."""
+        for route, text in (("adminlte2_pdq:sample1", "sample1"), ("adminlte2_pdq:sample2", "sample2")):
+            for user in (None, self.test_user_no_perms):
+                with self.subTest(route=route, user=user.username if user else "anonymous"):
+                    self.client.logout()
+                    if user:
+                        self.client.force_login(user)
+                    response = self.client.get(reverse(route))
+                    self.assertEqual(response.status_code, 200)
+                    self.assertContains(response, f"This is the {text} page!")
 
     def test_sample_form_view_works_when_authenticated_with_no_permissions(self):
         """Test sample_form view works when authenticated with no permissions"""
@@ -415,3 +395,133 @@ class PackagePageAccessTestCase(TestCase):
                             self.assertRedirects(
                                 response, f"{reverse('login')}?next={url}", fetch_redirect_response=False
                             )
+
+
+class AccessSamplePagesTestCase(TestCase):
+    """The sample pages for each decorator and mixin: each page is available, and in the default menu, under its
+    policies, and handled as a page that doesn't exist under the others."""
+
+    # Each policy: (LOGIN_REQUIRED, STRICT_POLICY).
+    POLICIES = {"loose": (False, False), "login_required": (True, False), "strict": (True, True)}
+
+    # Each behavior: whether anonymous users can open its pages, and the permissions a user needs (None: none).
+    BEHAVIORS = {
+        "login_required": (False, None),
+        "allow_anonymous_access": (True, None),
+        "allow_without_permissions": (False, None),
+        "permission_required": (False, ["add_group", "change_group", "delete_group"]),
+        "permission_required_one": (False, ["add_permission"]),
+        "both_permission_checks": (False, ["view_user", "view_group"]),
+    }
+
+    def setUp(self):
+        self.no_permissions = UserModel.objects.create_user(username="no_permissions", password="password")
+
+    def user_with(self, codenames):
+        """A user with exactly these auth permissions, the same user for the same permissions."""
+        user, created = UserModel.objects.get_or_create(username=f"with_{'_'.join(codenames)}")
+        if created:
+            user.user_permissions.add(
+                *Permission.objects.filter(content_type__app_label="auth", codename__in=codenames)
+            )
+        return user
+
+    def get(self, policy, route, user, **extra_settings):
+        """Get the page under the policy, as the user (None for anonymous), and check there are no warnings."""
+        login_required, strict_policy = self.POLICIES[policy]
+        self.client.logout()
+        if user:
+            self.client.force_login(user)
+        with override_settings(
+            ADMINLTE2_USE_LOGIN_REQUIRED=login_required, ADMINLTE2_USE_STRICT_POLICY=strict_policy, **extra_settings
+        ), warnings.catch_warnings(record=True) as caught:
+            warnings.simplefilter("always")
+            response = self.client.get(reverse(route))
+        self.assertEqual([], [str(warning.message) for warning in caught])
+        return response
+
+    def test__every_decorator_and_mixin(self):
+        """There's a decorator page and a mixin page for each behavior."""
+        self.assertEqual(
+            sorted(f"adminlte2_pdq:sample_{kind}_{name}" for kind in ("decorator", "mixin") for name in self.BEHAVIORS),
+            sorted(page["route"] for page in ACCESS_SAMPLE_PAGES),
+        )
+
+    def test__pages(self):
+        """Under its policies, a page opens for the users its decorator or mixin allows. Anonymous users it doesn't
+        allow go to the login page, and logged-in users without the permissions go home. Under the other policies,
+        the page is handled as a missing page: the login page behind a login wall, and otherwise the home page."""
+        for page in ACCESS_SAMPLE_PAGES:
+            name = page["route"].split(":sample_", 1)[1].split("_", 1)[1]
+            anonymous_allowed, permissions = self.BEHAVIORS[name]
+            users = {"anonymous": None, "no permissions": self.no_permissions}
+            if permissions:
+                users["with permissions"] = self.user_with(permissions)
+            for policy in self.POLICIES:
+                for user_name, user in users.items():
+                    with self.subTest(policy=policy, route=page["route"], user=user_name):
+                        response = self.get(policy, page["route"], user)
+                        url = reverse(page["route"])
+                        if policy in page["policies"]:
+                            if user is None:
+                                expected = "opens" if anonymous_allowed else "login"
+                            elif permissions and user_name == "no permissions":
+                                expected = "home"
+                            else:
+                                expected = "opens"
+                        else:
+                            # A missing page: behind the login required and strict policies' login wall, anonymous
+                            # users go to the login page, and otherwise everyone goes home.
+                            expected = "login" if user is None and policy != "loose" else "home"
+
+                        if expected == "opens":
+                            self.assertEqual(response.status_code, 200)
+                            self.assertContains(response, page["text"])
+                        elif expected == "login":
+                            self.assertRedirects(
+                                response, f"{reverse('login')}?next={url}", fetch_redirect_response=False
+                            )
+                        else:
+                            self.assertRedirects(response, reverse("adminlte2_pdq:home"), fetch_redirect_response=False)
+
+    def test__unavailable_pages_without_home_redirect(self):
+        """With ADMINLTE2_REDIRECT_TO_HOME_ON_404 False, a page under another policy is a 404, as a missing page is."""
+        for policy in self.POLICIES:
+            for page in ACCESS_SAMPLE_PAGES:
+                if policy in page["policies"]:
+                    continue
+                with self.subTest(policy=policy, route=page["route"]):
+                    response = self.get(
+                        policy, page["route"], self.no_permissions, ADMINLTE2_REDIRECT_TO_HOME_ON_404=False
+                    )
+                    self.assertEqual(response.status_code, 404)
+
+    def test__default_menu(self):
+        """After the Samples section, the default menu's Decorators and Mixins sections list the pages for the
+        current policy."""
+        expected_texts = {
+            "loose": ["Login Required", "Permission Required", "Permission Required One", "Both Permission Checks"],
+            "login_required": [
+                "Anonymous Access",
+                "Permission Required",
+                "Permission Required One",
+                "Both Permission Checks",
+            ],
+            "strict": [
+                "Anonymous Access",
+                "Without Permissions",
+                "Permission Required",
+                "Permission Required One",
+                "Both Permission Checks",
+            ],
+        }
+        for policy, (login_required, strict_policy) in self.POLICIES.items():
+            with self.subTest(policy=policy), override_settings(
+                ADMINLTE2_USE_LOGIN_REQUIRED=login_required, ADMINLTE2_USE_STRICT_POLICY=strict_policy
+            ):
+                menu = get_default_menu()
+                self.assertEqual(
+                    ["Home", "Profile", "Samples", "Decorators", "Mixins"], [section["text"] for section in menu]
+                )
+                for section in menu[3:]:
+                    self.assertEqual(expected_texts[policy], [node["text"] for node in section["nodes"]])
