@@ -22,6 +22,14 @@ If you would like a link to the admin index page in the sidebar, set this
 value to ``True``. The link is added above the app entries, and is shown only
 when the user can see at least one admin app.
 
+By default, and with ``ADMINLTE2_INCLUDE_ADMIN_HOME_LINK = True``:
+
+.. image:: ../../img/admin/django-adminlte2-pdq-admin-home-link-off.webp
+    :alt: The admin sidebar with the app entries only
+
+.. image:: ../../img/admin/django-adminlte2-pdq-admin-home-link-on.webp
+    :alt: The admin sidebar with an Admin Home link above the app entries
+
 .. note::
 
     In essence, this is another admin link and as such will be treated like
@@ -45,6 +53,16 @@ By default, Django-AdminLTE2-PDQ will put the Apps on the Admin Index page
 into AdminLTE Info Boxes. Setting this to ``True`` will change that look
 to the traditional Django list view, but still within the main AdminLTE site
 styling.
+
+By default:
+
+.. image:: ../../img/admin/django-adminlte2-pdq-admin-index.webp
+    :alt: The admin index with each app's models as info boxes, each with Add and Change buttons
+
+With ``ADMINLTE2_ADMIN_INDEX_USE_APP_LIST = True``:
+
+.. image:: ../../img/admin/django-adminlte2-pdq-admin-index-app-list.webp
+    :alt: The admin index with each app's models as a list, each with Add and Change buttons
 
 .. note::
 
@@ -71,6 +89,15 @@ entries for the models in that app.
 Additionally, the entire admin sidebar section can be grouped into a single,
 larger tree, which will allow the entire admin menu section to be collapsible.
 To enable this "larger tree" behavior, set this value to ``True``.
+
+By default, and with ``ADMINLTE2_ADMIN_MENU_IN_TREE = True``, with the trees
+open:
+
+.. image:: ../../img/admin/django-adminlte2-pdq-admin-menu-in-tree-off.webp
+    :alt: The admin sidebar with a tree for each app
+
+.. image:: ../../img/admin/django-adminlte2-pdq-admin-menu-in-tree-on.webp
+    :alt: The admin sidebar with one Admin tree that holds a tree for each app
 
 :Type: ``bool``
 :Default: ``False``
@@ -126,3 +153,6 @@ Example, with the settings tab next to the recent activity tab::
         'SHOW_SETTINGS_TAB': True,
         'SHOW_EXTRA_TABS': False,
     }
+
+.. image:: ../../img/admin/django-adminlte2-pdq-admin-control-sidebar-tabs.webp
+    :alt: The control sidebar open, with tabs for recent activity and settings, showing recent actions

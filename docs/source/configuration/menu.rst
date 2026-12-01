@@ -11,6 +11,14 @@ the user is viewing a
 If you would like users to be able to see all of the main nav links regardless
 of what page they are on, set this value to ``True``.
 
+On an admin page, by default, and with this setting ``True``:
+
+.. image:: ../../img/admin/django-adminlte2-pdq-main-nav-on-admin-pages-off.webp
+    :alt: An admin page's sidebar with the admin menu only
+
+.. image:: ../../img/admin/django-adminlte2-pdq-main-nav-on-admin-pages-on.webp
+    :alt: An admin page's sidebar with the main menu above the admin menu
+
 :Type: ``bool``
 :Default: ``False``
 
@@ -32,6 +40,14 @@ regardless of what page they are on, set this value to ``True``.
 
     Only staff users and superusers see the admin section. Staff users see
     only the models they have a permission for.
+
+On a main page, by default, and with this setting ``True``:
+
+.. image:: ../../img/admin/django-adminlte2-pdq-admin-nav-on-main-pages-off.webp
+    :alt: A main page's sidebar with the main menu only
+
+.. image:: ../../img/admin/django-adminlte2-pdq-admin-nav-on-main-pages-on.webp
+    :alt: A main page's sidebar with the admin menu below the main menu
 
 :Type: ``bool``
 :Default: ``False``

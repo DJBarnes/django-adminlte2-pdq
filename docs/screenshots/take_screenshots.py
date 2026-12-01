@@ -4,6 +4,8 @@ Takes the docs screenshots, in Firefox (with Selenium), and saves them in a fold
     template/       The templates page (docs/source/templates/templates.rst).
     configuration/  The settings pages (docs/source/configuration/).
     menu/           The menu examples (docs/source/menu/examples.rst), and the index page.
+    admin/          The admin pages and settings (docs/source/configuration/admin.rst, docs/source/menu/admin.rst,
+                    and the admin settings in docs/source/configuration/menu.rst).
     authorization/  The function view and class view tutorials (docs/source/authorization/), which share them.
 
 The docs include each example's files as they are: the templates under docs/screenshots/templates/<example>/, and the
@@ -12,7 +14,9 @@ the example's templates first in the template folders, its settings, and its URL
 
 Run it from the repository root, with the dev packages installed:
 
-    uv run pytest docs/screenshots/take_screenshots.py
+    uv run pytest --ds docs.screenshots.settings docs/screenshots/take_screenshots.py
+
+The settings add the Blog app from the admin docs' examples (docs/screenshots/examples/blog/) to the test project.
 
 Environment variables:
 
@@ -38,7 +42,10 @@ from types import ModuleType
 # Third-Party Imports.
 from django.conf import settings
 from django.contrib.auth import get_user_model
+from django.contrib.admin.models import ADDITION, CHANGE, LogEntry
 from django.contrib.auth.models import Permission
+from django.contrib.contenttypes.models import ContentType
+from django.core.exceptions import ImproperlyConfigured
 from django.contrib.staticfiles.testing import StaticLiveServerTestCase
 from django.core.management import call_command
 from django.test import override_settings
@@ -64,6 +71,21 @@ AUTHORIZATION_STEPS = (
 )
 # The date the page assets example's script shows, so its screenshot is the same on every run.
 REPORT_DATE = "2026-11-25T12:00:00Z"
+
+
+if "docs.screenshots.examples.blog.apps.BlogConfig" not in settings.INSTALLED_APPS:
+    raise ImproperlyConfigured(
+        "Run the screenshots with their settings: uv run pytest --ds docs.screenshots.settings "
+        "docs/screenshots/take_screenshots.py"
+    )
+
+# The admin settings at the package's defaults. The test project turns them all on.
+ADMIN_DEFAULTS = {
+    "ADMINLTE2_ADMIN_INDEX_USE_APP_LIST": False,
+    "ADMINLTE2_INCLUDE_ADMIN_HOME_LINK": False,
+    "ADMINLTE2_INCLUDE_MAIN_NAV_ON_ADMIN_PAGES": False,
+    "ADMINLTE2_INCLUDE_ADMIN_NAV_ON_MAIN_PAGES": False,
+}
 
 
 def screenshot_email():
@@ -172,6 +194,20 @@ class TemplateScreenshots(StaticLiveServerTestCase):
             self.driver.execute_script(
                 "return Promise.all([...document.images].map("
                 "image => image.complete || new Promise(done => { image.onload = image.onerror = done; })))"
+            )
+            # Images that stylesheets set as backgrounds, such as the admin's calendar icons, load on their own.
+            self.driver.execute_script(
+                "const urls = new Set();"
+                "for (const element of document.querySelectorAll('*')) {"
+                '  for (const match of getComputedStyle(element).backgroundImage.matchAll(/url\\("([^"]+)"\\)/g)) {'
+                "    urls.add(match[1]);"
+                "  }"
+                "}"
+                "return Promise.all([...urls].map(url => new Promise(done => {"
+                "  const image = new Image();"
+                "  image.onload = image.onerror = done;"
+                "  image.src = url;"
+                "}))).then(() => null);"
             )
             # The dashboard's charts animate for up to 1.7 seconds after the page loads.
             self.driver.execute_script(
@@ -369,3 +405,130 @@ class TemplateScreenshots(StaticLiveServerTestCase):
                 self.open("brand_color", "/samples/color_classes/?colors=brand", 1000, 900)
                 box = self.driver.find_element(By.CSS_SELECTOR, "section.content .col-xs-4")
                 self.save(box.screenshot_as_png, "added-color-brand", folder="demo_css")
+
+    def sidebar(self, below=12):
+        """A screenshot of the sidebar, from the top of the page to just below its last menu entry."""
+        menu = self.driver.find_element(By.CSS_SELECTOR, ".main-sidebar .sidebar-menu")
+        bottom = menu.location["y"] + menu.size["height"] + below
+        width = self.driver.find_element(By.CLASS_NAME, "main-sidebar").size["width"]
+        page = Image.open(io.BytesIO(self.driver.get_screenshot_as_png()))
+        # Below the window, the screenshot would be black. Open the page in a taller window.
+        self.assertLessEqual(bottom, page.height, "The sidebar menu runs past the window.")
+        buffer = io.BytesIO()
+        page.crop((0, 0, width, bottom)).save(buffer, format="PNG")
+        return buffer.getvalue()
+
+    def open_trees(self):
+        """Open every tree in the sidebar, to show the entries in them. AdminLTE marks an open tree active, which turns
+        its arrow down."""
+        self.driver.execute_script(
+            "document.querySelectorAll('.sidebar-menu .treeview').forEach(tree => {"
+            "  tree.classList.add('active', 'menu-open');"
+            "  tree.querySelector(':scope > .treeview-menu').style.display = 'block';"
+            "});"
+        )
+
+    def make_blog(self):
+        """The example Blog app's posts and comments, and the admin's recent actions on them."""
+        # Imported here: the module only exists with the screenshot settings.
+        from docs.screenshots.examples.blog.models import Comment, Post  # noqa: PLC0415
+
+        posts = [
+            Post.objects.create(title=title, author=self.user, published=datetime.date(2026, 11, day), is_draft=draft)
+            for title, day, draft in (
+                ("Release notes for 0.4.0", 28, True),
+                ("Dark mode, step by step", 21, False),
+                ("Choosing a policy", 14, False),
+                ("Building the sidebar menu", 7, False),
+            )
+        ]
+        Comment.objects.create(post=posts[1], name="Sam", body="Exactly what I needed.")
+        Comment.objects.create(post=posts[2], name="Alex", body="Which policy do you use?")
+        content_type = ContentType.objects.get_for_model(Post)
+        for post, action in ((posts[3], ADDITION), (posts[2], ADDITION), (posts[1], CHANGE), (posts[0], ADDITION)):
+            LogEntry.objects.create(
+                user=self.user,
+                content_type=content_type,
+                object_id=str(post.pk),
+                object_repr=str(post),
+                action_flag=action,
+                change_message="[]",
+                action_time=datetime.datetime(2026, 11, post.published.day, 9, 0, tzinfo=datetime.timezone.utc),
+            )
+
+    def log_in_admin(self):
+        """Log in as a superuser, with the Blog app's data."""
+        self.user.is_staff = True
+        self.user.is_superuser = True
+        self.user.save()
+        self.make_blog()
+        self.log_in()
+
+    def test__admin_pages(self):
+        """The admin index, as info boxes and as Django's list, and a change list with the admin menu."""
+        self.log_in_admin()
+        for app_list, name in ((False, "admin-index"), (True, "admin-index-app-list")):
+            with self.subTest(example=name), override_settings(
+                **{**ADMIN_DEFAULTS, "ADMINLTE2_ADMIN_INDEX_USE_APP_LIST": app_list}
+            ):
+                self.open(None, "/admin/", 1100, 560)
+                self.save(self.driver.get_screenshot_as_png(), name, folder="admin")
+        with override_settings(**ADMIN_DEFAULTS):
+            self.open(None, "/admin/blog/post/", 1100, 560)
+            self.save(self.driver.get_screenshot_as_png(), "admin-change-list", folder="admin")
+
+    def test__admin_sidebar(self):
+        """The admin settings and icons that change the sidebar on admin pages."""
+        self.log_in_admin()
+        for setting, value, name in (
+            ("ADMINLTE2_INCLUDE_ADMIN_HOME_LINK", False, "admin-home-link-off"),
+            ("ADMINLTE2_INCLUDE_ADMIN_HOME_LINK", True, "admin-home-link-on"),
+            ("ADMINLTE2_ADMIN_MENU_IN_TREE", False, "admin-menu-in-tree-off"),
+            ("ADMINLTE2_ADMIN_MENU_IN_TREE", True, "admin-menu-in-tree-on"),
+        ):
+            with self.subTest(example=name), override_settings(**{**ADMIN_DEFAULTS, setting: value}):
+                self.open(None, "/admin/blog/post/", 1100, 700)
+                self.open_trees()
+                self.save(self.sidebar(), name, folder="admin")
+        # The icons from the example's admin.py, and the package's defaults without them.
+        from adminlte2_pdq.admin_menu import AdminMenu  # noqa: PLC0415
+
+        model_icons, app_icons = AdminMenu.model_icons, AdminMenu.app_icons
+        for icons, name in (({}, "admin-icons-default"), (model_icons, "admin-icons-custom")):
+            with self.subTest(example=name), override_settings(**ADMIN_DEFAULTS):
+                AdminMenu.model_icons = icons
+                AdminMenu.app_icons = app_icons if icons else {}
+                try:
+                    self.open(None, "/admin/blog/post/", 1100, 700)
+                    self.open_trees()
+                    self.save(self.sidebar(), name, folder="admin")
+                finally:
+                    AdminMenu.model_icons, AdminMenu.app_icons = model_icons, app_icons
+
+    def test__admin_control_sidebar(self):
+        """The tri-cog's control sidebar: recent activity alone, and with the settings tab."""
+        self.log_in_admin()
+        for tabs, name in (
+            ({"SHOW_RECENT_ACTIVITY_TAB": True}, "admin-control-sidebar"),
+            ({"SHOW_RECENT_ACTIVITY_TAB": True, "SHOW_SETTINGS_TAB": True}, "admin-control-sidebar-tabs"),
+        ):
+            with self.subTest(example=name), override_settings(
+                **ADMIN_DEFAULTS, ADMINLTE2_ADMIN_CONTROL_SIDEBAR_TABS=tabs
+            ):
+                self.open(None, "/admin/", 1100, 560)
+                self.driver.find_element(By.CSS_SELECTOR, '[data-toggle="control-sidebar"]').click()
+                self.driver.execute_script("return new Promise(done => setTimeout(done, 400))")
+                self.save(self.driver.get_screenshot_as_png(), name, folder="admin")
+
+    def test__admin_nav_settings(self):
+        """The settings that show the admin menu on main pages, and the main menu on admin pages."""
+        self.log_in_admin()
+        for setting, url, name in (
+            ("ADMINLTE2_INCLUDE_ADMIN_NAV_ON_MAIN_PAGES", "/home/", "admin-nav-on-main-pages"),
+            ("ADMINLTE2_INCLUDE_MAIN_NAV_ON_ADMIN_PAGES", "/admin/blog/post/", "main-nav-on-admin-pages"),
+        ):
+            for value in (False, True):
+                example = f"{name}-{'on' if value else 'off'}"
+                with self.subTest(example=example), override_settings(**{**ADMIN_DEFAULTS, setting: value}):
+                    self.open(None, url, 1100, 1300)
+                    self.save(self.sidebar(), example, folder="admin")

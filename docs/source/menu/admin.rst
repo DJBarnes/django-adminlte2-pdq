@@ -10,6 +10,11 @@ As mentioned previously, the Django-AdminLTE2-PDQ package can
 By default, this will appear on all
 `Django Admin pages <https://docs.djangoproject.com/en/dev/ref/contrib/admin/>`_.
 
+An admin page, with the admin menu in the sidebar:
+
+.. image:: ../../img/admin/django-adminlte2-pdq-admin-change-list.webp
+    :alt: The admin's post list, with a search, actions, filters, and the admin menu in the sidebar
+
 To configure this admin menu to also show on non-admin pages, refer to
 :ref:`configuration/menu:adminlte2_include_admin_nav_on_main_pages`.
 
@@ -21,6 +26,9 @@ By default, the admin menu is rendered out with a filled circle
 (``fa-circle``) as the icon for each app, and an empty circle (``fa-circle-o``)
 for each model.
 
+.. image:: ../../img/admin/django-adminlte2-pdq-admin-icons-default.webp
+    :alt: The admin sidebar with circle icons for each app and model
+
 These default icons can be changed via some additional lines in the
 corresponding
 `Django Admin pages <https://docs.djangoproject.com/en/dev/ref/contrib/admin/>`_
@@ -30,31 +38,16 @@ corresponding
 First-party App Example
 -----------------------
 
-See the below example where a fictitious Blog app and, Post and Comment models
-have their icons updated to be something more useful.
+In this example, a Blog app's icon, and the icons of its Post and Comment
+models, are changed to something more useful.
 
-.. note:: The Django ``admin.site.register`` lines have been included for clarity.
+.. note:: The lines that register the models with the Django admin are included for clarity.
 
 **blog/admin.py**
 
-.. code:: python
-
-    from adminlte2_pdq.admin_menu import AdminMenu
-
-    ...
-
-    # Register Post model with admin.
-    admin.site.register(Post)
-    # Update icon for Post model in admin menu.
-    AdminMenu.set_model_icon('Post', 'fa fa-pencil-square-o')
-
-    # Register Comment model with admin.
-    admin.site.register(Comment)
-    # Update icon for Comment model in admin menu.
-    AdminMenu.set_model_icon('Comment', 'fa fa-comment')
-
-    # Update icon for Blog app in admin menu.
-    AdminMenu.set_app_icon('Blog', 'fa fa-newspaper-o')
+.. literalinclude:: ../../screenshots/examples/blog/admin.py
+    :language: python
+    :end-before: # Icons for apps this project doesn't own
 
 
 Third-Party App Example
@@ -71,20 +64,16 @@ above, but in any ``admin.py`` file.
 In this case, the **User** and **Group** model icons can be configured from
 the ``admin.py`` file in our example Blog app.
 
-**blog/admin.py**
+**blog/admin.py**, below the lines above:
 
-.. code:: python
+.. literalinclude:: ../../screenshots/examples/blog/admin.py
+    :language: python
+    :start-after: # Icons for apps this project doesn't own, such as Django's own auth app.
 
-    from adminlte2_pdq.admin_menu import AdminMenu
+With both examples, the admin menu shows these icons:
 
-    ...
-
-    # Update icon for User model in admin menu.
-    AdminMenu.set_model_icon('User', 'fa fa-user')
-    # Update icon for Group model in admin menu.
-    AdminMenu.set_model_icon('Group', 'fa fa-group')
-    # Update icon for Authentication and Authorization app in admin menu.
-    AdminMenu.set_app_icon('Authentication and Authorization', 'fa fa-user')
+.. image:: ../../img/admin/django-adminlte2-pdq-admin-icons-custom.webp
+    :alt: The admin sidebar with a newspaper icon for Blog, pencil and comment icons for its models, and user and group icons for the auth app
 
 
 Admin Home Link
@@ -137,3 +126,6 @@ button will be removed and the user dropdown will shift to the right.
 The default behavior is to populate this popup sidebar with the
 "Recent Activity" section of the Django admin. The other two sections are hidden
 by default.
+
+.. image:: ../../img/admin/django-adminlte2-pdq-admin-control-sidebar.webp
+    :alt: The control sidebar open on the admin index, showing the user's recent actions

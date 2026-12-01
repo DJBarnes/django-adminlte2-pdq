@@ -100,7 +100,7 @@ Add project terms, such as template variable names, to the `words` list in `cspe
 The screenshots in the docs (`docs/img/`) are taken by `docs/screenshots/take_screenshots.py`. Each example's files are under `docs/screenshots/`: templates in `templates/`, and settings, URLs, and views in `examples/`. The docs include them, so the code in the docs is the code in the screenshot. When you change an example, or a template that shows in the screenshots, take them again:
 
 ```bash
-uv run pytest docs/screenshots/take_screenshots.py
+uv run pytest --ds docs.screenshots.settings docs/screenshots/take_screenshots.py
 ```
 
 It needs Firefox. If Selenium doesn't find a usable Firefox or geckodriver, set `FIREFOX_BINARY` and `GECKODRIVER`; the file's docstring has the paths for the snap Firefox on Ubuntu. The logged-in user's gravatar comes from the first author's email in `pyproject.toml`; set `DOCS_SCREENSHOT_EMAIL` to use another one. Running it twice gives the same files, so `git diff` shows only the screenshots that changed.
