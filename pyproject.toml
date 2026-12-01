@@ -98,6 +98,8 @@ test = [
     "pytest-django",
     "pytest-subtests; python_version < '3.10'",
     "pytest-xdist",
+    # The admin layout tests in a browser (tests/django_adminlte2_pdq/tests/ui/browser/). Older Python skips them.
+    "selenium; python_version >= '3.10'",
 ]
 
 

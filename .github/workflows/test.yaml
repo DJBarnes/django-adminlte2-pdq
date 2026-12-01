@@ -65,6 +65,10 @@ jobs:
             python-version: "3.9"
     name: Test Py${{ matrix.python-version }}
     runs-on: ${{ matrix.os }}
+    env:
+      # Run the admin layout tests in headless Firefox. The runner images have Firefox and geckodriver; the tests skip
+      # where Selenium isn't installed (Python before 3.10).
+      ADMINLTE2_BROWSER_TESTS: "1"
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

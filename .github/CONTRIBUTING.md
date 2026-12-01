@@ -67,6 +67,18 @@ uv run pytest "tests/django_adminlte2_pdq/tests/core/auth/access/test_strict_mod
 
 To run the full matrix of Python and Django versions, run `tox`.
 
+### Admin layout tests
+
+`ui/browser/` has tests that open Django admin pages in Firefox and check their layout: the change list's filters are beside the results, links aren't underlined, the add and history buttons are on the right, and checkboxes show. Django changes its admin CSS and templates between versions, which the HTML the other tests check doesn't show. CI runs them on each Django version, with headless Firefox. Locally they skip unless `ADMINLTE2_BROWSER_TESTS` is set:
+
+```bash
+ADMINLTE2_BROWSER_TESTS=1 uv run pytest tests/django_adminlte2_pdq/tests/ui/browser/
+```
+
+They need Firefox, Python 3.10 or later, and Selenium, which the test extras install. If Selenium doesn't find a usable Firefox or geckodriver, set `FIREFOX_BINARY` and `GECKODRIVER`, as for the docs screenshots below.
+
+When a new Django version breaks one, look at the admin pages on it and on the previous version, fix the package's admin CSS (`adminlte2_pdq/static/adminlte2_pdq/css/conflicts/django_admin_conflicts.css`), and add a check for anything else that changed.
+
 ### Tables of expected results
 
 What each kind of user can open (`core/auth/access/`) and see in the menu (`core/menu/`) is tested with tables. Each policy setup (loose, login required, or strict, with or without whitelists) has a table. Each row is a kind of view or menu node, and each column a kind of user. Each table file has a legend of the cell values and columns. For example:
