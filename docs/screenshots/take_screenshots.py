@@ -633,3 +633,22 @@ class TemplateScreenshots(StaticLiveServerTestCase):
         with override_settings(**ADMIN_DEFAULTS):
             self.open(None, "/", 1100, 620)
             self.save(self.driver.get_screenshot_as_png(), "quickstart-home", folder="quickstart")
+
+    def test__sign_in(self):
+        """The sign in links example: the top of a page for a logged-out user, before and after the change."""
+        self.driver.get(self.live_server_url + "/static/adminlte2_pdq/css/conflicts/conflicts.css")
+        self.driver.delete_all_cookies()
+        for example, name in ((None, "sign-in-original"), ("sign_in", "sign-in-custom")):
+            with self.subTest(example=name), override_settings(**ADMIN_DEFAULTS):
+                self.open(example, "/home/", 1100, 600)
+                page = Image.open(io.BytesIO(self.driver.get_screenshot_as_png()))
+                buffer = io.BytesIO()
+                page.crop((0, 0, page.width, 170)).save(buffer, format="PNG")
+                self.save(buffer.getvalue(), name)
+
+    def test__sample_pages(self):
+        """The Login Required decorator sample page, under the loose policy."""
+        self.log_in()
+        with override_settings(**ADMIN_DEFAULTS):
+            self.open(None, "/sample/decorator/login-required/", 1100, 800)
+            self.save(self.content().screenshot_as_png, "sample-login-required", folder="authorization")

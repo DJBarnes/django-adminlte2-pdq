@@ -298,7 +298,10 @@ The Sign In Links
 -----------------
 
 Logged-out users see a link to the login page in the header, where the user
-menu goes, and in the sidebar user panel, under the name "Guest".
+menu goes, and in the sidebar user panel, under the name "Guest":
+
+.. image:: ../../img/template/django-adminlte2-pdq-sign-in-original.webp
+    :alt: The header with a Sign in link, and the sidebar user panel with Guest and a Sign in link
 
 The links go to Django's ``LOGIN_URL``, with the current page as ``next``
 when :ref:`configuration/authorization:ADMINLTE2_USE_LOGIN_NEXT` is True, so
@@ -321,6 +324,9 @@ text, and removes the sidebar's name and link:
 
 .. literalinclude:: ../../screenshots/templates/sign_in/adminlte2/partials/_main_sidebar.html
     :language: html+django
+
+.. image:: ../../img/template/django-adminlte2-pdq-sign-in-custom.webp
+    :alt: The header with a Log in link, and the sidebar user panel with only the picture
 
 
 All Templates and Blocks

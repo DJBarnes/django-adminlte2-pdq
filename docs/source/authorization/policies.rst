@@ -241,6 +241,11 @@ Both Permission Checks   ``permission_required_one`` and       ``PermissionRequi
 The Sample Form, Sample1, and Sample2 pages, in the Samples section, are open
 to the same users as the home page under every policy.
 
+The Login Required decorator page, under the loose policy:
+
+.. image:: ../../img/authorization/django-adminlte2-pdq-sample-login-required.webp
+    :alt: The Login Required sample page, explaining the decorator and its policies, with function and class view code
+
 
 Loose Policy
 ------------
