@@ -1,11 +1,11 @@
 Version History
 ***************
 
-Unreleased
-==========
+0.4.0 - Settings Read on Use, Sample Pages, Sign In Links, and Django 6 Admin Fixes
+===================================================================================
 
-Action Needed When Upgrading
-----------------------------
+Action Needed When Upgrading to 0.4.0
+-------------------------------------
 
 * **Changed: settings are read when they are used.** Before, the package read
   many ``ADMINLTE2_*`` settings once, when it was imported, so a project's
@@ -37,13 +37,22 @@ Action Needed When Upgrading
   ``btn-default``. Before, they were ``#ddd``. See
   :ref:`configuration/front_end_styling:ADMINLTE2_CONSISTENT_COLORS`.
 
+* **Changed: logged-out visitors see sign in links.** The header shows "Sign
+  in" where the user menu goes, and the sidebar user panel, which was empty,
+  shows "Guest" with a "Sign in" link. They go to ``LOGIN_URL``, with the
+  current page as ``next`` when ``ADMINLTE2_USE_LOGIN_NEXT`` is True, and are
+  left out when the project has no page at ``LOGIN_URL``. To remove them,
+  override the ``sign_in`` block of ``adminlte2/partials/_main_header.html``
+  and the ``sb_sign_in`` block of ``adminlte2/partials/_main_sidebar.html``
+  with empty blocks (see :ref:`templates/templates:The Sign In Links`).
+
 * **Deprecated: adminlte2_pdq.constants.** Its names still work, return the
   current value, and raise a ``DeprecationWarning`` that names the
   replacement in ``adminlte2_pdq.app_settings``. It will be removed in 0.5.0,
   with the other deprecated names.
 
-Other Changes
--------------
+Other Changes in 0.4.0
+----------------------
 
 * Add support for Python 3.15, with Django 6.1. The package is tested with
   Python 3.7 to 3.15 and Django 3.2, 4.2, 5.2, 6.0, and 6.1.
@@ -105,15 +114,6 @@ Other Changes
   no longer require permissions: like the sample form, they're open to the
   same users as the home page under every policy. See
   :ref:`authorization/policies:Sample Pages`.
-
-* Add sign in links for logged-out users: "Sign in" in the header, where the
-  user menu goes, and "Guest" with a "Sign in" link in the sidebar user panel,
-  which was empty. They go to ``LOGIN_URL``, with the current page as
-  ``next`` when ``ADMINLTE2_USE_LOGIN_NEXT`` is True, and are left out when
-  the project has no page at ``LOGIN_URL``. Their blocks are ``sign_in`` in
-  ``adminlte2/partials/_main_header.html`` and ``sb_sign_in`` in
-  ``adminlte2/partials/_main_sidebar.html`` (see
-  :ref:`templates/templates:The Sign In Links`).
 
 * Fix the sidebar showing links to logged-out users for views that Django's own
   ``login_required``, ``permission_required``, or ``user_passes_test``
