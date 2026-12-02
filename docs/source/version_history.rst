@@ -45,6 +45,9 @@ Action Needed When Upgrading
 Other Changes
 -------------
 
+* Add support for Python 3.15, with Django 6.1. The package is tested with
+  Python 3.7 to 3.15 and Django 3.2, 4.2, 5.2, 6.0, and 6.1.
+
 * Add the :ref:`configuration/home:ADMINLTE2_GROUP_MESSAGES` setting. When
   it is True, the messages of the same level show in one alert, with a line
   between the messages, most severe level first. It is False by default, so messages show as before.
