@@ -1,6 +1,13 @@
 Version History
 ***************
 
+Unreleased
+==========
+
+* Add a test for the sidebar's search for Django's login checks, which skips
+  closure variables that aren't set yet. Test coverage is back to 100%. The
+  package's code is unchanged.
+
 0.4.0 - Settings Read on Use, Sample Pages, Sign In Links, and Django 6 Admin Fixes
 ===================================================================================
 

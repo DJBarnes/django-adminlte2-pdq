@@ -236,6 +236,26 @@ class SidebarMenuHelpersTestCase(SidebarMenuBaseTestCase):
 
     # endregion Demo Url
 
+    # region view_checks_login_itself() Function
+
+    def test__view_checks_login_itself__skips_empty_closure_cells(self):
+        """An empty closure cell, for a variable that isn't set yet, is skipped while the closures are searched."""
+
+        def outer():
+            def view(request):
+                return later(request)  # noqa: F821 (deleted below, so the cell is empty)
+
+            later = None
+            del later
+            return view
+
+        view = outer()
+
+        self.assertRaises(ValueError, lambda: view.__closure__[0].cell_contents)
+        self.assertFalse(sidebar_menu.view_checks_login_itself(view))
+
+    # endregion view_checks_login_itself() Function
+
     # region get_permissions_from_node() Function
 
     def test__get_permissions_from_node(self):
