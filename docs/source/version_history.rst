@@ -1,8 +1,8 @@
 Version History
 ***************
 
-Unreleased
-==========
+0.4.1 - Test Coverage
+=====================
 
 * Add a test for the sidebar's search for Django's login checks, which skips
   closure variables that aren't set yet. Test coverage is back to 100%. The
