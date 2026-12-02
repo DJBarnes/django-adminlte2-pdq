@@ -652,3 +652,12 @@ class TemplateScreenshots(StaticLiveServerTestCase):
         with override_settings(**ADMIN_DEFAULTS):
             self.open(None, "/sample/decorator/login-required/", 1100, 800)
             self.save(self.content().screenshot_as_png, "sample-login-required", folder="authorization")
+
+    def test__user_menu(self):
+        """The example that removes the user menu from the header: the top of the page, before and after."""
+        self.log_in()
+        for example, name in ((None, "header-original"), ("no_user_menu", "header-no-user-menu")):
+            with self.subTest(example=name), override_settings(**ADMIN_DEFAULTS):
+                self.open(example, "/home/", 1100, 600)
+                header = self.driver.find_element(By.CLASS_NAME, "main-header")
+                self.save(header.screenshot_as_png, name)

@@ -88,6 +88,11 @@ Other Changes
   starting, and also raises ``ImproperlyConfigured`` in a test that overrides
   settings that way.
 
+* Add a ``user_menu_wrapper`` block around the header's user menu, in
+  ``adminlte2/partials/_main_header.html``. An empty block removes the user
+  menu, with the user's picture, name, and dropdown, and keeps the rest of the
+  header (see :ref:`templates/templates:The User Dropdown`).
+
 * Add a sample page for each decorator and mixin, in the default menu's new
   Decorators and Mixins sections: login required, anonymous access, without
   permissions, permission required, permission required one, and both

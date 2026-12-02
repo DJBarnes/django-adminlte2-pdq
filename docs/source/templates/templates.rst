@@ -273,6 +273,25 @@ your project's profile view:
 The dropdown only has room for two buttons side by side. A third one wraps
 onto a new line.
 
+To remove the user menu from the header, with the user's picture, name, and
+dropdown, leave its ``user_menu_wrapper`` block empty. This suits a site where
+users find their settings on a page of their own:
+
+**adminlte2/partials/_main_header.html**
+
+.. literalinclude:: ../../screenshots/templates/no_user_menu/adminlte2/partials/_main_header.html
+    :language: html+django
+
+The header, before and after:
+
+.. image:: ../../img/template/django-adminlte2-pdq-header-original.webp
+    :alt: The header with the user's picture and name on the right
+
+.. image:: ../../img/template/django-adminlte2-pdq-header-no-user-menu.webp
+    :alt: The header without the user menu
+
+The sidebar's user panel has its own block (see `The Sidebar User Panel`_).
+
 
 The Sidebar User Panel
 ----------------------

@@ -48,89 +48,91 @@
                   {% block header_dropdowns %}
                     {% if request.user.is_authenticated %}
 
-                      {# Full click-able user menu on top-right of page. #}
-                      <li class="dropdown user user-menu">
-                        {% block user_menu %}
+                      {# Full click-able user menu on top-right of page. An empty user_menu_wrapper block removes it. #}
+                      {% block user_menu_wrapper %}
+                        <li class="dropdown user user-menu">
+                          {% block user_menu %}
 
-                          {# The click-able button to call the dropdown. #}
-                          {% block user_dropdown %}
-                            <a href="#" class="dropdown-toggle" data-toggle="dropdown">
+                            {# The click-able button to call the dropdown. #}
+                            {% block user_dropdown %}
+                              <a href="#" class="dropdown-toggle" data-toggle="dropdown">
 
-                              {% block user_image %}
-                                {% user_image_initials user=request.user size=25 class_name="user-image" %}
-                              {% endblock user_image%}
+                                {% block user_image %}
+                                  {% user_image_initials user=request.user size=25 class_name="user-image" %}
+                                {% endblock user_image%}
 
-                              {% block user_name %}
-                                <span class="hidden-xs">{% firstof request.user.get_short_name request.user.get_username %}</span>
-                              {% endblock user_name %}
+                                {% block user_name %}
+                                  <span class="hidden-xs">{% firstof request.user.get_short_name request.user.get_username %}</span>
+                                {% endblock user_name %}
 
-                            </a>
-                          {% endblock user_dropdown %}
+                              </a>
+                            {% endblock user_dropdown %}
 
-                          {# The actual "user dropdown" section. #}
-                          {% block user_dropdown_wrapper %}
-                            <ul class="dropdown-menu">
-                              {% block user_dropdown_menu %}
+                            {# The actual "user dropdown" section. #}
+                            {% block user_dropdown_wrapper %}
+                              <ul class="dropdown-menu">
+                                {% block user_dropdown_menu %}
 
-                                {# The top-section of the dropdown. Displays image, name, and membership info. #}
-                                <li class="user-header">
-                                  {% block user_header %}
+                                  {# The top-section of the dropdown. Displays image, name, and membership info. #}
+                                  <li class="user-header">
+                                    {% block user_header %}
 
-                                    {% block user_dropdown_image %}
-                                      {% user_image_initials user=request.user size=90 class_name="img-circle" %}
-                                    {% endblock user_dropdown_image %}
+                                      {% block user_dropdown_image %}
+                                        {% user_image_initials user=request.user size=90 class_name="img-circle" %}
+                                      {% endblock user_dropdown_image %}
 
-                                    {% block user_dropdown_member_since_wrapper %}
-                                      <p>
-                                        {% block user_dropdown_name %}
-                                          {% firstof request.user.get_short_name request.user.get_username %}
-                                        {% endblock user_dropdown_name %}
+                                      {% block user_dropdown_member_since_wrapper %}
+                                        <p>
+                                          {% block user_dropdown_name %}
+                                            {% firstof request.user.get_short_name request.user.get_username %}
+                                          {% endblock user_dropdown_name %}
 
-                                        {% block user_dropdown_member_since_text %}
-                                          <small>Member since {{ request.user.date_joined }}</small>
-                                        {% endblock user_dropdown_member_since_text %}
-                                      </p>
-                                    {% endblock user_dropdown_member_since_wrapper %}
+                                          {% block user_dropdown_member_since_text %}
+                                            <small>Member since {{ request.user.date_joined }}</small>
+                                          {% endblock user_dropdown_member_since_text %}
+                                        </p>
+                                      {% endblock user_dropdown_member_since_wrapper %}
 
-                                  {% endblock user_header %}
-                                </li>
+                                    {% endblock user_header %}
+                                  </li>
 
-                                {# The bottom-section of the dropdown. Has password and signout buttons. #}
-                                <li class="user-footer">
-                                  {% block user_footer %}
+                                  {# The bottom-section of the dropdown. Has password and signout buttons. #}
+                                  <li class="user-footer">
+                                    {% block user_footer %}
 
-                                    {% block user_footer_left_button %}
-                                      <div class="pull-left">
-                                        {% url 'password_change' as pw_change_url %}
-                                        <a href="{% block change_password_url %}{% if pw_change_url %}{{ pw_change_url }}{% else %}#{% endif %}{% endblock change_password_url %}"
-                                          class="btn btn-default btn-flat">
-                                          {% block change_password_text %}
-                                            {% trans 'Change password' %}
-                                          {% endblock change_password_text %}
-                                        </a>
-                                      </div>
-                                    {% endblock user_footer_left_button %}
+                                      {% block user_footer_left_button %}
+                                        <div class="pull-left">
+                                          {% url 'password_change' as pw_change_url %}
+                                          <a href="{% block change_password_url %}{% if pw_change_url %}{{ pw_change_url }}{% else %}#{% endif %}{% endblock change_password_url %}"
+                                            class="btn btn-default btn-flat">
+                                            {% block change_password_text %}
+                                              {% trans 'Change password' %}
+                                            {% endblock change_password_text %}
+                                          </a>
+                                        </div>
+                                      {% endblock user_footer_left_button %}
 
-                                    {% block user_footer_right_button %}
-                                      <div class="pull-right">
-                                        <form method="POST" action="{% block logout_url %}{% get_logout_url %}{% endblock logout_url %}">
-                                          {% csrf_token %}
-                                          <button type="submit" class="btn btn-default btn-flat">
-                                            {% block logout_text %}
-                                              Sign out
-                                            {% endblock logout_text %}
-                                          </button>
-                                        </form>
-                                      </div>
-                                    {% endblock user_footer_right_button %}
+                                      {% block user_footer_right_button %}
+                                        <div class="pull-right">
+                                          <form method="POST" action="{% block logout_url %}{% get_logout_url %}{% endblock logout_url %}">
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn btn-default btn-flat">
+                                              {% block logout_text %}
+                                                Sign out
+                                              {% endblock logout_text %}
+                                            </button>
+                                          </form>
+                                        </div>
+                                      {% endblock user_footer_right_button %}
 
-                                  {% endblock user_footer %}
-                                </li>
-                              {% endblock user_dropdown_menu %}
-                            </ul>
-                          {% endblock user_dropdown_wrapper%}
-                        {% endblock user_menu %}
-                      </li>
+                                    {% endblock user_footer %}
+                                  </li>
+                                {% endblock user_dropdown_menu %}
+                              </ul>
+                            {% endblock user_dropdown_wrapper%}
+                          {% endblock user_menu %}
+                        </li>
+                      {% endblock user_menu_wrapper %}
                       {# End of click-able user menu on top-right of page. #}
 
                     {% else %}

@@ -1,9 +1,11 @@
 """
-Tests for the sign in links that logged-out users see, in the header and the sidebar user panel.
+Tests for the header and sidebar elements for users: the sign in links that logged-out users see, and the blocks
+that remove the user menu.
 """
 
 # Third-Party Imports.
 from django.contrib.auth import get_user_model
+from django.template import Context, Template
 from django.test import RequestFactory, TestCase, override_settings
 from django.urls import reverse
 
@@ -81,3 +83,30 @@ class SignInLinksTestCase(TestCase):
         self.assertNotContains(response, HEADER_LINK)
         self.assertNotContains(response, "fa-sign-in")
         self.assertContains(response, SIDEBAR_GUEST)
+
+
+class UserMenuBlocksTestCase(TestCase):
+    """The header's user menu can be removed with one block, leaving the rest of the header."""
+
+    def render_header(self, template_code, user):
+        """Render a header template, for a request by the user."""
+        request = RequestFactory().get("/")
+        request.user = user
+        return Template(template_code).render(Context({"request": request}))
+
+    def test__user_menu_wrapper_removes_the_user_menu(self):
+        """An empty user_menu_wrapper block removes the user menu, its picture, name, and dropdown, with its list
+        item, and keeps the rest of the header."""
+        user = get_user_model().objects.create_user("sam", first_name="Sam")
+        default = self.render_header('{% include "adminlte2/partials/_main_header.html" %}', user)
+        removed = self.render_header(
+            '{% extends "adminlte2/partials/_main_header.html" %}'
+            "{% block user_menu_wrapper %}{% endblock user_menu_wrapper %}",
+            user,
+        )
+
+        self.assertIn('<li class="dropdown user user-menu">', default)
+        self.assertNotIn("user-menu", removed)
+        self.assertNotIn("Sign out", removed)
+        self.assertIn('class="navbar-custom-menu"', removed)
+        self.assertIn('class="logo"', removed)
