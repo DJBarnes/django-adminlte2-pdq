@@ -58,10 +58,11 @@ repos:
         language: system
         types: [text]
 
-      # GitHub workflow checks, as in .github/CONTRIBUTING.md.
+      # GitHub workflow checks, as in .github/CONTRIBUTING.md. actionlint checks the run scripts with shellcheck when
+      # it's installed, as it is on GitHub's runners, so the hook brings its own.
       - id: actionlint
         name: actionlint
-        entry: uvx --from actionlint-py==1.7.12.25 actionlint
+        entry: uvx --from actionlint-py==1.7.12.25 --with shellcheck-py==0.11.0.1 actionlint
         language: system
         files: ^\.github/workflows/
 

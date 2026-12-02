@@ -39,7 +39,7 @@ jobs:
       - name: Check the tag matches the package version
         run: |
           if [ ! -f "dist/django_adminlte2_pdq-${GITHUB_REF_NAME}.tar.gz" ] || [ ! -f "dist/django_adminlte2_pdq-${GITHUB_REF_NAME}-py3-none-any.whl" ]; then
-            echo "::error::The tag ${GITHUB_REF_NAME} doesn't match the package version. Built: $(ls dist | tr '\n' ' ')"
+            echo "::error::The tag ${GITHUB_REF_NAME} doesn't match the package version. Built: $(cd dist && echo *)"
             exit 1
           fi
 
