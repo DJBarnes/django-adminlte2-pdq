@@ -6,6 +6,9 @@ Template tags and logic for rendering sidebar menu
 
 # Third-Party Imports.
 from django import template
+from django.contrib.auth.decorators import login_required as django_login_required
+from django.contrib.auth.decorators import permission_required as django_permission_required
+from django.contrib.auth.decorators import user_passes_test as django_user_passes_test
 from django.contrib.auth.mixins import AccessMixin
 from django.core.exceptions import ImproperlyConfigured
 from django.http import Http404
@@ -242,22 +245,68 @@ def render_link(context, node):
 # region Permission Handling Functions
 
 
+def _probe_view(request):  # noqa: ARG001
+    """A view for finding the code of Django's login check wrappers (see _DJANGO_LOGIN_CHECK_CODE)."""
+
+
+async def _probe_async_view(request):  # noqa: ARG001
+    """An async view for finding the code of Django's async login check wrapper (Django 5.0 and later)."""
+
+
+# The code of the functions Django's user_passes_test returns, which login_required and permission_required use: the
+# decorator, and the wrapper it puts around a view (an async one too, on Django 5.0 and later). Every view the
+# decorator wraps shares the wrapper's code, while functools.wraps gives each wrapper its view's name.
+_probe_decorator = django_user_passes_test(bool)
+_DJANGO_LOGIN_CHECK_CODE = {
+    _probe_decorator.__code__,
+    _probe_decorator(_probe_view).__code__,
+    _probe_decorator(_probe_async_view).__code__,
+}
+# Django's decorators themselves, which method_decorator keeps for a class's dispatch.
+_DJANGO_LOGIN_DECORATORS = {django_login_required, django_permission_required}
+
+
+def _is_django_login_check(func):
+    """Whether the function is Django's login check: login_required, permission_required, user_passes_test's
+    decorator, or the wrapper it puts around a view."""
+    if hasattr(func, "login_url") and hasattr(func, "redirect_field_name"):
+        # Django 5.0 and later also leave these on the wrapper.
+        return True
+    return func in _DJANGO_LOGIN_DECORATORS or getattr(func, "__code__", None) in _DJANGO_LOGIN_CHECK_CODE
+
+
 def view_checks_login_itself(view_func, view_class=None):
     """Whether Django's own login_required, permission_required, or user_passes_test decorator, or one of Django's
     access mixins, protects the view. They send logged-out users to the login page, whatever the policy and the
     whitelists say.
 
-    Django's decorators leave login_url and redirect_field_name on the function they return, and method_decorator
-    copies them onto a class's dispatch.
+    The decorator's wrapper is found through __wrapped__, which functools.wraps sets. On a class's dispatch,
+    method_decorator keeps the decorators in its wrapper's closure, so the closures are searched too, a few levels
+    deep.
     """
     if view_class is not None:
         if issubclass(view_class, AccessMixin):
             return True
         view_func = getattr(view_class, "dispatch", None)
-    while view_func is not None:
-        if hasattr(view_func, "login_url") and hasattr(view_func, "redirect_field_name"):
+    to_check = [(view_func, 0)]
+    checked = set()
+    while to_check:
+        func, depth = to_check.pop()
+        if func is None or id(func) in checked or depth > 5:
+            continue
+        checked.add(id(func))
+        if _is_django_login_check(func):
             return True
-        view_func = getattr(view_func, "__wrapped__", None)
+        to_check.append((getattr(func, "__wrapped__", None), depth + 1))
+        for cell in getattr(func, "__closure__", None) or ():
+            try:
+                contents = cell.cell_contents
+            except ValueError:
+                # An empty cell, for a variable that isn't set yet.
+                continue
+            for item in contents if isinstance(contents, (list, tuple)) else (contents,):
+                if callable(item) and not isinstance(item, type):
+                    to_check.append((item, depth + 1))
     return False
 
 
