@@ -47,6 +47,19 @@ Those decorators are:
 
       from adminlte2_pdq.decorators import permission_required_one
 
+The decorators work on async views too, as Django's own decorators do. An
+async view stays async, and the permission decorators check the user's
+permissions with ``request.auser()`` and ``user.ahas_perms()``:
+
+.. code:: python
+
+    @login_required
+    async def my_async_view(request):
+        ...
+
+The mixins on the :doc:`class_views` page work like Django's access mixins,
+which don't support async class-based views yet.
+
 
 Login Required Decorator
 ------------------------
