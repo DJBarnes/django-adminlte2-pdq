@@ -202,8 +202,8 @@ Used internally by the package.
 get_version
 ===========
 
-Get the version shown in the footer from the ``ADMINLTE2_VERSION`` setting, and
-default to 0.1. Used internally by the package.
+Get the version shown in the footer from the ``ADMINLTE2_VERSION`` setting. It
+is empty when the setting isn't set. Used internally by the package.
 
 :Type: ``simple``
 

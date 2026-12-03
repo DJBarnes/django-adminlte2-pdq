@@ -15,10 +15,14 @@
     {% block footer_right %}
       <div class="pull-right hidden-xs">
         {% block version %}
-          <b>Version </b>
-          {% block version_number %}
-            {% get_version %}
-          {% endblock version_number %}
+          {# Shown only when ADMINLTE2_VERSION is set. A project that overrides this block shows its own content. #}
+          {% get_version as version %}
+          {% if version %}
+            <b>Version </b>
+            {% block version_number %}
+              {{ version }}
+            {% endblock version_number %}
+          {% endif %}
         {% endblock version %}
       </div>
     {% endblock footer_right %}

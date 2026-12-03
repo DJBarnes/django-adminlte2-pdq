@@ -99,11 +99,11 @@ ADMINLTE2_VERSION
 -----------------
 
 Set the version shown on the right of the footer, such as your project's
-release number. To change the footer in other ways, such as removing the
-version, see :ref:`templates/templates:The Footer`.
+release number. When it isn't set, the footer shows no version. To change the
+footer in other ways, see :ref:`templates/templates:The Footer`.
 
 :Type: ``string``
-:Default: ``0.1``
+:Default: ``""`` (no version)
 
 Example::
 

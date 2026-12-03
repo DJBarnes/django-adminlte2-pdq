@@ -212,7 +212,7 @@ class AppSettings:
     # Look (see docs/source/configuration/home.rst and front_end_styling.rst).
     LOGO_TEXT = Setting(mark_safe("<b>Admin</b>LTE"))
     LOGO_TEXT_SMALL = Setting(mark_safe("<b>A</b>LTE"))
-    VERSION = Setting("0.1")
+    VERSION = Setting("")
     SKIN_CLASS = Setting("skin-blue")
     # None: worked out from SKIN_CLASS (see the get_skin_class_light and get_skin_class_dark template tags).
     SKIN_CLASS_LIGHT = Setting(None)
