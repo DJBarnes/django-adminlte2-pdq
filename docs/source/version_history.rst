@@ -22,7 +22,7 @@ Action Needed When Upgrading
 * **Removed: the old names of the 403 and 404 fuzzy whitelist settings.**
   They were deprecated in 0.4.0 and are no longer read. The
   ``adminlte2_pdq.W002`` system check warns about each one a project still
-  sets. Rename them:
+  sets (see :doc:`configuration/home` to silence it). Rename them:
 
   * ``ADMINLTE2_STRICT_POLICY_SERVE_403_FUZZY_WHITELIST`` to
     ``ADMINLTE2_SERVE_403_FUZZY_WHITELIST``
@@ -32,7 +32,7 @@ Action Needed When Upgrading
 * **Removed: the route setting names without the ADMINLTE2_ prefix.** They
   were deprecated in 0.3.0 and are no longer read. The
   ``adminlte2_pdq.W002`` system check warns about each one a project still
-  sets. Rename them:
+  sets (see :doc:`configuration/home` to silence it). Rename them:
 
   =============================  ==========================================
   Old name                       New name
