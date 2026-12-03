@@ -15,6 +15,16 @@ Version 0.5.0 removed some old setting names, which the package no longer
 reads. Django's system check lists any that a project still sets, as warning
 ``adminlte2_pdq.W002``, with the new name. See :doc:`../version_history`.
 
+Some of the old names, such as ``LOGOUT_URL`` and ``WEBSOCKET_URL``, are
+generic. If a project uses one for something else, turn off the warning with
+Django's ``SILENCED_SYSTEM_CHECKS`` setting:
+
+**settings.py**
+
+    .. code:: python
+
+        SILENCED_SYSTEM_CHECKS = ["adminlte2_pdq.W002"]
+
 
 ----
 
