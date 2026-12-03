@@ -13,6 +13,37 @@ Action Needed When Upgrading
   keep using 0.4.x, the last releases for Python 3.7 to 3.10 and Django 3.2
   and 4.2.
 
+* **Removed: the adminlte2_pdq.constants module.** It was deprecated in
+  0.4.0. Read settings through ``adminlte2_pdq.app_settings.app_settings``
+  instead, such as ``app_settings.HOME_ROUTE`` for ``HOME_ROUTE`` and
+  ``app_settings.strict_policy`` for ``STRICT_POLICY``, and use
+  ``override_settings`` in tests. See :doc:`testing`.
+
+* **Removed: the old names of the 403 and 404 fuzzy whitelist settings.**
+  They were deprecated in 0.4.0 and are no longer read. Rename them:
+
+  * ``ADMINLTE2_STRICT_POLICY_SERVE_403_FUZZY_WHITELIST`` to
+    ``ADMINLTE2_SERVE_403_FUZZY_WHITELIST``
+  * ``ADMINLTE2_STRICT_POLICY_SERVE_404_FUZZY_WHITELIST`` to
+    ``ADMINLTE2_SERVE_404_FUZZY_WHITELIST``
+
+* **Removed: the route setting names without the ADMINLTE2_ prefix.** They
+  were deprecated in 0.3.0 and are no longer read. Rename them:
+
+  =============================  ==========================================
+  Old name                       New name
+  =============================  ==========================================
+  ``LOGOUT_URL``                 ``ADMINLTE2_LOGOUT_URL``
+  ``PWD_RESET_ROUTE``            ``ADMINLTE2_PASSWORD_RESET_ROUTE``
+  ``PWD_RESET_DONE_ROUTE``       ``ADMINLTE2_PASSWORD_RESET_DONE_ROUTE``
+  ``PWD_RESET_CONFIRM_ROUTE``    ``ADMINLTE2_PASSWORD_RESET_CONFIRM_ROUTE``
+  ``PWD_RESET_COMPLETE_ROUTE``   ``ADMINLTE2_PASSWORD_RESET_COMPLETE_ROUTE``
+  ``REGISTER_ROUTE``             ``ADMINLTE2_REGISTER_ROUTE``
+  ``PWD_CHANGE``                 ``ADMINLTE2_PASSWORD_CHANGE_ROUTE``
+  ``PWD_CHANGE_DONE``            ``ADMINLTE2_PASSWORD_CHANGE_DONE_ROUTE``
+  ``WEBSOCKET_URL``              ``ADMINLTE2_WEBSOCKET_URL``
+  =============================  ==========================================
+
 * **Removed: the django_admin_follows_browser_dark_mode template tag and
   django_admin_light_colors.css.** The admin pages used them only before
   Django 4.2. A project template that loads either one can drop it.

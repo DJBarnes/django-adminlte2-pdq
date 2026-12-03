@@ -1,16 +1,14 @@
 """
-Tests for the package's settings (adminlte2_pdq.app_settings), and the deprecated constants module.
+Tests for the package's settings (adminlte2_pdq.app_settings).
 """
 
 # System Imports.
 import re
 import textwrap
-import warnings
 from pathlib import Path
 
 # Third-Party Imports.
 from django.apps import apps
-from django.conf import settings
 from django.core.exceptions import ImproperlyConfigured
 from django.test import SimpleTestCase, override_settings
 
@@ -130,45 +128,6 @@ class SettingTestCase(SimpleTestCase):
         """On the class, the attribute is the Setting itself, with its Django setting name."""
         self.assertIsInstance(AppSettings.HOME_ROUTE, Setting)
         self.assertEqual("ADMINLTE2_HOME_ROUTE", AppSettings.HOME_ROUTE.setting_name)
-
-    @override_settings(ADMINLTE2_REGISTER_ROUTE="new")
-    def test__renamed__new_name(self):
-        """A renamed setting uses its new name."""
-        self.assertEqual("new", app_settings.REGISTER_ROUTE)
-
-    @override_settings(REGISTER_ROUTE="old")
-    def test__renamed__old_name_warns(self):
-        """A renamed setting's old name still works, with a deprecation warning that names the new setting."""
-        with self.assertWarnsMessage(DeprecationWarning, "Rename it to ADMINLTE2_REGISTER_ROUTE"):
-            self.assertEqual("old", app_settings.REGISTER_ROUTE)
-
-    @override_settings(ADMINLTE2_REGISTER_ROUTE="new", REGISTER_ROUTE="old")
-    def test__renamed__new_name_wins(self):
-        """When both names are set, the new name is used."""
-        self.assertEqual("new", app_settings.REGISTER_ROUTE)
-
-    def test__renamed__default(self):
-        """With neither name set, the default is used."""
-        self.assertEqual("adminlte2_pdq:register", app_settings.REGISTER_ROUTE)
-
-    def test__renamed__serve_fuzzy_whitelists(self):
-        """The 403 and 404 fuzzy whitelists' old names, with STRICT_POLICY in them, still work, with a deprecation
-        warning. The new name wins when both are set."""
-        for code in ("403", "404"):
-            new, old = (
-                f"ADMINLTE2_SERVE_{code}_FUZZY_WHITELIST",
-                f"ADMINLTE2_STRICT_POLICY_SERVE_{code}_FUZZY_WHITELIST",
-            )
-            attribute = f"SERVE_{code}_FUZZY_WHITELIST"
-            with self.subTest(setting=new):
-                with override_settings(**{old: ["/old/"]}):
-                    # Only the old name is set: the test project sets the new name for the 404 whitelist.
-                    if hasattr(settings, new):
-                        delattr(settings, new)
-                    with self.assertWarnsMessage(DeprecationWarning, f"Rename it to {new}"):
-                        self.assertEqual(("/old/",), getattr(app_settings, attribute))
-                with override_settings(**{old: ["/old/"], new: ["/new/"]}):
-                    self.assertEqual(("/new/",), getattr(app_settings, attribute))
 
     @override_settings(ADMINLTE2_RESPONSE_404_DEBUG_MESSAGE="  Not here.  ")
     def test__message_is_stripped(self):
@@ -386,39 +345,3 @@ class SettingsReadThroughAppSettingsTestCase(SimpleTestCase):
         for module in modules:
             with self.subTest(module=str(module.relative_to(package_dir))):
                 self.assertIsNone(direct_read.search(module.read_text(encoding="utf-8")))
-
-
-class DeprecatedConstantsTestCase(SimpleTestCase):
-    """adminlte2_pdq.constants still works, with a DeprecationWarning, and returns the current values."""
-
-    @override_settings(ADMINLTE2_HOME_ROUTE="my_home", ADMINLTE2_USE_STRICT_POLICY=True)
-    def test__current_values(self):
-        """Each constant reads the current setting, and warns with its replacement."""
-        cases = {
-            "HOME_ROUTE": ("my_home", "app_settings.HOME_ROUTE"),
-            "STRICT_POLICY": (True, "app_settings.strict_policy"),
-            "LOGIN_REQUIRED": (True, "app_settings.login_required"),
-            "PACKAGE_PAGE_ROUTES": (PACKAGE_PAGE_ROUTES, "adminlte2_pdq.app_settings.PACKAGE_PAGE_ROUTES"),
-        }
-        for module_name in ("constants", "constants.general_constants", "constants.route_and_policy_constants"):
-            module = __import__(f"adminlte2_pdq.{module_name}", fromlist=["_"])
-            for name, (value, replacement) in cases.items():
-                with self.subTest(module=module_name, constant=name):
-                    with self.assertWarnsMessage(DeprecationWarning, replacement):
-                        self.assertEqual(value, getattr(module, name))
-
-    def test__every_constant(self):
-        """Every old constant has a replacement in app_settings."""
-        from adminlte2_pdq import constants
-
-        for name in constants._REPLACEMENTS:
-            with self.subTest(constant=name), warnings.catch_warnings():
-                warnings.simplefilter("ignore", DeprecationWarning)
-                getattr(constants, name)
-
-    def test__unknown_name(self):
-        """A name that was never a constant raises AttributeError."""
-        from adminlte2_pdq import constants
-
-        with self.assertRaisesMessage(AttributeError, "has no attribute 'NOT_A_CONSTANT'"):
-            constants.NOT_A_CONSTANT  # noqa: B018
