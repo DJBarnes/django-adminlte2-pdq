@@ -13,6 +13,10 @@ Action Needed When Upgrading
   keep using 0.4.x, the last releases for Python 3.7 to 3.10 and Django 3.2
   and 4.2.
 
+* **Removed: the django_admin_follows_browser_dark_mode template tag and
+  django_admin_light_colors.css.** The admin pages used them only before
+  Django 4.2. A project template that loads either one can drop it.
+
 0.4.2 - Command Updates and Sample Form Fixes
 =============================================
 

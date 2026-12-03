@@ -8,7 +8,6 @@ import tempfile
 from pathlib import Path
 
 # Third-Party Imports.
-import django
 from django.core.management import call_command
 from django.template.loader import render_to_string
 from django.test import SimpleTestCase, override_settings
@@ -68,15 +67,12 @@ class StaticFilesTestCase(SimpleTestCase):
         """collectstatic works with ManifestStaticFilesStorage, which fails on any url(), @import, or source map that
         points at a missing file, in any static file, vendored ones included. The stylesheets then load by their
         hashed names, including each consistent colors file, whose path the template builds from the part."""
-        if django.VERSION >= (4, 2):
-            storage_settings = {
-                "STORAGES": {
-                    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
-                    "staticfiles": {"BACKEND": MANIFEST_STORAGE},
-                }
+        storage_settings = {
+            "STORAGES": {
+                "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+                "staticfiles": {"BACKEND": MANIFEST_STORAGE},
             }
-        else:
-            storage_settings = {"STATICFILES_STORAGE": MANIFEST_STORAGE}
+        }
 
         with tempfile.TemporaryDirectory() as static_root:
             with override_settings(STATIC_ROOT=static_root, **storage_settings):

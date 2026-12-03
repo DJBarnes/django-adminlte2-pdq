@@ -41,6 +41,7 @@ import io
 import os
 import tempfile
 import textwrap
+import tomllib
 from pathlib import Path
 from types import ModuleType
 
@@ -97,10 +98,6 @@ def screenshot_email():
     """The email of the logged-in user in the screenshots, for the gravatar."""
     if "DOCS_SCREENSHOT_EMAIL" in os.environ:
         return os.environ["DOCS_SCREENSHOT_EMAIL"]
-    try:
-        import tomllib  # noqa: PLC0415
-    except ImportError:  # Python < 3.11.
-        return ""
     with open(REPOSITORY_DIR / "pyproject.toml", "rb") as file:
         return tomllib.load(file)["project"]["authors"][0]["email"]
 
