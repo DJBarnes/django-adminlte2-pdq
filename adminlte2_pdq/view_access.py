@@ -171,10 +171,34 @@ def _reasons(middleware, view_data, checks_login_itself, all_whitelists=False):
     return reasons or ["loose policy"]
 
 
-def _admin_checks_staff_login(view_wrappers, view_func):
+def _view_wrappers(view_func):
+    """Yield the view function and the functions it wraps: through __wrapped__, which functools.wraps sets, and
+    through the closures, a few levels deep."""
+    to_check = [(view_func, 0)]
+    checked = set()
+    while to_check:
+        func, depth = to_check.pop()
+        if func is None or id(func) in checked or depth > 5:
+            continue
+        checked.add(id(func))
+        yield func
+        to_check.append((getattr(func, "__wrapped__", None), depth + 1))
+        for cell in getattr(func, "__closure__", None) or ():
+            try:
+                contents = cell.cell_contents
+            except ValueError:
+                # An empty cell, for a variable that isn't set yet.
+                continue
+            for item in contents if isinstance(contents, (list, tuple)) else (contents,):
+                if callable(item) and not isinstance(item, type):
+                    to_check.append((item, depth + 1))
+
+
+def _admin_checks_staff_login(view_func):
     """Whether the admin's admin_view() wrapper, which sends users who aren't logged-in staff to the admin's login page,
-    protects the view. It keeps the AdminSite, or the ModelAdmin for a model's pages, in its closure."""
-    for func in view_wrappers(view_func):
+    protects the view. It keeps the AdminSite, or the ModelAdmin for a model's pages, in its closure, and sets no
+    attributes to find it by, unlike Django's login_required."""
+    for func in _view_wrappers(view_func):
         for cell in getattr(func, "__closure__", None) or ():
             try:
                 contents = cell.cell_contents
@@ -203,7 +227,7 @@ def view_access(middleware, url):
     """
     # Imported here: the sidebar template tags import the menu and admin menu modules, which the system checks
     # don't need at startup.
-    from adminlte2_pdq.templatetags.sidebar_menu import view_checks_login_itself, view_wrappers  # noqa: PLC0415
+    from adminlte2_pdq.templatetags.sidebar_menu import view_checks_login_itself  # noqa: PLC0415
 
     view_data = middleware.parse_view_data(url.path, url.match, update_view=False)
     # Django's own login_required, permission_required, and access mixins, and the admin's staff login, send
@@ -211,7 +235,7 @@ def view_access(middleware, url):
     # from the view data instead.
     checks_login_itself = False
     if not view_data["decorator_name"]:
-        if _admin_checks_staff_login(view_wrappers, url.match.func):
+        if _admin_checks_staff_login(url.match.func):
             checks_login_itself = "admin"
         else:
             checks_login_itself = view_checks_login_itself(url.match.func, view_data["view_class"])

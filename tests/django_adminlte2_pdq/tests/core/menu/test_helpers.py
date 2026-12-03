@@ -3,13 +3,18 @@ Tests for the sidebar menu's node helpers: permissions, urls, whitelists, and ac
 """
 
 # System Imports.
+from functools import wraps
 from unittest.mock import patch
 
 # Third-party Imports.
+from django.contrib.auth.decorators import login_required, permission_required, user_passes_test
+from django.contrib.auth.mixins import PermissionRequiredMixin
 from django.core.exceptions import ImproperlyConfigured
-from django.http import HttpRequest
+from django.http import HttpRequest, HttpResponse
 from django.test import override_settings, RequestFactory
 from django.urls import NoReverseMatch
+from django.utils.decorators import method_decorator
+from django.views.generic import View
 
 # Internal Imports.
 from adminlte2_pdq.templatetags import sidebar_menu
@@ -24,6 +29,62 @@ EXTERNAL_URL = "https://github.com"
 # The sample views' permissions: sample1 requires all of them, sample2 one of them. Both also require login.
 SAMPLE1_PERMISSIONS = ["auth.add_group", "auth.change_group", "auth.delete_group"]
 SAMPLE2_PERMISSIONS = ["auth.add_permission", "auth.change_permission", "auth.delete_permission"]
+
+
+def _view(request):
+    """A view without a login check."""
+    return HttpResponse()
+
+
+async def _async_view(request):
+    """An async view without a login check."""
+    return HttpResponse()
+
+
+def _other_decorator(view_func):
+    """A decorator that isn't a login check, and keeps the view's attributes with functools.wraps."""
+
+    @wraps(view_func)
+    def wrapper(request, *args, **kwargs):
+        return view_func(request, *args, **kwargs)
+
+    return wrapper
+
+
+class _PlainView(View):
+    """A class view without a login check."""
+
+
+@method_decorator(login_required, name="dispatch")
+class _LoginRequiredDispatchView(View):
+    """A class view with Django's login_required on dispatch."""
+
+
+@method_decorator([_other_decorator, permission_required("auth.add_group")], name="dispatch")
+class _StackedDispatchView(View):
+    """A class view with Django's permission_required on dispatch, under another decorator."""
+
+
+class _PermissionRequiredMixinView(PermissionRequiredMixin, View):
+    """A class view with one of Django's access mixins."""
+
+    permission_required = "auth.add_group"
+
+
+# Views, and whether Django's own login check protects them: (view function, view class, expected).
+VIEWS_CHECKING_LOGIN = {
+    "function without a check": (_view, None, False),
+    "function under another decorator": (_other_decorator(_view), None, False),
+    "login_required": (login_required(_view), None, True),
+    "login_required on an async view": (login_required(_async_view), None, True),
+    "permission_required": (permission_required("auth.add_group")(_view), None, True),
+    "user_passes_test": (user_passes_test(bool)(_view), None, True),
+    "login_required under another decorator": (_other_decorator(login_required(_view)), None, True),
+    "class without a check": (None, _PlainView, False),
+    "login_required on dispatch": (None, _LoginRequiredDispatchView, True),
+    "stacked decorators on dispatch": (None, _StackedDispatchView, True),
+    "access mixin": (None, _PermissionRequiredMixinView, True),
+}
 
 # What get_permissions_from_node() returns for a node without any settings, or that links to a view without any.
 NO_PERMISSIONS = {
@@ -238,21 +299,12 @@ class SidebarMenuHelpersTestCase(SidebarMenuBaseTestCase):
 
     # region view_checks_login_itself() Function
 
-    def test__view_checks_login_itself__skips_empty_closure_cells(self):
-        """An empty closure cell, for a variable that isn't set yet, is skipped while the closures are searched."""
-
-        def outer():
-            def view(request):
-                return later(request)  # noqa: F821 (deleted below, so the cell is empty)
-
-            later = None
-            del later
-            return view
-
-        view = outer()
-
-        self.assertRaises(ValueError, lambda: view.__closure__[0].cell_contents)
-        self.assertFalse(sidebar_menu.view_checks_login_itself(view))
+    def test__view_checks_login_itself(self):
+        """Django's own login_required, permission_required, user_passes_test, and access mixins are found, on a
+        function, under other decorators, and on a class's dispatch."""
+        for name, (view_func, view_class, expected) in VIEWS_CHECKING_LOGIN.items():
+            with self.subTest(view=name):
+                self.assertEqual(expected, sidebar_menu.view_checks_login_itself(view_func, view_class))
 
     # endregion view_checks_login_itself() Function
 
