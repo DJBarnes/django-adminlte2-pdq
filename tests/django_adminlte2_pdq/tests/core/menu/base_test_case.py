@@ -222,7 +222,7 @@ class SidebarMenuBaseTestCase(TestCase):
         """
         self.assertEqual(len(row), len(USERS), f"The row {labels} must have a column for every user.")
         (anchor_link,) = tree["nodes"]
-        for (user_name, user), expected in zip(users.items(), row):
+        for (user_name, user), expected in zip(users.items(), row, strict=True):
             with self.subTest(**labels, user=user_name):
                 self.assertEqual(
                     sidebar_menu.check_for_one_permission_in_node_list(user, [tree]),
@@ -242,7 +242,7 @@ class SidebarMenuBaseTestCase(TestCase):
         The labels name the row in failure messages.
         """
         self.assertEqual(len(row), len(USERS), f"The row {labels} must have a column for every user.")
-        for (user_name, user), expected in zip(users.items(), row):
+        for (user_name, user), expected in zip(users.items(), row, strict=True):
             with self.subTest(**labels, user=user_name):
                 self.assertEqual(
                     sidebar_menu.is_allowed_tree_root(user, tree),
@@ -261,7 +261,7 @@ class SidebarMenuBaseTestCase(TestCase):
         The labels name the row in failure messages.
         """
         self.assertEqual(len(row), len(USERS), f"The row {labels} must have a column for every user.")
-        for (user_name, user), expected in zip(users.items(), row):
+        for (user_name, user), expected in zip(users.items(), row, strict=True):
             with self.subTest(**labels, user=user_name):
                 self.assertEqual(
                     sidebar_menu.is_allowed_node(user, node),

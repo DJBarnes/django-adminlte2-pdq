@@ -349,7 +349,7 @@ class AccessTestCase(IntegrationTestCase):
                 for view_type in VIEW_TYPES:
                     for row, cells in table.items():
                         self.assertEqual(len(cells), len(USERS), f"The {row} row must have a column for every user.")
-                        for (user_name, user), outcome in zip(users.items(), cells):
+                        for (user_name, user), outcome in zip(users.items(), cells, strict=True):
                             labels = {"view": f"{view_type} view, {row}", "user": user_name}
                             if form:
                                 labels["whitelists"] = form

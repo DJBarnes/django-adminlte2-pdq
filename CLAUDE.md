@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-`django-adminlte2-pdq` is a reusable Django app (package `adminlte2_pdq`, built with flit) that provides AdminLTE2 templates, a settings-driven sidebar menu, Django Admin restyling, and an authentication/authorization layer (middleware + decorators + mixins). It supports Python >= 3.7 and Django >= 3.2, so avoid syntax or Django APIs newer than those floors.
+`django-adminlte2-pdq` is a reusable Django app (package `adminlte2_pdq`, built with flit) that provides AdminLTE2 templates, a settings-driven sidebar menu, Django Admin restyling, and an authentication/authorization layer (middleware + decorators + mixins). It supports Python >= 3.11 and Django >= 5.2, the versions still supported upstream, so avoid syntax or Django APIs newer than those floors.
 
 ## Commands
 
@@ -86,7 +86,7 @@ Some CSS under `adminlte2_pdq/static/adminlte2_pdq/css/` is generated and commit
 - Policy behavior is tested with tables of expected results: one table per policy setup, a row per kind of view or node, a column per kind of user. `core/auth/access/` holds the view access tables (outcome, warnings, and messages; each row runs for a function view and a class view; the whitelist tables run once with the exact whitelists and once with the fuzzy ones), and `core/menu/` the sidebar visibility tables. Each table file has a legend of the cell values and user columns, and `base_test_case.py` in each folder explains how a cell is checked. Tests that don't fit a table (stacked decorators, combined mixins, production 403 handling, isolated decorator/mixin tests) are in `core/auth/decorators/` and `core/auth/mixins/`; the other middleware behavior (login redirect, skipped routes, 403 and 404 handling, URL processing, MIDDLEWARE setup) is in `core/auth/middleware/`, one file per topic.
 - The access tables check the exact set of middleware warnings per cell (`warnings.catch_warnings`); other tests assert warnings with `pytest.warns`.
 - Use `subTest` only to loop over data, with keyword labels (`self.subTest(view=..., user=...)`). A scenario with its own setup gets its own test method instead.
-- `subTest` results need pytest 9 (Python 3.10+, built in) or the pytest-subtests plugin (older Python); the `test` extras install the right one. pytest-subtests reports a failed subtest as `SUBFAIL`, pytest 9 as `SUBFAILED`, and both count it as a failed test.
+- pytest 9 reports `subTest` results itself, and reports a failed subtest as `SUBFAILED`, which counts as a failed test.
 
 ### Docs
 

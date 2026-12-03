@@ -455,9 +455,8 @@ class ColorCssTestCase(SimpleTestCase):
         for index, first in enumerate(colors):
             for second in colors[index + 1 :]:
                 with self.subTest(first=first.name, second=second.name):
-                    distance = (
-                        sum((a - b) ** 2 for a, b in zip(rgb(first.light_accent), rgb(second.light_accent))) ** 0.5
-                    )
+                    pairs = zip(rgb(first.light_accent), rgb(second.light_accent), strict=True)
+                    distance = sum((a - b) ** 2 for a, b in pairs) ** 0.5
                     self.assertGreaterEqual(distance, 12, (first.light_accent, second.light_accent))
 
     def test__main__writes_the_css_files(self):

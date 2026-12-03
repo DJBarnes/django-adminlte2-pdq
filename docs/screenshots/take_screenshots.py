@@ -403,8 +403,9 @@ class TemplateScreenshots(StaticLiveServerTestCase):
         """The dark mode example: the same page with a light skin and with its dark skin."""
         self.log_in()
         for skin, name in (("skin-blue", "dark-mode-light"), ("skin-blue-dark", "dark-mode-dark")):
-            with self.subTest(example=name), override_settings(
-                ADMINLTE2_SKIN_CLASS=skin, ADMINLTE2_SKIN_FOLLOW_BROWSER=False
+            with (
+                self.subTest(example=name),
+                override_settings(ADMINLTE2_SKIN_CLASS=skin, ADMINLTE2_SKIN_FOLLOW_BROWSER=False),
             ):
                 self.open(None, "/home/", 1000, 600)
                 self.save(self.driver.get_screenshot_as_png(), name, folder="configuration")
@@ -488,8 +489,9 @@ class TemplateScreenshots(StaticLiveServerTestCase):
         """The admin index, as info boxes and as Django's list, and a change list with the admin menu."""
         self.log_in_admin()
         for app_list, name in ((False, "admin-index"), (True, "admin-index-app-list")):
-            with self.subTest(example=name), override_settings(
-                **{**ADMIN_DEFAULTS, "ADMINLTE2_ADMIN_INDEX_USE_APP_LIST": app_list}
+            with (
+                self.subTest(example=name),
+                override_settings(**{**ADMIN_DEFAULTS, "ADMINLTE2_ADMIN_INDEX_USE_APP_LIST": app_list}),
             ):
                 self.open(None, "/admin/", 1100, 560)
                 self.save(self.driver.get_screenshot_as_png(), name, folder="admin")
@@ -532,8 +534,9 @@ class TemplateScreenshots(StaticLiveServerTestCase):
             ({"SHOW_RECENT_ACTIVITY_TAB": True}, "admin-control-sidebar"),
             ({"SHOW_RECENT_ACTIVITY_TAB": True, "SHOW_SETTINGS_TAB": True}, "admin-control-sidebar-tabs"),
         ):
-            with self.subTest(example=name), override_settings(
-                **ADMIN_DEFAULTS, ADMINLTE2_ADMIN_CONTROL_SIDEBAR_TABS=tabs
+            with (
+                self.subTest(example=name),
+                override_settings(**ADMIN_DEFAULTS, ADMINLTE2_ADMIN_CONTROL_SIDEBAR_TABS=tabs),
             ):
                 self.open(None, "/admin/", 1100, 560)
                 self.driver.find_element(By.CSS_SELECTOR, '[data-toggle="control-sidebar"]').click()
