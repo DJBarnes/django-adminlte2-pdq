@@ -17,6 +17,8 @@ from unittest import SkipTest
 # Third-Party Imports.
 from django.contrib.auth import get_user_model
 from django.contrib.staticfiles.testing import StaticLiveServerTestCase
+from selenium import webdriver
+from selenium.webdriver.firefox.service import Service
 
 
 class AdminLayoutTestCase(StaticLiveServerTestCase):
@@ -26,12 +28,6 @@ class AdminLayoutTestCase(StaticLiveServerTestCase):
     def setUpClass(cls):
         if not os.environ.get("ADMINLTE2_BROWSER_TESTS"):
             raise SkipTest("Set ADMINLTE2_BROWSER_TESTS to run the browser tests.")
-        try:
-            # Imported here: Selenium is only installed with the test extras on Python 3.10 and later.
-            from selenium import webdriver  # noqa: PLC0415
-            from selenium.webdriver.firefox.service import Service  # noqa: PLC0415
-        except ImportError as error:
-            raise SkipTest("The browser tests need Selenium.") from error
         super().setUpClass()
         options = webdriver.FirefoxOptions()
         options.add_argument("-headless")
