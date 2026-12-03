@@ -10,7 +10,9 @@ sphinx:
   configuration: docs/source/conf.py
   fail_on_warning: true
 
-# Explicitly set the version of Python and its requirements
+# The docs requirements, and the package itself: adminlte2_pdq.__version__ reads the installed package's metadata.
 python:
   install:
     - requirements: docs/requirements.txt
+    - method: pip
+      path: .

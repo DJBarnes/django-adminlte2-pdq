@@ -29,12 +29,12 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install uv==0.13.7
 
-      # Builds the sdist and wheel with the project's build backend (flit_core, from pyproject.toml).
+      # Builds the sdist and wheel with the project's build backend (uv_build, from pyproject.toml).
       - name: build release distributions
         run: |
           uv build
 
-      # The release's version comes from __version__, not from the tag. Stop if they differ, such as a tag pushed on
+      # The release's version comes from pyproject.toml, not from the tag. Stop if they differ, such as a tag pushed on
       # the wrong commit, before anything is published.
       - name: Check the tag matches the package version
         run: |

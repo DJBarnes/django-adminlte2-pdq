@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-`django-adminlte2-pdq` is a reusable Django app (package `adminlte2_pdq`, built with flit) that provides AdminLTE2 templates, a settings-driven sidebar menu, Django Admin restyling, and an authentication/authorization layer (middleware + decorators + mixins). It supports Python >= 3.11 and Django >= 5.2, the versions still supported upstream, so avoid syntax or Django APIs newer than those floors.
+`django-adminlte2-pdq` is a reusable Django app (package `adminlte2_pdq`, built with uv_build) that provides AdminLTE2 templates, a settings-driven sidebar menu, Django Admin restyling, and an authentication/authorization layer (middleware + decorators + mixins). It supports Python >= 3.11 and Django >= 5.2, the versions still supported upstream, so avoid syntax or Django APIs newer than those floors.
 
 ## Commands
 

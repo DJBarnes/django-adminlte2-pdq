@@ -1,13 +1,14 @@
 # Build properties for deployment.
 [build-system]
-requires = ["flit_core >=3.2,<4"]
-build-backend = "flit_core.buildapi"
+requires = ["uv_build>=0.13.7,<0.14"]
+build-backend = "uv_build"
 
 
 # region Core Project Settings and Metadata
 
 [project]
 name = "django-adminlte2-pdq"
+version = "0.4.3"
 description = "A Django app that takes all of the work out of making a beautiful and functional web application pretty darn quickly (PDQ) using the AdminLTE2 theme."
 readme = "README.md"
 authors = [
@@ -17,7 +18,8 @@ maintainers = [
     { name = "David Barnes", email = "barnesdavidj@gmail.com" },
     { name = "Brandon Rodriguez", email = "brodriguez8774@gmail.com" },
 ]
-license = { file = "LICENSE" }
+license = "MIT"
+license-files = ["LICENSE"]
 classifiers = [
     "Environment :: Web Environment",
     "Framework :: Django",
@@ -27,7 +29,6 @@ classifiers = [
     "Framework :: Django :: 6.0",
     "Framework :: Django :: 6.1",
     "Intended Audience :: Developers",
-    "License :: OSI Approved :: MIT License",
     "Operating System :: OS Independent",
     "Programming Language :: Python",
     "Programming Language :: Python :: 3",
@@ -54,7 +55,6 @@ requires-python = ">=3.11"
 dependencies = [
     "django >= 5.2",
 ]
-dynamic = ["version"]
 
 
 [project.optional-dependencies]
@@ -99,9 +99,10 @@ Homepage = "https://github.com/djbarnes/django-adminlte2-pdq"
 
 # region Third-Party Package Settings
 
-# Flit build settings
-[tool.flit.module]
-name = "adminlte2_pdq"
+# uv_build settings: the package is at the top of the repository, not in src/.
+[tool.uv.build-backend]
+module-name = "adminlte2_pdq"
+module-root = ""
 
 # "uv" development environment settings.
 [tool.uv]
