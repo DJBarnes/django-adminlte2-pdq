@@ -10,6 +10,23 @@ from adminlte2_pdq.view_access import view_urls
 
 AUTH_MIDDLEWARE = "adminlte2_pdq.middleware.AuthMiddleware"
 
+# Setting names that 0.5.0 removed, and the settings that replace them. The package no longer reads them.
+REMOVED_SETTINGS = {
+    # Deprecated in 0.3.0.
+    "LOGOUT_URL": "ADMINLTE2_LOGOUT_URL",
+    "PWD_RESET_ROUTE": "ADMINLTE2_PASSWORD_RESET_ROUTE",
+    "PWD_RESET_DONE_ROUTE": "ADMINLTE2_PASSWORD_RESET_DONE_ROUTE",
+    "PWD_RESET_CONFIRM_ROUTE": "ADMINLTE2_PASSWORD_RESET_CONFIRM_ROUTE",
+    "PWD_RESET_COMPLETE_ROUTE": "ADMINLTE2_PASSWORD_RESET_COMPLETE_ROUTE",
+    "REGISTER_ROUTE": "ADMINLTE2_REGISTER_ROUTE",
+    "PWD_CHANGE": "ADMINLTE2_PASSWORD_CHANGE_ROUTE",
+    "PWD_CHANGE_DONE": "ADMINLTE2_PASSWORD_CHANGE_DONE_ROUTE",
+    "WEBSOCKET_URL": "ADMINLTE2_WEBSOCKET_URL",
+    # Deprecated in 0.4.0.
+    "ADMINLTE2_STRICT_POLICY_SERVE_403_FUZZY_WHITELIST": "ADMINLTE2_SERVE_403_FUZZY_WHITELIST",
+    "ADMINLTE2_STRICT_POLICY_SERVE_404_FUZZY_WHITELIST": "ADMINLTE2_SERVE_404_FUZZY_WHITELIST",
+}
+
 
 @register("adminlte2_pdq")
 def check_views_define_permissions(app_configs, **kwargs):  # noqa: ARG001
@@ -47,3 +64,23 @@ def check_views_define_permissions(app_configs, **kwargs):  # noqa: ARG001
                 )
             )
     return warnings
+
+
+@register("adminlte2_pdq")
+def check_removed_settings(app_configs, **kwargs):  # noqa: ARG001
+    """adminlte2_pdq.W002: settings the project sets under a name that 0.5.0 removed.
+
+    The package no longer reads them, so the project gets the new setting's value (or its default) instead.
+    """
+    return [
+        CheckWarning(
+            f"The {old_name} setting was removed in django-adminlte2-pdq 0.5.0, and is no longer read.",
+            hint=(
+                f"Rename it to {new_name}. If the project uses {old_name} for something else, add "
+                "adminlte2_pdq.W002 to SILENCED_SYSTEM_CHECKS."
+            ),
+            id="adminlte2_pdq.W002",
+        )
+        for old_name, new_name in REMOVED_SETTINGS.items()
+        if hasattr(settings, old_name)
+    ]
