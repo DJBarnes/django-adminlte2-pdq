@@ -227,9 +227,9 @@ it empty to remove the header, sidebar, or footer from that page.
 The Footer
 ----------
 
-The footer shows a copyright with the current year, and a version number. To
-set the version number, use the :ref:`configuration/home:ADMINLTE2_VERSION`
-setting; no template is needed.
+The footer shows a copyright with the current year and, when the
+:ref:`configuration/home:ADMINLTE2_VERSION` setting is set, a version number.
+No template is needed for the version.
 
 .. image:: ../../img/template/django-adminlte2-pdq-footer-original.webp
     :alt: The default footer

@@ -13,6 +13,13 @@ Action Needed When Upgrading
   keep using 0.4.x, the last releases for Python 3.7 to 3.10 and Django 3.2
   and 4.2.
 
+* **Changed: the footer shows no version unless ADMINLTE2_VERSION is set.**
+  Before, it showed "Version 0.1" by default. A project that sets the version
+  by overriding the ``version_number`` block now needs to set
+  ``ADMINLTE2_VERSION`` instead, or override the ``version`` block, which
+  shows its content whether or not the setting is set. See
+  :ref:`configuration/home:ADMINLTE2_VERSION`.
+
 * **Removed: the adminlte2_pdq.constants module.** It was deprecated in
   0.4.0. Read settings through ``adminlte2_pdq.app_settings.app_settings``
   instead, such as ``app_settings.HOME_ROUTE`` for ``HOME_ROUTE`` and

@@ -320,7 +320,7 @@ def get_logo_text_small():
 
 @register.simple_tag()
 def get_version():
-    """Get the version shown in the footer from the settings and default to 0.1"""
+    """Get the version shown in the footer from the settings. Empty when it isn't set, and the footer shows none."""
     return app_settings.VERSION
 
 

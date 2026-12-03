@@ -709,10 +709,28 @@ class TemplateTagTestCase(TestCase):
         self.assertIn("/foobar/logout", rendered_template)
 
     def test__get_version__no_entry_in_settings(self):
-        """Defaults to 0.1."""
+        """Empty by default, and the footer shows no version."""
         rendered_template = Template("{% load adminlte_tags %}{% get_version %}").render(Context({}))
+        footer = Template("{% include 'adminlte2/partials/_main_footer.html' %}").render(Context({}))
 
-        self.assertEqual("0.1", rendered_template)
+        self.assertEqual("", rendered_template)
+        self.assertNotIn("Version", footer)
+
+    def test__footer_version_block_override(self):
+        """A template that overrides the version block shows its content, with or without ADMINLTE2_VERSION. One that
+        overrides only version_number shows it only with ADMINLTE2_VERSION."""
+        overrides = {
+            "version": "{% block version %}Release 7{% endblock version %}",
+            "version_number": "{% block version_number %}Release 7{% endblock version_number %}",
+        }
+        for block, override in overrides.items():
+            for version in ("", "2.4.1"):
+                with self.subTest(block=block, version=version), override_settings(ADMINLTE2_VERSION=version):
+                    template = Template('{% extends "adminlte2/partials/_main_footer.html" %}' + override)
+
+                    shown = "Release 7" in template.render(Context({}))
+
+                    self.assertEqual(block == "version" or bool(version), shown)
 
     @override_settings(ADMINLTE2_VERSION="2.4.1")
     def test__get_version__entry_in_settings(self):
