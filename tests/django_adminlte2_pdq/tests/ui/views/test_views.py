@@ -391,9 +391,12 @@ class PackagePageAccessTestCase(TestCase):
                             self.client.logout()
                         url = reverse(route)
 
-                        with override_settings(
-                            ADMINLTE2_USE_LOGIN_REQUIRED=login_required, ADMINLTE2_USE_STRICT_POLICY=strict_policy
-                        ), warnings.catch_warnings(record=True) as caught:
+                        with (
+                            override_settings(
+                                ADMINLTE2_USE_LOGIN_REQUIRED=login_required, ADMINLTE2_USE_STRICT_POLICY=strict_policy
+                            ),
+                            warnings.catch_warnings(record=True) as caught,
+                        ):
                             warnings.simplefilter("always")
                             response = self.client.get(url)
 
@@ -441,9 +444,12 @@ class AccessSamplePagesTestCase(TestCase):
         self.client.logout()
         if user:
             self.client.force_login(user)
-        with override_settings(
-            ADMINLTE2_USE_LOGIN_REQUIRED=login_required, ADMINLTE2_USE_STRICT_POLICY=strict_policy, **extra_settings
-        ), warnings.catch_warnings(record=True) as caught:
+        with (
+            override_settings(
+                ADMINLTE2_USE_LOGIN_REQUIRED=login_required, ADMINLTE2_USE_STRICT_POLICY=strict_policy, **extra_settings
+            ),
+            warnings.catch_warnings(record=True) as caught,
+        ):
             warnings.simplefilter("always")
             response = self.client.get(reverse(route))
         self.assertEqual([], [str(warning.message) for warning in caught])
@@ -525,8 +531,11 @@ class AccessSamplePagesTestCase(TestCase):
             ],
         }
         for policy, (login_required, strict_policy) in self.POLICIES.items():
-            with self.subTest(policy=policy), override_settings(
-                ADMINLTE2_USE_LOGIN_REQUIRED=login_required, ADMINLTE2_USE_STRICT_POLICY=strict_policy
+            with (
+                self.subTest(policy=policy),
+                override_settings(
+                    ADMINLTE2_USE_LOGIN_REQUIRED=login_required, ADMINLTE2_USE_STRICT_POLICY=strict_policy
+                ),
             ):
                 menu = get_default_menu()
                 self.assertEqual(

@@ -100,7 +100,7 @@ class DarkCssTestCase(SimpleTestCase):
         rgb = {name: [int(value[i : i + 2], 16) for i in (1, 3, 5)] for name, value in tints.items()}
         for first, second in (("navy", "blue"), ("blue", "primary"), ("navy", "primary")):
             with self.subTest(first=first, second=second):
-                distance = sum((a - b) ** 2 for a, b in zip(rgb[first], rgb[second])) ** 0.5
+                distance = sum((a - b) ** 2 for a, b in zip(rgb[first], rgb[second], strict=True)) ** 0.5
                 self.assertGreaterEqual(distance, 15, tints)
 
     def test__main__writes_the_css_files(self):

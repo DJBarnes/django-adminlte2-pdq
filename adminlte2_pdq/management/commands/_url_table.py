@@ -80,12 +80,12 @@ class Table:
         self.headings = headings
         self.widths = [len(heading) for heading in headings]
         for row in rows:
-            self.widths = [max(width, len(cell)) for width, cell in zip(self.widths, row)]
+            self.widths = [max(width, len(cell)) for width, cell in zip(self.widths, row, strict=True)]
         self.separator = "+-" + "-+-".join("-" * width for width in self.widths) + "-+"
 
     def row(self, cells):
         """A row of the table, each cell padded to its column's width."""
-        return "| " + " | ".join(cell.ljust(width) for cell, width in zip(cells, self.widths)) + " |"
+        return "| " + " | ".join(cell.ljust(width) for cell, width in zip(cells, self.widths, strict=True)) + " |"
 
     def heading_row(self):
         """The row of column headings."""

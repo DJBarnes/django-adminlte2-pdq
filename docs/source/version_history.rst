@@ -1,6 +1,18 @@
 Version History
 ***************
 
+Unreleased
+==========
+
+Action Needed When Upgrading
+----------------------------
+
+* **Removed: support for Python before 3.11 and Django before 5.2.** The
+  package supports the versions that are still supported upstream: Python
+  3.11 and later, and Django 5.2 and later. Projects on older versions can
+  keep using 0.4.x, the last releases for Python 3.7 to 3.10 and Django 3.2
+  and 4.2.
+
 0.4.3 - Docs Fixes
 ==================
 

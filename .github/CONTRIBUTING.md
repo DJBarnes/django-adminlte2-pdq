@@ -75,7 +75,7 @@ To run the full matrix of Python and Django versions, run `tox`.
 ADMINLTE2_BROWSER_TESTS=1 uv run pytest tests/django_adminlte2_pdq/tests/ui/browser/
 ```
 
-They need Firefox, Python 3.10 or later, and Selenium, which the test extras install. If Selenium doesn't find a usable Firefox or geckodriver, set `FIREFOX_BINARY` and `GECKODRIVER`, as for the docs screenshots below.
+They need Firefox and Selenium, which the test extras install. If Selenium doesn't find a usable Firefox or geckodriver, set `FIREFOX_BINARY` and `GECKODRIVER`, as for the docs screenshots below.
 
 When a new Django version breaks one, look at the admin pages on it and on the previous version, fix the package's admin CSS (`adminlte2_pdq/static/adminlte2_pdq/css/conflicts/django_admin_conflicts.css`), and add a check for anything else that changed.
 

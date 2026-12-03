@@ -51,8 +51,9 @@ class PolicyTestCase(SimpleTestCase):
         """The exact and fuzzy permission whitelists raise ImproperlyConfigured outside of the strict policy."""
         for whitelist in ("ADMINLTE2_STRICT_POLICY_WHITELIST", "ADMINLTE2_STRICT_POLICY_FUZZY_WHITELIST"):
             for policy in ({}, {"ADMINLTE2_USE_LOGIN_REQUIRED": True}):
-                with self.subTest(whitelist=whitelist, policy=policy), override_settings(
-                    **policy, **{whitelist: ["/foobar/"]}
+                with (
+                    self.subTest(whitelist=whitelist, policy=policy),
+                    override_settings(**policy, **{whitelist: ["/foobar/"]}),
                 ):
                     for value in ("strict_policy", "login_required"):
                         with self.assertRaisesMessage(

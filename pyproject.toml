@@ -21,15 +21,7 @@ license = { file = "LICENSE" }
 classifiers = [
     "Environment :: Web Environment",
     "Framework :: Django",
-    "Framework :: Django :: 3",
-    "Framework :: Django :: 3.2",
-    "Framework :: Django :: 4",
-    "Framework :: Django :: 4.0",
-    "Framework :: Django :: 4.1",
-    "Framework :: Django :: 4.2",
     "Framework :: Django :: 5",
-    "Framework :: Django :: 5.0",
-    "Framework :: Django :: 5.1",
     "Framework :: Django :: 5.2",
     "Framework :: Django :: 6",
     "Framework :: Django :: 6.0",
@@ -40,10 +32,6 @@ classifiers = [
     "Programming Language :: Python",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3 :: Only",
-    "Programming Language :: Python :: 3.7",
-    "Programming Language :: Python :: 3.8",
-    "Programming Language :: Python :: 3.9",
-    "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
@@ -62,9 +50,9 @@ keywords = [
     "style",
     "theme",
 ]
-requires-python = ">=3.7"
+requires-python = ">=3.11"
 dependencies = [
-    "django >= 3.2.0",
+    "django >= 5.2",
 ]
 dynamic = ["version"]
 
@@ -92,15 +80,13 @@ doc = [
 test = [
     "coverage",
     "django-expanded-test-cases",
-    # pytest 9 (Python 3.10+) reports subTest results itself; older versions need the pytest-subtests plugin.
-    "pytest>=9; python_version >= '3.10'",
-    "pytest; python_version < '3.10'",
+    # pytest 9 reports subTest results itself.
+    "pytest>=9",
     "pytest-cov",
     "pytest-django",
-    "pytest-subtests; python_version < '3.10'",
     "pytest-xdist",
-    # The admin layout tests in a browser (tests/django_adminlte2_pdq/tests/ui/browser/). Older Python skips them.
-    "selenium; python_version >= '3.10'",
+    # The admin layout tests in a browser (tests/django_adminlte2_pdq/tests/ui/browser/).
+    "selenium",
 ]
 
 
@@ -119,8 +105,8 @@ name = "adminlte2_pdq"
 
 # "uv" development environment settings.
 [tool.uv]
-# The development environment (`uv sync --all-extras`) uses a recent Python. The package itself supports Python 3.7
-# and later (requires-python); tox tests the older versions.
+# The development environment (`uv sync --all-extras`) uses Python 3.12 or later, which Django 6 needs. The package
+# itself supports Python 3.11 and later (requires-python); tox tests Python 3.11 with Django 5.2.
 environments = ["python_version >= '3.12'"]
 
 # "Ruff" formatter and linter settings.
@@ -252,7 +238,7 @@ exclude_also = [
 [tool.pylint.main]
 load-plugins = ["pylint_django"]
 # The oldest supported Python, for the using-*-in-unsupported-version checks.
-py-version = "3.7"
+py-version = "3.11"
 
 [tool.pylint."django foreign keys referenced by strings"]
 # A module containing Django settings to be used while linting.
