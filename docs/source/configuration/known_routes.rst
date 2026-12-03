@@ -21,22 +21,7 @@ Most of these settings take a URL name, such as ``"password_reset"`` or
 
     ``LOGIN_URL``, ``MEDIA_URL``, and ``STATIC_URL`` are Django's own settings.
     The other settings on this page belong to this package and use the
-    ``ADMINLTE2_`` prefix. Their old names without the prefix still work, with
-    a deprecation warning, and will be removed in a future release:
-
-    =============================  ==========================================
-    Old name                       New name
-    =============================  ==========================================
-    ``LOGOUT_URL``                 ``ADMINLTE2_LOGOUT_URL``
-    ``PWD_RESET_ROUTE``            ``ADMINLTE2_PASSWORD_RESET_ROUTE``
-    ``PWD_RESET_DONE_ROUTE``       ``ADMINLTE2_PASSWORD_RESET_DONE_ROUTE``
-    ``PWD_RESET_CONFIRM_ROUTE``    ``ADMINLTE2_PASSWORD_RESET_CONFIRM_ROUTE``
-    ``PWD_RESET_COMPLETE_ROUTE``   ``ADMINLTE2_PASSWORD_RESET_COMPLETE_ROUTE``
-    ``REGISTER_ROUTE``             ``ADMINLTE2_REGISTER_ROUTE``
-    ``PWD_CHANGE``                 ``ADMINLTE2_PASSWORD_CHANGE_ROUTE``
-    ``PWD_CHANGE_DONE``            ``ADMINLTE2_PASSWORD_CHANGE_DONE_ROUTE``
-    ``WEBSOCKET_URL``              ``ADMINLTE2_WEBSOCKET_URL``
-    =============================  ==========================================
+    ``ADMINLTE2_`` prefix.
 
 The home route is set by :ref:`configuration/home:ADMINLTE2_HOME_ROUTE`.
 

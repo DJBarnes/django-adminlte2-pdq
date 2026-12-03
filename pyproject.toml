@@ -167,8 +167,7 @@ ignore-variadic-names = true
 extend-ignore-names = ["assert*", "TestFormSets"]
 
 [tool.ruff.lint.per-file-ignores]
-# Packages re-export names for imports such as `from adminlte2_pdq.constants import ...`. Pylint doesn't report unused
-# imports in __init__.py files either.
+# Packages re-export names from __init__.py. Pylint doesn't report unused imports in __init__.py files either.
 "__init__.py" = ["F401"]
 # Test views and hooks take arguments they don't use, tests call private helpers, and they import inside test methods
 # to load patched settings.

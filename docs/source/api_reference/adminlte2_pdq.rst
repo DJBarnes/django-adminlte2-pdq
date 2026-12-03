@@ -7,7 +7,6 @@ Subpackages
 .. toctree::
    :maxdepth: 4
 
-   adminlte2_pdq.constants
    adminlte2_pdq.management
    adminlte2_pdq.templatetags
    adminlte2_pdq.views

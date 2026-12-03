@@ -18,7 +18,6 @@ Every setting is documented in docs/source/configuration/ (tested in core/settin
 
 # System Imports.
 import copy
-import warnings
 
 # Third-Party Imports.
 from django.conf import settings
@@ -122,13 +121,11 @@ class Setting:
 
     :param default: The value when the project doesn't set it.
     :param convert: A function applied to the value, such as tuple for a list of path prefixes.
-    :param old_name: The setting's name before it was renamed. The old name still works, with a deprecation warning.
     """
 
-    def __init__(self, default, convert=None, old_name=None):
+    def __init__(self, default, convert=None):
         self.default = default
         self.convert = convert
-        self.old_name = old_name
         self.name = None
         self.setting_name = None
 
@@ -146,17 +143,7 @@ class Setting:
     def read(self):
         """Read the setting from the Django settings."""
         value = getattr(settings, self.setting_name, _NOT_SET)
-        if value is not _NOT_SET:
-            pass
-        elif self.old_name and hasattr(settings, self.old_name):
-            warnings.warn(
-                f"The {self.old_name} setting is deprecated and will be removed in a future release. "
-                f"Rename it to {self.setting_name}.",
-                DeprecationWarning,
-                stacklevel=2,
-            )
-            value = getattr(settings, self.old_name)
-        else:
+        if value is _NOT_SET:
             # A copy of a default list or dict, so that changing it doesn't change the default. Others as they are:
             # copying a lazy default, such as reverse_lazy(), is slow.
             value = _copy(self.default)
@@ -203,8 +190,8 @@ class AppSettings:
     REDIRECT_TO_HOME_ON_403 = Setting(True)
     REDIRECT_TO_HOME_ON_404 = Setting(True)
     # Under every policy, despite the old names.
-    SERVE_403_FUZZY_WHITELIST = Setting([], tuple, old_name="ADMINLTE2_STRICT_POLICY_SERVE_403_FUZZY_WHITELIST")
-    SERVE_404_FUZZY_WHITELIST = Setting([], tuple, old_name="ADMINLTE2_STRICT_POLICY_SERVE_404_FUZZY_WHITELIST")
+    SERVE_403_FUZZY_WHITELIST = Setting([], tuple)
+    SERVE_404_FUZZY_WHITELIST = Setting([], tuple)
     RESPONSE_403_DEBUG_MESSAGE = Setting(DEFAULT_RESPONSE_403_DEBUG_MESSAGE, _message)
     RESPONSE_403_PRODUCTION_MESSAGE = Setting(DEFAULT_NOT_FOUND_MESSAGE, _message)
     RESPONSE_404_DEBUG_MESSAGE = Setting("AdminLtePdq Warning: The page you were looking for does not exist.", _message)
@@ -212,15 +199,15 @@ class AppSettings:
 
     # Known routes (see docs/source/configuration/known_routes.rst).
     HOME_ROUTE = Setting("adminlte2_pdq:home")
-    LOGOUT_URL = Setting(reverse_lazy("logout"), old_name="LOGOUT_URL")
-    PASSWORD_RESET_ROUTE = Setting("password_reset", old_name="PWD_RESET_ROUTE")
-    PASSWORD_RESET_DONE_ROUTE = Setting("password_reset_done", old_name="PWD_RESET_DONE_ROUTE")
-    PASSWORD_RESET_CONFIRM_ROUTE = Setting("password_reset_confirm", old_name="PWD_RESET_CONFIRM_ROUTE")
-    PASSWORD_RESET_COMPLETE_ROUTE = Setting("password_reset_complete", old_name="PWD_RESET_COMPLETE_ROUTE")
-    REGISTER_ROUTE = Setting("adminlte2_pdq:register", old_name="REGISTER_ROUTE")
-    PASSWORD_CHANGE_ROUTE = Setting("password_change", old_name="PWD_CHANGE")
-    PASSWORD_CHANGE_DONE_ROUTE = Setting("password_change_done", old_name="PWD_CHANGE_DONE")
-    WEBSOCKET_URL = Setting("/ws/", old_name="WEBSOCKET_URL")
+    LOGOUT_URL = Setting(reverse_lazy("logout"))
+    PASSWORD_RESET_ROUTE = Setting("password_reset")
+    PASSWORD_RESET_DONE_ROUTE = Setting("password_reset_done")
+    PASSWORD_RESET_CONFIRM_ROUTE = Setting("password_reset_confirm")
+    PASSWORD_RESET_COMPLETE_ROUTE = Setting("password_reset_complete")
+    REGISTER_ROUTE = Setting("adminlte2_pdq:register")
+    PASSWORD_CHANGE_ROUTE = Setting("password_change")
+    PASSWORD_CHANGE_DONE_ROUTE = Setting("password_change_done")
+    WEBSOCKET_URL = Setting("/ws/")
 
     # Look (see docs/source/configuration/home.rst and front_end_styling.rst).
     LOGO_TEXT = Setting(mark_safe("<b>Admin</b>LTE"))
