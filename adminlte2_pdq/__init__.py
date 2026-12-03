@@ -1,6 +1,9 @@
 """Version declaration"""
 
-__version__ = "0.4.2"
+from importlib import metadata
+
+# The version is set in pyproject.toml.
+__version__ = metadata.version("django-adminlte2-pdq")
 
 
 def parse_version(version):
