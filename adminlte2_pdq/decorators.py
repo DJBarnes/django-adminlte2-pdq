@@ -6,11 +6,9 @@ from functools import wraps
 # Third-Party Imports.
 from asgiref.sync import iscoroutinefunction
 from django.contrib.auth import REDIRECT_FIELD_NAME
-from django.contrib.auth.decorators import user_passes_test
-from django.contrib.auth.views import redirect_to_login
+from django.contrib.auth.decorators import login_required as django_login_required
 from django.core.exceptions import ImproperlyConfigured, PermissionDenied
 from django.shortcuts import redirect
-from django.urls import reverse_lazy
 
 # Internal Imports.
 from adminlte2_pdq.app_settings import app_settings
@@ -19,104 +17,61 @@ from adminlte2_pdq.app_settings import app_settings
 # region Utility Functions
 
 
-def _user_passes_test(test_func, login_url=None, redirect_field_name=REDIRECT_FIELD_NAME):
-    """Django's user_passes_test, except that the redirect has no "next" when ADMINLTE2_USE_LOGIN_NEXT is False.
+def _login_required(function, login_url=None, redirect_field_name=REDIRECT_FIELD_NAME):
+    """Django's login_required, without "next" in the redirect when ADMINLTE2_USE_LOGIN_NEXT is False.
 
-    The setting is read when the view is called, not when it is decorated. Django's user_passes_test wraps the view
-    on each call, with the redirect field the setting gives, so it handles async views as it does without this package.
+    Django fixes redirect_field_name when the view is decorated, and the setting is read when the view is called. So
+    the view is wrapped with Django's login_required twice, with and without "next", and the setting picks one.
     """
+    with_next = django_login_required(function, redirect_field_name=redirect_field_name, login_url=login_url)
+    without_next = django_login_required(function, redirect_field_name=None, login_url=login_url)
 
-    def decorator(function):
-        def checked():
-            field_name = redirect_field_name if app_settings.USE_LOGIN_NEXT else None
-            return user_passes_test(test_func, login_url=login_url, redirect_field_name=field_name)(function)
+    if iscoroutinefunction(function):
 
-        if iscoroutinefunction(function):
+        @wraps(function)
+        async def wrap(request, *args, **kwargs):
+            view = with_next if app_settings.USE_LOGIN_NEXT else without_next
+            return await view(request, *args, **kwargs)
 
-            @wraps(function)
-            async def async_wrap(request, *args, **kwargs):
-                return await checked()(request, *args, **kwargs)
-
-            return async_wrap
+    else:
 
         @wraps(function)
         def wrap(request, *args, **kwargs):
-            return checked()(request, *args, **kwargs)
+            view = with_next if app_settings.USE_LOGIN_NEXT else without_next
+            return view(request, *args, **kwargs)
 
-        return wrap
-
-    return decorator
+    return wrap
 
 
-def _permissions_required(check_perms, acheck_perms, login_url, raise_exception):
-    """Decorator for views that checks the user's permissions with check_perms(user), or with
-    await acheck_perms(user) for an async view, as Django's permission_required does.
+def _permissions_required(function, has_perms, ahas_perms, login_url, raise_exception):
+    """Check the user's permissions as Django's permission_required does: with has_perms(user), or
+    await ahas_perms(user) for an async view.
 
-    A user who fails the check is handled as by the middleware: an anonymous user goes to the login page, with the
-    requested url as "next" unless ADMINLTE2_USE_LOGIN_NEXT is False, since they may have the permissions once logged
-    in. A logged-in user goes to login_url, without "next". With raise_exception, both get PermissionDenied instead.
-    Django's permission_required sends both to the login page, so it can't be used directly.
+    Anonymous users go to the login page through Django's login_required, since they may have the permissions once
+    logged in. A logged-in user without the permissions goes to login_url, or the home route, where Django's
+    permission_required would send them to the login page. With raise_exception, both get PermissionDenied instead.
     """
+    if iscoroutinefunction(function):
 
-    def denied(request, user):
-        if raise_exception:
-            raise PermissionDenied
-        if not user.is_authenticated:
-            redirect_field_name = REDIRECT_FIELD_NAME if app_settings.USE_LOGIN_NEXT else None
-            return redirect_to_login(request.get_full_path(), app_settings.login_url, redirect_field_name)
-        # Without a login_url, the home route, read when the view is called so that override_settings works.
-        return redirect(login_url or reverse_lazy(app_settings.HOME_ROUTE))
+        @wraps(function)
+        async def wrap(request, *args, **kwargs):
+            if await ahas_perms(await request.auser()):
+                return await function(request, *args, **kwargs)
+            if raise_exception:
+                raise PermissionDenied
+            return redirect(login_url or app_settings.HOME_ROUTE)
 
-    def decorator(function):
-        if iscoroutinefunction(function):
-
-            @wraps(function)
-            async def async_wrap(request, *args, **kwargs):
-                user = await request.auser()
-                if await acheck_perms(user):
-                    return await function(request, *args, **kwargs)
-                return denied(request, user)
-
-            return async_wrap
+    else:
 
         @wraps(function)
         def wrap(request, *args, **kwargs):
-            if check_perms(request.user):
+            if has_perms(request.user):
                 return function(request, *args, **kwargs)
-            return denied(request, request.user)
+            if raise_exception:
+                raise PermissionDenied
+            return redirect(login_url or app_settings.HOME_ROUTE)
 
-        return wrap
-
-    return decorator
-
-
-def _one_of_permission_required(perm_list, login_url, raise_exception=False):
-    """Decorator for views that checks whether a user has at least one of the permissions."""
-
-    async def acheck_perms(user):
-        for one_perm in perm_list:
-            if await user.ahas_perm(one_perm):
-                return True
-        return False
-
-    return _permissions_required(
-        lambda user: any(user.has_perm(one_perm) for one_perm in perm_list), acheck_perms, login_url, raise_exception
-    )
-
-
-def _all_permissions_required(perm_list, login_url, raise_exception=False):
-    """Decorator for views that checks whether a user has all of the permissions. Same as Django's
-    permission_required decorator, except for where a user without them is redirected."""
-
-    async def acheck_perms(user):
-        return await user.ahas_perms(perm_list)
-
-    return _permissions_required(lambda user: user.has_perms(perm_list), acheck_perms, login_url, raise_exception)
-
-
-def _is_authenticated(user):
-    """The test for the login_required and allow_without_permissions decorators."""
-    return user.is_authenticated
+    return wrap if raise_exception else _login_required(wrap)
 
 
 def _sanitize_permissions(permission):
@@ -209,9 +164,7 @@ def login_required(function=None, redirect_field_name="next", login_url=None):
         # Save values to view fetch function for middleware handling + potential debugging.
         function.admin_pdq_data = admin_pdq_data
 
-        return _user_passes_test(_is_authenticated, login_url=login_url, redirect_field_name=redirect_field_name)(
-            function
-        )
+        return _login_required(function, login_url=login_url, redirect_field_name=redirect_field_name)
 
     return decorator(function) if function else decorator
 
@@ -236,26 +189,26 @@ def allow_without_permissions(function=None, redirect_field_name="next", login_u
         # Save values to view fetch function for middleware handling + potential debugging.
         function.admin_pdq_data = admin_pdq_data
 
-        login_required_function = _user_passes_test(
-            _is_authenticated, login_url=login_url, redirect_field_name=redirect_field_name
-        )(function)
+        login_required_function = _login_required(
+            function, login_url=login_url, redirect_field_name=redirect_field_name
+        )
 
         # Skip the login check for login whitelisted views.
         if iscoroutinefunction(function):
 
             @wraps(function)
-            async def async_wrap(request, *args, **kwargs):
+            async def wrap(request, *args, **kwargs):
                 if getattr(request, "admin_pdq_login_whitelisted", False):
                     return await function(request, *args, **kwargs)
                 return await login_required_function(request, *args, **kwargs)
 
-            return async_wrap
+        else:
 
-        @wraps(function)
-        def wrap(request, *args, **kwargs):
-            if getattr(request, "admin_pdq_login_whitelisted", False):
-                return function(request, *args, **kwargs)
-            return login_required_function(request, *args, **kwargs)
+            @wraps(function)
+            def wrap(request, *args, **kwargs):
+                if getattr(request, "admin_pdq_login_whitelisted", False):
+                    return function(request, *args, **kwargs)
+                return login_required_function(request, *args, **kwargs)
 
         return wrap
 
@@ -287,7 +240,19 @@ def permission_required_one(permission, login_url=None, raise_exception=False):
         function.admin_pdq_data = admin_pdq_data
         _record_permissions(function, one_of_permissions=permissions)
 
-        return _one_of_permission_required(permissions, login_url, raise_exception)(function)
+        async def ahas_one_of_perms(user):
+            for perm in permissions:
+                if await user.ahas_perm(perm):
+                    return True
+            return False
+
+        return _permissions_required(
+            function,
+            lambda user: any(user.has_perm(perm) for perm in permissions),
+            ahas_one_of_perms,
+            login_url,
+            raise_exception,
+        )
 
     return decorator
 
@@ -317,7 +282,13 @@ def permission_required(permission, login_url=None, raise_exception=False):
         function.admin_pdq_data = admin_pdq_data
         _record_permissions(function, full_permissions=permissions)
 
-        return _all_permissions_required(permissions, login_url, raise_exception)(function)
+        return _permissions_required(
+            function,
+            lambda user: user.has_perms(permissions),
+            lambda user: user.ahas_perms(permissions),
+            login_url,
+            raise_exception,
+        )
 
     return decorator
 
