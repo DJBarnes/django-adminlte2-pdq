@@ -11,6 +11,10 @@ All settings are listed here for reference, even though some of these settings
 to the point that they have dedicated documentation pages to better explain
 the full extent of these settings.
 
+Version 0.5.0 removed some old setting names, which the package no longer
+reads. Django's system check lists any that a project still sets, as warning
+``adminlte2_pdq.W002``, with the new name. See :doc:`../version_history`.
+
 
 ----
 

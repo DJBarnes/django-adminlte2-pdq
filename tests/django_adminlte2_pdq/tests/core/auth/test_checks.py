@@ -10,7 +10,7 @@ from django.core import checks
 from django.test import SimpleTestCase, override_settings
 
 # Internal Imports.
-from adminlte2_pdq.checks import check_views_define_permissions
+from adminlte2_pdq.checks import REMOVED_SETTINGS, check_removed_settings, check_views_define_permissions
 from adminlte2_pdq.view_access import view_urls
 from tests.django_adminlte2_pdq.django_test_project import views
 
@@ -93,3 +93,28 @@ class ViewsDefinePermissionsCheckTestCase(SimpleTestCase):
             pattern = "other/"
 
         self.assertEqual(list(view_urls([OtherEntry()])), [])
+
+
+class RemovedSettingsCheckTestCase(SimpleTestCase):
+    """Tests for the adminlte2_pdq.W002 check."""
+
+    def test__no_removed_settings(self):
+        """A project that sets none of the removed names gets no warning."""
+        self.assertEqual([], check_removed_settings(None))
+
+    def test__removed_setting(self):
+        """Each removed name the project sets gets a warning that names its replacement."""
+        for old_name, new_name in REMOVED_SETTINGS.items():
+            with self.subTest(setting=old_name), override_settings(**{old_name: "value"}):
+                (warning,) = check_removed_settings(None)
+
+                self.assertEqual("adminlte2_pdq.W002", warning.id)
+                self.assertIn(old_name, warning.msg)
+                self.assertIn(f"Rename it to {new_name}.", warning.hint)
+
+    @override_settings(REGISTER_ROUTE="old", ADMINLTE2_STRICT_POLICY_SERVE_404_FUZZY_WHITELIST=["/old/"])
+    def test__registered_automatically(self):
+        """The check runs with Django's system checks, with one warning for each removed name."""
+        warnings = [warning for warning in checks.run_checks(tags=["adminlte2_pdq"]) if warning.id.endswith("W002")]
+
+        self.assertEqual(2, len(warnings))
