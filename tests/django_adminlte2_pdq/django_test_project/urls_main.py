@@ -61,6 +61,32 @@ urlpatterns = [
             ]
         ),
     ),
+    # Async Function Test Views.
+    path(
+        "async/",
+        include(
+            [
+                path("standard/", views.async_standard_view, name="async-standard"),
+                path(
+                    "allow_anonymous_access/",
+                    views.async_allow_anonymous_access_view,
+                    name="async-allow-anonymous-access",
+                ),
+                path("login/", views.async_login_required_view, name="async-login-required"),
+                path(
+                    "allow_without_permissions/",
+                    views.async_allow_without_permissions_view,
+                    name="async-allow-without-permissions",
+                ),
+                path("one_permission/", views.async_one_permission_required_view, name="async-one-permission-required"),
+                path(
+                    "full_permissions/",
+                    views.async_full_permissions_required_view,
+                    name="async-full-permissions-required",
+                ),
+            ]
+        ),
+    ),
     # "Overlapping" Function Test Views.
     path(
         "function-overlap/",

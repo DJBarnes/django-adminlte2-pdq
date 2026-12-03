@@ -6,6 +6,7 @@ from copy import copy
 import warnings
 
 # Third-Party Imports.
+from asgiref.sync import iscoroutinefunction, markcoroutinefunction, sync_to_async
 from django.http import Http404
 from django.conf import settings
 from django.contrib import messages
@@ -46,18 +47,54 @@ class AuthMiddleware:
 
     Requires authentication middleware and template context processors to be
     loaded. You'll get an error if they aren't.
+
+    Works with sync and async requests. Under ASGI, the checks, which read the user, the session, and the messages, run
+    in one sync_to_async call, and the rest of the request, the view included, stays async. Subclasses override the same
+    sync methods, such as login_required_hook() and permission_required_hook(), for both. run_auth_checks() is the
+    sync path only.
     """
+
+    sync_capable = True
+    async_capable = True
 
     def __init__(self, get_response):
         self.get_response = get_response
+        if iscoroutinefunction(self.get_response):
+            markcoroutinefunction(self)
 
     def __call__(self, request):
+        if iscoroutinefunction(self):
+            return self.__acall__(request)
         return self.run_auth_checks(request)
 
+    async def __acall__(self, request):
+        """The async path: the same checks as run_auth_checks(), run in a thread, and then the async view."""
+        response, view_data = await sync_to_async(self.check_request)(request)
+        if response is None:
+            response = await self.get_response(request)
+            self.record_view_data(response, view_data)
+        return response
+
     def run_auth_checks(self, request):
+        """The sync path: check the request, and return the redirect for a user who fails a check, or the view's
+        response."""
+        response, view_data = self.check_request(request)
+        if response is None:
+            response = self.get_response(request)
+            self.record_view_data(response, view_data)
+        return response
+
+    @staticmethod
+    def record_view_data(response, view_data):
+        """Attach the view's data to the response of a view with a decorator or mixin, for tests and debugging."""
+        if view_data["decorator_name"]:
+            response.admin_pdq_data = view_data
+
+    def check_request(self, request):
         """Various AdminLTE authentication checks upon User trying to access a view.
 
-        Upon failure, user will be redirected accordingly.
+        Returns (response, view_data). The response is the redirect for a user who fails a check, or None when the
+        request goes on to the view. Errors, such as Http404 and PermissionDenied, are raised.
         Redirects are determined by the LOGIN_REDIRECT_URL setting, and the ADMINLTE2_HOME_ROUTE setting.
         """
 
@@ -101,7 +138,7 @@ class AuthMiddleware:
             # Behind a login wall, send anonymous users to the login page, the same as for a page that exists.
             # Otherwise the response would show which urls exist.
             if app_settings.login_required and not self.verify_logged_in(request, view_data):
-                return self.redirect_to_login_page(request)
+                return self.redirect_to_login_page(request), view_data
 
             # Site setup to handle 404s manually.
             if not app_settings.REDIRECT_TO_HOME_ON_404:
@@ -123,7 +160,7 @@ class AuthMiddleware:
                     messages.warning(request, app_settings.RESPONSE_404_PRODUCTION_MESSAGE)
 
             # Redirect to home route.
-            return redirect(app_settings.HOME_ROUTE)
+            return redirect(app_settings.HOME_ROUTE), view_data
 
         # Raise errors on conflicting decorator/mixin states.
         # This runs before the login check, so that a misconfigured view fails for every visitor, logged in or not.
@@ -141,7 +178,7 @@ class AuthMiddleware:
             # User not logged in and view requires login to access.
 
             # Redirect to login page.
-            return self.redirect_to_login_page(request)
+            return self.redirect_to_login_page(request), view_data
 
         # Warn about decorator/mixin states that work, but probably don't do what was intended.
         # This runs after the login check. A user who is sent to the login page is there because they aren't logged in,
@@ -156,7 +193,7 @@ class AuthMiddleware:
             # An anonymous user can get here when the view doesn't require login, such as a login whitelisted view.
             # They may have the permissions once logged in, so send them to the login page, without a message.
             if not request.user.is_authenticated:
-                return self.redirect_to_login_page(request)
+                return self.redirect_to_login_page(request), view_data
 
             # Create potential warnings messages
             if settings.DEBUG:
@@ -189,15 +226,10 @@ class AuthMiddleware:
                 messages.warning(request, warning_message)
 
                 # Redirect to the Home Route
-                return redirect(app_settings.HOME_ROUTE)
+                return redirect(app_settings.HOME_ROUTE), view_data
 
-        # User passed all tests or wants to handle 403s manually,
-        # return requested response.
-        response = self.get_response(request)
-        if view_data["decorator_name"]:
-            response.admin_pdq_data = view_data
-
-        return response
+        # User passed all tests or wants to handle 403s manually: go on to the view.
+        return None, view_data
 
     def check_configuration_errors(self, request, view_data):
         """Check for decorator/mixin states that conflict with the policy or the whitelists, and raise

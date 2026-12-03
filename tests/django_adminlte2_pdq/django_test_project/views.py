@@ -5,6 +5,7 @@ Views for UnitTests.
 # Third-Party Imports.
 from django.contrib.auth.decorators import login_required as django_login_required
 from django.contrib.auth.mixins import LoginRequiredMixin as DjangoLoginRequiredMixin
+from django.http import HttpResponse
 from django.shortcuts import render
 from django.views.generic import TemplateView
 
@@ -81,6 +82,50 @@ def full_permissions_required_view_as_string(request):
 
 
 # endregion Function Views
+
+
+# region Async Function Views
+
+# Each decorator on an async view. They return a plain response: a template that reads the user would need the database,
+# which async code can't use directly.
+
+
+async def async_standard_view(request):
+    """Async testing view. No decorators."""
+    return HttpResponse("async standard")
+
+
+@allow_anonymous_access
+async def async_allow_anonymous_access_view(request):
+    """Async testing view, allowing full access."""
+    return HttpResponse("async allow_anonymous_access")
+
+
+@login_required
+async def async_login_required_view(request):
+    """Async testing view with login requirement."""
+    return HttpResponse("async login_required")
+
+
+@allow_without_permissions
+async def async_allow_without_permissions_view(request):
+    """Async testing view, allowing login only requirement."""
+    return HttpResponse("async allow_without_permissions")
+
+
+@permission_required_one(["auth.add_foo", "auth.change_foo"])
+async def async_one_permission_required_view(request):
+    """Async testing view with "one of permissions" requirement."""
+    return HttpResponse("async permission_required_one")
+
+
+@permission_required(["auth.add_foo", "auth.change_foo"])
+async def async_full_permissions_required_view(request):
+    """Async testing view with permission requirement."""
+    return HttpResponse("async permission_required")
+
+
+# endregion Async Function Views
 
 
 # region Function Class Views

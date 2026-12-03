@@ -59,6 +59,21 @@ Action Needed When Upgrading
   django_admin_light_colors.css.** The admin pages used them only before
   Django 4.2. A project template that loads either one can drop it.
 
+Other Changes
+-------------
+
+* The decorators support async views, as Django's decorators do. An async
+  view stays async, and the permission decorators check permissions with
+  ``request.auser()`` and ``user.ahas_perms()``. Before, an async view with
+  any of the decorators didn't work. See
+  :doc:`authorization/function_views`.
+
+* ``AuthMiddleware`` is sync and async capable. Under ASGI, the request stays
+  async through it: only its checks, which read the user, the session, and the
+  messages, run in one ``sync_to_async`` call. A subclass that
+  overrides ``run_auth_checks()`` changes only the sync path; the checks for
+  both paths are in ``check_request()``.
+
 0.4.3 - Docs Fixes
 ==================
 

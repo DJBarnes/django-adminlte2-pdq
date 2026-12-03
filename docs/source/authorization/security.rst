@@ -92,6 +92,11 @@ permission check, for every view. A view's own decorator or mixin still runs
 its check, so the hooks only open views that rely on the policy alone. Keep
 them narrow, and test them like any other access rule.
 
+``AuthMiddleware`` works with sync and async requests. Under ASGI, its checks,
+which read the user, the session, and the messages, run in one
+``sync_to_async`` call, and the view and the rest of the middleware stay async.
+The hooks are sync methods on both paths.
+
 
 403 and 404 Responses
 =====================
