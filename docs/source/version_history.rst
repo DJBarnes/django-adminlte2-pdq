@@ -63,10 +63,11 @@ Other Changes
 -------------
 
 * The decorators support async views, as Django's decorators do. An async
-  view stays async, and the permission decorators check permissions with
-  ``request.auser()`` and ``user.ahas_perms()``. Before, an async view with
-  any of the decorators didn't work. See
-  :doc:`authorization/function_views`.
+  view stays async. The login checks use Django's ``login_required``, and the
+  permission decorators check permissions as Django's ``permission_required``
+  does, with ``request.auser()`` and ``user.ahas_perms()`` for an async view.
+  Before, an async view with any of the decorators didn't work. The redirects
+  are unchanged. See :doc:`authorization/function_views`.
 
 * ``AuthMiddleware`` is sync and async capable. Under ASGI, the request stays
   async through it: only its checks, which read the user, the session, and the
