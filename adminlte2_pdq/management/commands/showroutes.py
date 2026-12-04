@@ -4,8 +4,15 @@ Command to list all URL routes in project.
 
 # Third-Party Imports.
 from django.core.management.base import BaseCommand
-from django.conf import settings
-from django.urls.resolvers import URLPattern, URLResolver
+
+# Internal Imports.
+from adminlte2_pdq.management.commands._url_table import (
+    Table,
+    add_column_arguments,
+    leading_columns,
+    trailing_columns,
+)
+from adminlte2_pdq.view_access import view_urls
 
 
 class Command(BaseCommand):
@@ -17,239 +24,34 @@ class Command(BaseCommand):
         """Define arguments to pass into command."""
 
         parser.add_argument(
-            "--hide-app-names",
-            default=False,
-            action="store_true",
-            help="Skip displaying app name at far left side.",
-        )
-        parser.add_argument(
-            "--hide-url-names",
-            default=False,
-            action="store_true",
-            help='Skip displaying url "endpoint name" values for each route.',
-        )
-        parser.add_argument(
             "--hide-admin-routes", default=False, action="store_true", help="Skip displaying urls created by the admin."
         )
-        parser.add_argument(
-            "--show-lookup-strings",
-            default=False,
-            action="store_true",
-            help='Display "lookup strings" values for each route.',
-        )
-        parser.add_argument(
-            "--show-default-args",
-            default=False,
-            action="store_true",
-            help='Display "default route" args for each route.',
-        )
+        add_column_arguments(parser)
 
     def handle(self, *args, **options):
         """Entry point of command logic."""
 
-        # Array that our url data will populate to. This array is then read in for std output.
-        all_urls = []
+        # The columns to show: (heading, value function of a ViewURL).
+        columns = leading_columns(options) + trailing_columns(options)
 
-        # Structure to hold the maximum length found of each data type, for output formatting.
-        # Default length of 0.
-        max_lengths = {
-            "app_name_len": 0,
-            "pattern_len": 0,
-            "name_len": 0,
-            "lookup_str_len": 0,
-            "default_args_len": 0,
-        }
-
-        # Handle "app name" arg.
-        include_app_names = not options["hide_app_names"]
-
-        # Handle "app name" arg.
-        include_url_names = not options["hide_url_names"]
-
-        # Handle "app name" arg.
-        hide_admin_routes = options["hide_admin_routes"]
-
-        # Handle "lookup str" arg.
-        include_lookup_str = options["show_lookup_strings"]
-
-        # Handle "default_args" arg.
-        include_default_args = options["show_default_args"]
-
-        # Import project urls.
-        # Done this way to force urls to populate fully.
-        urlconf = __import__(settings.ROOT_URLCONF, globals={}, locals={}, fromlist=[""])
-
-        def parse_url_data(urlpatterns, acc=None, app_name=""):
-            """Process URL route data.
-
-            acc holds the patterns of the include() calls the URL patterns are in, and app_name the app name of the
-            innermost one that has one.
-            """
-
-            # Populate if array is not yet set.
-            if acc is None:
-                acc = []
-
-            # Return if nothing further to parse.
-            if not urlpatterns:
-                return
-
-            # Get first pattern in set.
-            url = urlpatterns[0]
-
-            # Only proceed if dealing with actual url pattern.
-            if isinstance(url, URLPattern):
-                pattern = "".join(acc + [str(url.pattern)])
-
-                # The site root's pattern is empty. Other patterns are shown as they are, with or without a slash.
-                if not pattern:
-                    pattern = "/"
-
-                # Process url "name" as defined in the Django url definition.
-                name = str(url.name).strip()
-                if name in {"", "None"}:
-                    name = "None"
-                elif app_name:
-                    name = app_name + ":" + name
-
-                # Add parsed values to processed url list.
-                all_urls.append(
-                    {
-                        "app_name": app_name,
-                        "pattern": pattern,
-                        "name": name,
-                        "lookup_str": url.lookup_str,
-                        "default_args": str(url.default_args),
-                    }
-                )
-
-                # Update calculated max lengths.
-                if include_app_names:
-                    max_lengths["app_name_len"] = max(max_lengths["app_name_len"], len(app_name))
-                max_lengths["pattern_len"] = max(max_lengths["pattern_len"], len(pattern))
-                if include_url_names:
-                    max_lengths["name_len"] = max(max_lengths["name_len"], len(name))
-                if include_lookup_str:
-                    max_lengths["lookup_str_len"] = max(max_lengths["lookup_str_len"], len(str(url.lookup_str)))
-                if include_default_args:
-                    max_lengths["default_args_len"] = max(max_lengths["default_args_len"], len(str(url.default_args)))
-            elif isinstance(url, URLResolver):
-                parse_url_data(url.url_patterns, acc + [str(url.pattern)], url.app_name or app_name)
-
-            # Call function again, minus url at start of set.
-            parse_url_data(urlpatterns[1:], acc, app_name)
-
-        # Call function to parse project url data.
-        parse_url_data(urlconf.urlpatterns)
-
-        # Calculate separator and header strings.
-        header_str, separator_str, max_lengths = self.process_header_str(
-            include_app_names,
-            include_url_names,
-            include_lookup_str,
-            include_default_args,
-            max_lengths,
-        )
+        # Every URL of the project, as the adminlte2_pdq.W001 system check and showviews walk them, with its app name,
+        # which starts a new group of rows when it changes.
+        urls = [url for url in view_urls() if not (options["hide_admin_routes"] and url.match.app_name == "admin")]
+        rows = [(url.match.app_name, [str(value(url)) for _heading, value in columns]) for url in urls]
+        table = Table([heading for heading, _value in columns], [cells for _app_name, cells in rows])
 
         # Display header separators.
-        self.stdout.write(self.style.SUCCESS(separator_str))
-        self.stdout.write(self.style.SUCCESS(header_str))
-        self.stdout.write(self.style.SUCCESS(separator_str))
+        self.stdout.write(self.style.SUCCESS(table.separator))
+        self.stdout.write(self.style.SUCCESS(table.heading_row()))
+        self.stdout.write(self.style.SUCCESS(table.separator))
 
-        # Display parsed url data.
-        current_app_name = ""
-        for url_dict in all_urls:
-            # Handle if user does not want to see the admin routes
-            if hide_admin_routes and url_dict["app_name"] == "admin":
-                continue
-
-            # Handle if app name changed.
-            if current_app_name == "":
-                current_app_name = url_dict["app_name"]
-            elif current_app_name != url_dict["app_name"]:
-                self.stdout.write(self.style.WARNING(separator_str))
-                current_app_name = url_dict["app_name"]
-
-            line = ""
-            if include_app_names:
-                line += "| {app_name:{app_name_len}} "
-            line += "| {pattern:{pattern_len}} |"
-            if include_url_names:
-                line += " {name:{name_len}} |"
-            if include_lookup_str:
-                line = line + " {lookup_str:{lookup_str_len}} |"
-            if include_default_args:
-                line = line + " {default_args:{default_args_len}} |"
-
-            # Print parsed output values to console.
-            self.stdout.write(line.format(**url_dict, **max_lengths))
+        # Display the URLs, with a separator between apps.
+        current_app_name = None
+        for app_name, cells in rows:
+            if current_app_name is not None and app_name != current_app_name:
+                self.stdout.write(self.style.WARNING(table.separator))
+            current_app_name = app_name
+            self.stdout.write(table.row(cells))
 
         # Display footer separators.
-        self.stdout.write(self.style.SUCCESS(separator_str))
-
-    def process_header_str(
-        self,
-        include_app_names,
-        include_url_names,
-        include_lookup_str,
-        include_default_args,
-        max_lengths,
-    ):
-        """Calculates header string and separator string values for nicer output."""
-
-        header_str = ""
-        separator_str = ""
-
-        # Handle "app name" value.
-        if include_app_names:
-            header_value = "App Name"
-            max_lengths["app_name_len"] = max(max_lengths["app_name_len"], len(header_value))
-            header_str += "| "
-            separator_str += "+-"
-            header_str += header_value.ljust(max_lengths["app_name_len"])
-            separator_str += "-" * max_lengths["app_name_len"]
-
-        # Handle "pattern" value.
-        header_value = "Url Pattern"
-        max_lengths["pattern_len"] = max(max_lengths["pattern_len"], len(header_value))
-        if header_str == "":
-            header_str += "| "
-            separator_str += "+-"
-        else:
-            header_str += " | "
-            separator_str += "-+-"
-        header_str += header_value.ljust(max_lengths["pattern_len"])
-        separator_str += "-" * max_lengths["pattern_len"]
-
-        # Handle "name" value.
-        if include_url_names:
-            header_value = "Url Endpoint Name"
-            max_lengths["name_len"] = max(max_lengths["name_len"], len(header_value))
-            header_str += " | "
-            separator_str += "-+-"
-            header_str += header_value.ljust(max_lengths["name_len"])
-            separator_str += "-" * max_lengths["name_len"]
-
-        # Handle "lookup" value.
-        if include_lookup_str:
-            header_value = "Lookup String"
-            max_lengths["lookup_str_len"] = max(max_lengths["lookup_str_len"], len(header_value))
-            header_str += " | "
-            separator_str += "-+-"
-            header_str += header_value.ljust(max_lengths["lookup_str_len"])
-            separator_str += "-" * max_lengths["lookup_str_len"]
-
-        # Handle "default args" value.
-        if include_default_args:
-            header_value = "Default Args"
-            max_lengths["default_args_len"] = max(max_lengths["default_args_len"], len(header_value))
-            header_str += " | "
-            separator_str += "-+-"
-            header_str += header_value.ljust(max_lengths["default_args_len"])
-            separator_str += "-" * max_lengths["default_args_len"]
-
-        header_str += " |"
-        separator_str += "-+"
-
-        # Return calculated values.
-        return header_str, separator_str, max_lengths
+        self.stdout.write(self.style.SUCCESS(table.separator))

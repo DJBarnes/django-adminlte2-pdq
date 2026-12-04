@@ -278,16 +278,18 @@ def _is_django_login_check(func):
 def view_checks_login_itself(view_func, view_class=None):
     """Whether Django's own login_required, permission_required, or user_passes_test decorator, or one of Django's
     access mixins, protects the view. They send logged-out users to the login page, whatever the policy and the
-    whitelists say.
-
-    The decorator's wrapper is found through __wrapped__, which functools.wraps sets. On a class's dispatch,
-    method_decorator keeps the decorators in its wrapper's closure, so the closures are searched too, a few levels
-    deep.
+    whitelists say. The decorators are found among the view's wrappers (see view_wrappers).
     """
     if view_class is not None:
         if issubclass(view_class, AccessMixin):
             return True
         view_func = getattr(view_class, "dispatch", None)
+    return any(_is_django_login_check(func) for func in view_wrappers(view_func))
+
+
+def view_wrappers(view_func):
+    """Yield the view function and the functions it wraps: through __wrapped__, which functools.wraps sets, and
+    through the closures, where method_decorator keeps the decorators on a class's dispatch, a few levels deep."""
     to_check = [(view_func, 0)]
     checked = set()
     while to_check:
@@ -295,8 +297,7 @@ def view_checks_login_itself(view_func, view_class=None):
         if func is None or id(func) in checked or depth > 5:
             continue
         checked.add(id(func))
-        if _is_django_login_check(func):
-            return True
+        yield func
         to_check.append((getattr(func, "__wrapped__", None), depth + 1))
         for cell in getattr(func, "__closure__", None) or ():
             try:
@@ -307,7 +308,6 @@ def view_checks_login_itself(view_func, view_class=None):
             for item in contents if isinstance(contents, (list, tuple)) else (contents,):
                 if callable(item) and not isinstance(item, type):
                     to_check.append((item, depth + 1))
-    return False
 
 
 def get_permissions_from_view(view):

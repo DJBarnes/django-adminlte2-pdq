@@ -18,7 +18,7 @@ from django.test import SimpleTestCase, override_settings
 import adminlte2_pdq
 from adminlte2_pdq import urls as package_urls
 from adminlte2_pdq.app_settings import PACKAGE_PAGE_ROUTES, AppSettings, Setting, app_settings
-from adminlte2_pdq.checks import _resolved_patterns
+from adminlte2_pdq.view_access import view_urls
 
 
 # Module Variables.
@@ -263,7 +263,7 @@ class WhitelistsTestCase(SimpleTestCase):
         """The package's pages are the sample form, Sample1, Sample2, and every demo CSS page."""
         demo_routes = {
             f"adminlte2_pdq:{match.url_name}"
-            for _path, match in _resolved_patterns(package_urls.urlpatterns)
+            for match in (url.match for url in view_urls(package_urls.urlpatterns))
             if match.url_name and match.url_name.startswith("demo-css")
         }
 

@@ -10,7 +10,8 @@ from django.core import checks
 from django.test import SimpleTestCase, override_settings
 
 # Internal Imports.
-from adminlte2_pdq.checks import _resolved_patterns, check_views_define_permissions
+from adminlte2_pdq.checks import check_views_define_permissions
+from adminlte2_pdq.view_access import view_urls
 from tests.django_adminlte2_pdq.django_test_project import views
 
 
@@ -91,4 +92,4 @@ class ViewsDefinePermissionsCheckTestCase(SimpleTestCase):
         class OtherEntry:
             pattern = "other/"
 
-        self.assertEqual(list(_resolved_patterns([OtherEntry()], "/", (), ())), [])
+        self.assertEqual(list(view_urls([OtherEntry()])), [])

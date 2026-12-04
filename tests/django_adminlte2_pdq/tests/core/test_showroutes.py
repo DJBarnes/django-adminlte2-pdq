@@ -6,7 +6,7 @@ Tests for the showroutes management command.
 from io import StringIO
 
 # Third-Party Imports.
-from django.core.management import call_command
+from django.core.management import CommandError, call_command
 from django.test import SimpleTestCase
 from django.urls import reverse
 
@@ -43,3 +43,15 @@ class ShowRoutesCommandTestCase(SimpleTestCase):
         """--hide-admin-routes leaves out the admin's URLs."""
         self.assertIn("admin", {app_name for app_name, _pattern, _name in _rows()})
         self.assertNotIn("admin", {app_name for app_name, _pattern, _name in _rows("--hide-admin-routes")})
+
+    def test__columns(self):
+        """The column options add and remove columns, and the URL patterns and names can't both be hidden."""
+        output = StringIO()
+        call_command("showroutes", "--hide-url-patterns", "--show-lookup-strings", stdout=output)
+        header = next(line for line in output.getvalue().splitlines() if line.startswith("| App Name"))
+
+        self.assertEqual(
+            ["App Name", "Url Endpoint Name", "Lookup String"], [cell.strip() for cell in header.strip("|").split("|")]
+        )
+        with self.assertRaises(CommandError):
+            call_command("showroutes", "--hide-url-patterns", "--hide-url-names", stdout=StringIO())

@@ -4,24 +4,35 @@ Version History
 Unreleased
 ==========
 
-* Fix the ``showviews`` management command leaving out function views. Since
-  0.2.0 it listed only class views, because the code that reads a function's
-  decorators never ran. The ``permission_required_one`` section is no longer
-  always empty, and the "Login Required" heading is spelled correctly.
+* **Changed: the showviews management command lists the views by who can
+  open them.** Its sections are Anyone, Login Required, Permissions Required,
+  No One, Configuration Errors, and Not Available Under This Policy, for the
+  project's policy and whitelists. A Reason column says why: the view's
+  decorator or mixin, Django's own access checks (such as the admin's staff
+  login), the policy, and the whitelists that apply. ``--show-permissions``
+  adds a column with the permissions, and ``--hide-reasons`` leaves out the
+  reasons. The command makes the same decisions as
+  ``AuthMiddleware``, with its own methods. New options: ``--access``,
+  ``--reason``, ``--hide-admin-routes``, and, in ``showroutes`` too,
+  ``--hide-url-patterns``. This also fixes the old command's bugs:
 
-* Fix the ``showviews`` management command showing only the last part of
-  each URL pattern, without the prefixes of the ``include()`` calls it's in.
-  The command also no longer sets ``app_name`` on Django's URL objects, which
-  broke ``reverse()`` for namespaced views when it ran in the same process,
-  such as in tests.
+  * It left out every function view since 0.2.0, because the code that reads
+    a function's decorators never ran.
+  * It listed the views in ``ADMINLTE2_LOGIN_EXEMPT_WHITELIST`` under "Login
+    Required", and a whitelisted view with a decorator twice.
+  * It showed only the last part of each URL pattern, without the prefixes of
+    the ``include()`` calls it's in.
+  * It set ``app_name`` on Django's URL objects, which broke ``reverse()`` for
+    namespaced views when it ran in the same process, such as in tests.
 
 * Fix the ``showroutes`` management command giving the URLs after an
   ``include()`` that include's app name, such as ``myapp:login`` for Django's
   ``login`` URL.
 
-* The ``showroutes`` and ``showviews`` management commands show each URL
-  pattern as it is. Before, they added a slash to patterns without one, so a
-  route such as ``about`` showed as ``about/``, a URL that doesn't exist.
+* The ``showroutes`` management command shows each URL pattern as it is.
+  Before, it added a slash to patterns without one, so a route such as
+  ``about`` showed as ``about/``, a URL that doesn't exist, and it kept the
+  ``^`` and ``$`` of regular expression routes inside the full pattern.
 
 * The sample form's URL field no longer raises Django 5.0 to 5.2's
   ``RemovedInDjango60Warning`` about the default scheme. On Django 5.0 and
