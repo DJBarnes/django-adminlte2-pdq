@@ -15,6 +15,11 @@ Unreleased
   broke ``reverse()`` for namespaced views when it ran in the same process,
   such as in tests.
 
+* The sample form's URL field no longer raises Django 5.0 to 5.2's
+  ``RemovedInDjango60Warning`` about the default scheme. On Django 5.0 and
+  later it assumes ``https``, as Django 6.0 does. Older versions of Django
+  don't have the option, and still assume ``http``.
+
 0.4.1 - Test Coverage
 =====================
 

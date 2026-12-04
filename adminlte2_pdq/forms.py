@@ -1,10 +1,14 @@
 """Django AdminLTE2 Sample Forms"""
 
 # Third-Party Imports.
+import django
 from django import forms
 
 
 # Module Variables.
+# Django 5.0 added URLField's assume_scheme, and Django 5.0 to 5.2 warn when it isn't set. "https" is Django 6.0's
+# default. Older versions don't have the argument, and assume "http".
+_URL_FIELD_OPTIONS = {"assume_scheme": "https"} if django.VERSION >= (5, 0) else {}
 CHOICES = (
     (1, "foo"),
     (2, "bar"),
@@ -43,7 +47,7 @@ class SampleForm(forms.Form):
     sample_time = forms.TimeField()
     sample_typed_choice = forms.TypedChoiceField(choices=CHOICES, coerce=int)
     sample_typed_multi_choice = forms.TypedMultipleChoiceField(choices=CHOICES, coerce=int)
-    sample_url = forms.URLField()
+    sample_url = forms.URLField(**_URL_FIELD_OPTIONS)
     sample_uuid = forms.UUIDField()
 
     def __init__(self, *args, **kwargs):

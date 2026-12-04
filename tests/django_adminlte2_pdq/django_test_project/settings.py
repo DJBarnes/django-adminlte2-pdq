@@ -2,13 +2,6 @@
 Project testing settings, so that tests can run project as if it was a proper Django application.
 """
 
-# System Imports.
-from warnings import filterwarnings
-
-# Third-party Imports
-import django
-
-
 DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.sqlite3",
@@ -106,13 +99,3 @@ ADMINLTE2_SERVE_404_FUZZY_WHITELIST = [
 # WhiteList
 # ADMINLTE2_USE_STRICT_POLICY = (True/False)
 # ADMINLTE2_STRICT_POLICY_WHITELIST = []
-
-
-# region Django Version Specific Settings
-
-# Check to see if on version greater than 5 and fix / suppress warnings from changes in that version.
-if django.VERSION >= (5, 0):
-    filterwarnings("ignore", "The FORMS_URLFIELD_ASSUME_HTTPS transitional setting is deprecated.")
-    FORMS_URLFIELD_ASSUME_HTTPS = True
-
-# endregion Django Version Specific Settings
