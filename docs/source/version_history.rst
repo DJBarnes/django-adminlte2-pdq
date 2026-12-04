@@ -1,8 +1,8 @@
 Version History
 ***************
 
-Unreleased
-==========
+0.4.3 - Docs Fixes
+==================
 
 * Fix the authorization docs: the ``login_required`` decorator checks login
   with Django's ``user_passes_test``, and the mixins subclass Django's
