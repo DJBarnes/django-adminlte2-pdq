@@ -1,8 +1,8 @@
 Version History
 ***************
 
-Unreleased
-==========
+0.4.2 - Command Updates and Sample Form Fixes
+=============================================
 
 * **Changed: the showviews management command lists the views by who can
   open them.** Its sections are Anyone, Login Required, Permissions Required,
