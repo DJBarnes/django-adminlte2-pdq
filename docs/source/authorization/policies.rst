@@ -209,6 +209,8 @@ whitelists can exempt routes. Some examples:
 
 Once you have determined what general policy you want to follow, use
 the corresponding section to properly set up and configure authorization.
+To check who can open each view under your policy, decorators, mixins, and
+whitelists, run the :ref:`management_commands:showviews` command.
 
 
 Sample Pages
@@ -417,7 +419,7 @@ by any user. This happens when a view uses ``permission_required`` (or a
 permission mixin) without listing permissions, or when a view under the strict
 policy has no decorator or mixin and no whitelist entry.
 
-The package reports these views in three ways:
+The package reports these views in four ways:
 
 * **System check:** ``manage.py check``, ``runserver``, ``migrate``, and the
   test runner list each such view as warning ``adminlte2_pdq.W001``. This needs
@@ -428,6 +430,8 @@ The package reports these views in three ways:
   ``AuthMiddleware`` instead, because a subclass's
   ``permission_required_hook(request)`` can open views that the check, which
   has no request, can't know about.
+* **The showviews command:** :ref:`management_commands:showviews` lists them
+  in its "No One" section, with the other views by who can open them.
 * **Development:** when ``DEBUG`` is True, visiting the view shows a warning
   message and writes a ``RuntimeWarning``.
 * **Production:** when ``DEBUG`` is False, visiting the view logs the problem

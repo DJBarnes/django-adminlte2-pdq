@@ -149,6 +149,7 @@ and more, to aid in the rapid development of a site.
    :caption: Misc
 
    demo_css
+   management_commands
    api_reference
 
    version_history

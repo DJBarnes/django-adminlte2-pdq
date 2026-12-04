@@ -14,7 +14,8 @@ Unreleased
   reasons. The command makes the same decisions as
   ``AuthMiddleware``, with its own methods. New options: ``--access``,
   ``--reason``, ``--hide-admin-routes``, and, in ``showroutes`` too,
-  ``--hide-url-patterns``. This also fixes the old command's bugs:
+  ``--hide-url-patterns``. See the new :doc:`management_commands` page, which
+  covers every command. This also fixes the old command's bugs:
 
   * It left out every function view since 0.2.0, because the code that reads
     a function's decorators never ran.
