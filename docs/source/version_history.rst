@@ -15,6 +15,14 @@ Unreleased
   broke ``reverse()`` for namespaced views when it ran in the same process,
   such as in tests.
 
+* Fix the ``showroutes`` management command giving the URLs after an
+  ``include()`` that include's app name, such as ``myapp:login`` for Django's
+  ``login`` URL.
+
+* The ``showroutes`` and ``showviews`` management commands show each URL
+  pattern as it is. Before, they added a slash to patterns without one, so a
+  route such as ``about`` showed as ``about/``, a URL that doesn't exist.
+
 * The sample form's URL field no longer raises Django 5.0 to 5.2's
   ``RemovedInDjango60Warning`` about the default scheme. On Django 5.0 and
   later it assumes ``https``, as Django 6.0 does. Older versions of Django

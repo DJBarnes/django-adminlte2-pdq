@@ -79,12 +79,12 @@ class Command(BaseCommand):
         # Done this way to force urls to populate fully.
         urlconf = __import__(settings.ROOT_URLCONF, globals={}, locals={}, fromlist=[""])
 
-        app_name = ""
+        def parse_url_data(urlpatterns, acc=None, app_name=""):
+            """Process URL route data.
 
-        def parse_url_data(urlpatterns, acc=None):
-            """Process URL route data."""
-
-            nonlocal app_name
+            acc holds the patterns of the include() calls the URL patterns are in, and app_name the app name of the
+            innermost one that has one.
+            """
 
             # Populate if array is not yet set.
             if acc is None:
@@ -97,17 +97,13 @@ class Command(BaseCommand):
             # Get first pattern in set.
             url = urlpatterns[0]
 
-            # Attempt to determine app name
-            new_app_name = getattr(url, "app_name", None)
-            if new_app_name:
-                app_name = new_app_name
-
             # Only proceed if dealing with actual url pattern.
             if isinstance(url, URLPattern):
                 pattern = "".join(acc + [str(url.pattern)])
 
-                if len(pattern) == 0 or pattern[-1] != "/":
-                    pattern += "/"
+                # The site root's pattern is empty. Other patterns are shown as they are, with or without a slash.
+                if not pattern:
+                    pattern = "/"
 
                 # Process url "name" as defined in the Django url definition.
                 name = str(url.name).strip()
@@ -138,10 +134,10 @@ class Command(BaseCommand):
                 if include_default_args:
                     max_lengths["default_args_len"] = max(max_lengths["default_args_len"], len(str(url.default_args)))
             elif isinstance(url, URLResolver):
-                parse_url_data(url.url_patterns, acc + [str(url.pattern)])
+                parse_url_data(url.url_patterns, acc + [str(url.pattern)], url.app_name or app_name)
 
             # Call function again, minus url at start of set.
-            parse_url_data(urlpatterns[1:], acc)
+            parse_url_data(urlpatterns[1:], acc, app_name)
 
         # Call function to parse project url data.
         parse_url_data(urlconf.urlpatterns)

@@ -197,8 +197,9 @@ class Command(BaseCommand):
                 # The full pattern: the prefixes of the include() calls the pattern is in, then its own.
                 pattern = "".join(acc + [str(url.pattern)])
 
-                if len(pattern) == 0 or pattern[-1] != "/":
-                    pattern += "/"
+                # The site root's pattern is empty. Other patterns are shown as they are, with or without a slash.
+                if not pattern:
+                    pattern = "/"
 
                 # Process url "name" as defined in the Django url definition.
                 name = str(url.name).strip()
