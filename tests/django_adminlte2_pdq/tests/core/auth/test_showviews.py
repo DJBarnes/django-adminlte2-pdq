@@ -90,6 +90,24 @@ class ViewAccessLoosePolicyTestCase(SimpleTestCase):
                 self.assertEqual(access, view.access)
                 self.assertEqual(reasons, view.reasons)
 
+    def test__async_views(self):
+        """Async views are listed by their decorators, as sync views are."""
+        # (URL name, access, reasons).
+        cases = (
+            ("async-standard", ANYONE, ["loose policy"]),
+            ("async-login-required", LOGIN, ["login_required decorator"]),
+            ("async-one-permission-required", PERMISSIONS, ["permission_required_one decorator"]),
+            ("async-full-permissions-required", PERMISSIONS, ["permission_required decorator"]),
+            ("async-allow-anonymous-access", ERRORS, None),
+        )
+        for name, access, reasons in cases:
+            with self.subTest(view=name):
+                view = _test_view(name)
+
+                self.assertEqual(access, view.access)
+                if reasons is not None:
+                    self.assertEqual(reasons, view.reasons)
+
     def test__permissions(self):
         """The permission views list their permissions, as "one of" and "all of"."""
         self.assertEqual(
