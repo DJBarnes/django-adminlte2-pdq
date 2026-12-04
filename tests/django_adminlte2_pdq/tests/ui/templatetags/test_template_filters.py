@@ -1,23 +1,19 @@
 """
-Tests for Template Tags
+Tests for the template filters.
 """
 
 # System Imports.
 
 # Third-Party Imports.
 from django import forms
-from django.contrib.auth import get_user_model
-from django.contrib.auth.models import Permission
 from django.template import Context, Template
-from django.test import TestCase
+from django.test import SimpleTestCase
 
 # Internal Imports.
 from adminlte2_pdq.templatetags import adminlte_filters
 
 
 # Module Variables.
-UserModel = get_user_model()
-
 # Every filter that takes a form field, with an argument to use in a template ("" for filters without one).
 FIELD_FILTERS = {
     "fieldtype": "",
@@ -34,8 +30,8 @@ FIELD_FILTERS = {
 }
 
 
-class TemplateFilterTestCase(TestCase):
-    """Tests for template tags and associated helper methods."""
+class TemplateFilterTestCase(SimpleTestCase):
+    """Tests for the template filters. They don't use the database."""
 
     # region Helper Logic
 
@@ -61,39 +57,6 @@ class TemplateFilterTestCase(TestCase):
             raise err
 
     # endregion Helper Logic
-
-    # region Setup
-
-    def setUp(self):
-        self.superuser = None
-        self.staffuser = None
-
-    def _setup_superuser(self):
-        """Setup Superuser"""
-        self.superuser = UserModel()
-        self.superuser.username = "testsuperuser"
-        self.superuser.first_name = "David"
-        self.superuser.last_name = "Barnes"
-        self.superuser.is_superuser = True
-        self.superuser.save()
-
-    def _setup_staffuser(self, permissions=None):
-        """Setup Staffuser"""
-        self.staffuser = UserModel()
-        self.staffuser.username = "teststaffuser"
-        self.staffuser.is_staff = True
-        self.staffuser.save()
-
-        if permissions:
-            if isinstance(permissions, str):
-                permissions = [permissions]
-            for permission in permissions:
-                perm_object = Permission.objects.filter(
-                    codename__exact=permission,
-                ).first()
-                self.staffuser.user_permissions.add(perm_object)
-
-    # endregion Setup
 
     def test_filter__fieldtype(self):
         """The "fieldtype" filter returns the name of the field's widget class."""
