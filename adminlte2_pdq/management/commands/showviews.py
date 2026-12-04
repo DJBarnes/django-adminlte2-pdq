@@ -195,7 +195,7 @@ class Command(BaseCommand):
         # Call function to parse project views for decorators/mixins.
         process_decorators_mixins(urlconf.urlpatterns, decorated_views)
 
-        def parse_url_data(urlpatterns, decorator_type=None, acc=None):
+        def parse_url_data(urlpatterns, decorator_type, acc=None):
             """Process URL route data."""
 
             # Populate if array is not yet set.
@@ -282,7 +282,7 @@ class Command(BaseCommand):
         # Display parsed url data.
         for decorator_type in [
             ("allow_anonymous_access", "Allow Anonymous Access"),
-            ("login_required", "Logic Required"),
+            ("login_required", "Login Required"),
             ("allow_without_permissions", "Allow Without Permissions"),
             ("permission_required_one", "One Permission Required"),
             ("permission_required", "Permission Required"),
@@ -334,27 +334,12 @@ class Command(BaseCommand):
             # Return empty dict.
             return {}
 
-        target = value
-        decorators = {}
-
-        def visit_function_def(node):
-            decorators[node.name] = []
-            for n in node.decorator_list:
-                name = ""
-                if isinstance(n, ast.Call):
-                    name = n.func.attr if isinstance(n.func, ast.Attribute) else n.func.id
-                else:
-                    name = n.attr if isinstance(n, ast.Attribute) else n.id
-
-                decorators[node.name].append(name)
-
         # Function view. May have package decorators. Continue.
-        node_iter = ast.NodeVisitor()
-        node_iter.visit_function_def = visit_function_def
-        node_iter.visit(ast.parse(inspect.getsource(target)))
+        visitor = _DecoratorVisitor()
+        visitor.visit(ast.parse(inspect.getsource(value)))
 
         # Return dict of parsed decorators from view.
-        return decorators
+        return visitor.decorators
 
     def process_header_str(
         self,
@@ -422,3 +407,26 @@ class Command(BaseCommand):
 
         # Return calculated values.
         return header_str, separator_str, max_lengths
+
+
+class _DecoratorVisitor(ast.NodeVisitor):
+    """Collects the names of each function's decorators, by function name.
+
+    ast.NodeVisitor calls the method named after the node's class, so the method names follow ast's class names.
+    """
+
+    def __init__(self):
+        self.decorators = {}
+
+    def visit_FunctionDef(self, node):  # noqa: N802
+        """Record a function's decorators."""
+        names = []
+        for decorator in node.decorator_list:
+            if isinstance(decorator, ast.Call):
+                decorator = decorator.func
+            names.append(decorator.attr if isinstance(decorator, ast.Attribute) else getattr(decorator, "id", ""))
+        self.decorators[node.name] = names
+        self.generic_visit(node)
+
+    # Async views have the same decorators.
+    visit_AsyncFunctionDef = visit_FunctionDef  # noqa: N815

@@ -1,6 +1,14 @@
 Version History
 ***************
 
+Unreleased
+==========
+
+* Fix the ``showviews`` management command leaving out function views. Since
+  0.2.0 it listed only class views, because the code that reads a function's
+  decorators never ran. The ``permission_required_one`` section is no longer
+  always empty, and the "Login Required" heading is spelled correctly.
+
 0.4.1 - Test Coverage
 =====================
 
