@@ -57,8 +57,8 @@ This decorator will enforce that a user is logged into the system before they
 can access the view. It works like Django's default
 `login_required <https://docs.djangoproject.com/en/dev/topics/auth/default/#the-login-required-decorator>`_
 decorator, and accepts the same ``redirect_field_name`` and ``login_url``
-arguments. It is recreated in this package to add automatic sidebar link
-rendering and to follow
+arguments. It checks login with Django's ``user_passes_test``, as Django's
+``login_required`` does, and adds automatic sidebar link rendering and
 :ref:`configuration/authorization:ADMINLTE2_USE_LOGIN_NEXT`.
 
 When using this decorator on a function view, if the user is not logged in,
@@ -200,7 +200,8 @@ Both permission decorators also take these arguments:
   redirected to the login page, since they may have the permissions once
   logged in.
 * ``raise_exception``: when True, raise ``PermissionDenied`` (a 403 response)
-  instead of redirecting.
+  instead of redirecting, for anonymous users too, as Django's
+  ``permission_required`` does.
 
 With the middleware's built-in 403 handling on (the default), the middleware
 redirects the user home before the view runs, so these arguments only apply

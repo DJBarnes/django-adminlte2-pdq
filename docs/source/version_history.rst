@@ -1,6 +1,17 @@
 Version History
 ***************
 
+Unreleased
+==========
+
+* Fix the authorization docs: the ``login_required`` decorator checks login
+  with Django's ``user_passes_test``, and the mixins subclass Django's
+  mixins. The permission decorators' ``raise_exception`` raises
+  ``PermissionDenied`` for anonymous users too, as Django's
+  ``permission_required`` does. The package's code is unchanged.
+
+* Add the ``view_access`` and ``views.samples`` modules to the API reference.
+
 0.4.2 - Command Updates and Sample Form Fixes
 =============================================
 

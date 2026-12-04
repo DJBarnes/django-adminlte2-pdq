@@ -20,6 +20,14 @@ adminlte2\_pdq.views.general module
    :show-inheritance:
    :undoc-members:
 
+adminlte2\_pdq.views.samples module
+-----------------------------------
+
+.. automodule:: adminlte2_pdq.views.samples
+   :members:
+   :show-inheritance:
+   :undoc-members:
+
 Module contents
 ---------------
 

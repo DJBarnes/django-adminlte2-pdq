@@ -45,10 +45,9 @@ Login Required Mixin
 ``LoginRequiredMixin``
 
 This mixin will enforce that a user is logged into the system before they
-can access the view. Django's default
-`LoginRequiredMixin <https://docs.djangoproject.com/en/dev/topics/auth/default/#the-loginrequired-mixin>`_
-is used behind the scenes and is only recreated in this package to add
-the magic of automatic sidebar link rendering and to follow
+can access the view. It subclasses Django's
+`LoginRequiredMixin <https://docs.djangoproject.com/en/dev/topics/auth/default/#the-loginrequired-mixin>`_,
+and adds automatic sidebar link rendering and
 :ref:`configuration/authorization:ADMINLTE2_USE_LOGIN_NEXT`.
 
 When using this mixin on a class based view, if the user is not logged in,
@@ -149,10 +148,9 @@ Permission Required Mixin
 ``PermissionRequiredMixin``
 
 This mixin will enforce that a user has either all or one of a list of
-permissions before they can access the view. Django's default
-`PermissionRequired <https://docs.djangoproject.com/en/dev/topics/auth/default/#the-permissionrequiredmixin-mixin>`_
-is used behind the scenes and is only recreated in this package to add
-the magic of automatic sidebar link rendering and to follow
+permissions before they can access the view. It subclasses Django's
+`PermissionRequiredMixin <https://docs.djangoproject.com/en/dev/topics/auth/default/#the-permissionrequiredmixin-mixin>`_,
+and adds automatic sidebar link rendering and
 :ref:`configuration/authorization:ADMINLTE2_USE_LOGIN_NEXT`.
 
 There are two class attributes used in conjunction with this mixin.

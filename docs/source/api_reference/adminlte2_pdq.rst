@@ -111,6 +111,14 @@ adminlte2\_pdq.urls module
    :show-inheritance:
    :undoc-members:
 
+adminlte2\_pdq.view\_access module
+----------------------------------
+
+.. automodule:: adminlte2_pdq.view_access
+   :members:
+   :show-inheritance:
+   :undoc-members:
+
 Module contents
 ---------------
 
