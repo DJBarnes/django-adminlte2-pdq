@@ -60,15 +60,6 @@ class TemplateFilterTestCase(TestCase):
             err.args = (message,)
             raise err
 
-    def assertNotInHTML(self, needle, haystack, **kwargs):
-        """Creates a new method to ensure that HTML does not show up."""
-        try:
-            super().assertInHTML(needle, haystack, **kwargs)
-            message = f"{needle} Unexpectedly found in {haystack}"
-            raise AssertionError(message)
-        except AssertionError:
-            pass
-
     # endregion Helper Logic
 
     # region Setup
