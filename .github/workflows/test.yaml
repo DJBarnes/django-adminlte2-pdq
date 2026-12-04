@@ -26,15 +26,15 @@ jobs:
         with:
           python-version: "3.14"
 
-      # The tools come from the project's dev extras, as on a developer's machine. pylint imports the tests, so it
-      # needs the test extras too.
+      # The tools come from the project's dev extras, as on a developer's machine. pylint and ty read the tests and
+      # the docs' screenshot script, so they need the test and doc extras too.
       - name: Install uv and the dependencies
         run: |
           python -m pip install uv==0.13.7
-          uv sync --extra dev --extra test
+          uv sync --all-extras
 
-      # The same hooks a commit runs locally (.pre-commit-config.yaml): Ruff, cspell, file hygiene, and the workflow
-      # checks, on every file.
+      # The same hooks a commit runs locally (.pre-commit-config.yaml): Ruff, ty, cspell, file hygiene, and the
+      # workflow checks, on every file.
       - name: Run the pre-commit hooks
         run: uv run prek run --all-files --show-diff-on-failure
 

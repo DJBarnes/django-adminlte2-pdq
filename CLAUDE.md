@@ -26,19 +26,25 @@ tox
 
 # Git hooks (prek, .pre-commit-config.yaml): install once; run all of them by hand.
 uv run prek install
-uv run prek run --all-files                      # pre-commit hooks: ruff, cspell, file hygiene, workflow checks
+uv run prek run --all-files                      # pre-commit hooks: ruff, ty, cspell, file hygiene, workflow checks
 uv run prek run --all-files --stage pre-push     # pre-push hooks: pylint, docs build, generated CSS
 
-# Format / lint (line length 120; settings in pyproject.toml). Ruff runs the pylint checks it has; pylint runs only
-# the ones Ruff doesn't (mostly type inference, such as no-member), on the package and the tests.
+# Format / lint / type check (line length 120; settings in pyproject.toml). Ruff runs the pylint checks it has, ty
+# the type checks (such as pylint's no-member), and pylint only the ones neither has, on the package and the tests.
 uv run ruff format .
 uv run ruff check .
+uv run ty check          # the whole repo, with the oldest Python from requires-python; warnings fail too
 uv run pylint adminlte2_pdq tests
 
 # Docs (Sphinx, reStructuredText in docs/source). CI builds them with -W, so warnings fail.
 uv run sphinx-build -WE docs/source docs/build
 ./docs/generate_docs.sh   # regenerates docs/source/api_reference via sphinx-apidoc, then rebuilds
 ```
+
+## Type hints
+
+- The package ships `py.typed`, so its type hints are part of the public API. Decorators, mixins, middleware, and `app_settings` are typed; type new public code too. Template tags and internal helpers aren't typed yet.
+- No Django stubs (django-stubs/django-types): they don't match Django 5.2+. ty doesn't know attributes that Django adds at runtime (`request.user`, a model's `objects`, attributes set on view functions), so those lines use `# ty: ignore[rule]` with a comment saying why. Use asgiref's `iscoroutinefunction`, as Django does (inspect's misses views marked async on Python 3.11), with `# ty: ignore[deprecated]`.
 
 ## Commits, changelog, and writing style
 

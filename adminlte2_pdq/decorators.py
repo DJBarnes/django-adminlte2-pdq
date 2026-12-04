@@ -1,9 +1,13 @@
 """Django AdminLte2Pdq package decorators."""
 
 # System Imports.
+from collections.abc import Awaitable, Callable
 from functools import wraps
+from typing import Any, TypeVar, overload
 
 # Third-Party Imports.
+# asgiref's iscoroutinefunction, as Django 5.2 uses: on Python 3.11, inspect's doesn't see views that asgiref marks as
+# async. ty reports it as deprecated, from the Python 3.11 branch of asgiref's code; use inspect's once 3.11 is dropped.
 from asgiref.sync import iscoroutinefunction
 from django.contrib.auth import REDIRECT_FIELD_NAME
 from django.contrib.auth.decorators import login_required as django_login_required
@@ -14,10 +18,17 @@ from django.shortcuts import redirect
 from adminlte2_pdq.app_settings import app_settings
 
 
+# A view function, sync or async. The decorators return a view of the same type.
+ViewFunc = TypeVar("ViewFunc", bound=Callable[..., Any])
+# One permission, such as "auth.add_group", or several.
+Permissions = str | list[str] | tuple[str, ...]
+
 # region Utility Functions
 
 
-def _login_required(function, login_url=None, redirect_field_name=REDIRECT_FIELD_NAME):
+def _login_required(
+    function: Callable[..., Any], login_url: str | None = None, redirect_field_name: str | None = REDIRECT_FIELD_NAME
+) -> Callable[..., Any]:
     """Django's login_required, without "next" in the redirect when ADMINLTE2_USE_LOGIN_NEXT is False.
 
     Django fixes redirect_field_name when the view is decorated, and the setting is read when the view is called. So
@@ -26,7 +37,7 @@ def _login_required(function, login_url=None, redirect_field_name=REDIRECT_FIELD
     with_next = django_login_required(function, redirect_field_name=redirect_field_name, login_url=login_url)
     without_next = django_login_required(function, redirect_field_name=None, login_url=login_url)
 
-    if iscoroutinefunction(function):
+    if iscoroutinefunction(function):  # ty: ignore[deprecated]
 
         @wraps(function)
         async def wrap(request, *args, **kwargs):
@@ -43,7 +54,13 @@ def _login_required(function, login_url=None, redirect_field_name=REDIRECT_FIELD
     return wrap
 
 
-def _permissions_required(function, has_perms, ahas_perms, login_url, raise_exception):
+def _permissions_required(
+    function: Callable[..., Any],
+    has_perms: Callable[[Any], bool],
+    ahas_perms: Callable[[Any], Awaitable[bool]],
+    login_url: str | None,
+    raise_exception: bool,
+) -> Callable[..., Any]:
     """Check the user's permissions as Django's permission_required does: with has_perms(user), or
     await ahas_perms(user) for an async view.
 
@@ -51,7 +68,7 @@ def _permissions_required(function, has_perms, ahas_perms, login_url, raise_exce
     logged in. A logged-in user without the permissions goes to login_url, or the home route, where Django's
     permission_required would send them to the login page. With raise_exception, both get PermissionDenied instead.
     """
-    if iscoroutinefunction(function):
+    if iscoroutinefunction(function):  # ty: ignore[deprecated]
 
         @wraps(function)
         async def wrap(request, *args, **kwargs):
@@ -74,7 +91,7 @@ def _permissions_required(function, has_perms, ahas_perms, login_url, raise_exce
     return wrap if raise_exception else _login_required(wrap)
 
 
-def _sanitize_permissions(permission):
+def _sanitize_permissions(permission: Permissions) -> tuple[str, ...]:
     """Sanitized permission values based on type."""
 
     if isinstance(permission, str):
@@ -90,7 +107,11 @@ def _sanitize_permissions(permission):
     return permissions
 
 
-def _record_permissions(function, one_of_permissions=None, full_permissions=None):
+def _record_permissions(
+    function: Any,
+    one_of_permissions: tuple[str, ...] | None = None,
+    full_permissions: tuple[str, ...] | None = None,
+) -> None:
     """Record a permission decorator's permissions on the view function, for the middleware and the sidebar.
 
     Permission decorators can be stacked, and the view requires all of their permissions. So each one adds to the
@@ -116,7 +137,11 @@ def _record_permissions(function, one_of_permissions=None, full_permissions=None
 # endregion Utility Functions
 
 
-def allow_anonymous_access(function=None):
+@overload
+def allow_anonymous_access(function: ViewFunc) -> ViewFunc: ...
+@overload
+def allow_anonymous_access(function: None = None) -> Callable[[ViewFunc], ViewFunc]: ...
+def allow_anonymous_access(function: Callable[..., Any] | None = None) -> Any:
     """Decorator for strict mode, that defines a view can be accessed without login.
 
     Also adds the required logic to render the view on the sidebar template.
@@ -138,7 +163,17 @@ def allow_anonymous_access(function=None):
     return decorator(function) if function else decorator
 
 
-def login_required(function=None, redirect_field_name="next", login_url=None):
+@overload
+def login_required(
+    function: ViewFunc, redirect_field_name: str | None = "next", login_url: str | None = None
+) -> ViewFunc: ...
+@overload
+def login_required(
+    function: None = None, redirect_field_name: str | None = "next", login_url: str | None = None
+) -> Callable[[ViewFunc], ViewFunc]: ...
+def login_required(
+    function: Callable[..., Any] | None = None, redirect_field_name: str | None = "next", login_url: str | None = None
+) -> Any:
     """Decorator for views that defines login is required.
 
     Also adds the login required as a property to that view function.
@@ -169,7 +204,17 @@ def login_required(function=None, redirect_field_name="next", login_url=None):
     return decorator(function) if function else decorator
 
 
-def allow_without_permissions(function=None, redirect_field_name="next", login_url=None):
+@overload
+def allow_without_permissions(
+    function: ViewFunc, redirect_field_name: str | None = "next", login_url: str | None = None
+) -> ViewFunc: ...
+@overload
+def allow_without_permissions(
+    function: None = None, redirect_field_name: str | None = "next", login_url: str | None = None
+) -> Callable[[ViewFunc], ViewFunc]: ...
+def allow_without_permissions(
+    function: Callable[..., Any] | None = None, redirect_field_name: str | None = "next", login_url: str | None = None
+) -> Any:
     """Decorator for strict mode, that defines a view which requires login, but no permissions.
 
     A view that is also in a login whitelist doesn't require login, so anyone can access it.
@@ -194,7 +239,7 @@ def allow_without_permissions(function=None, redirect_field_name="next", login_u
         )
 
         # Skip the login check for login whitelisted views.
-        if iscoroutinefunction(function):
+        if iscoroutinefunction(function):  # ty: ignore[deprecated]
 
             @wraps(function)
             async def wrap(request, *args, **kwargs):
@@ -215,7 +260,9 @@ def allow_without_permissions(function=None, redirect_field_name="next", login_u
     return decorator(function) if function else decorator
 
 
-def permission_required_one(permission, login_url=None, raise_exception=False):
+def permission_required_one(
+    permission: Permissions, login_url: str | None = None, raise_exception: bool = False
+) -> Callable[[ViewFunc], ViewFunc]:
     """Decorator for views that defines that only one of the indicated permissions are required.
 
     Also adds the required permissions as a property to that view function.
@@ -257,7 +304,9 @@ def permission_required_one(permission, login_url=None, raise_exception=False):
     return decorator
 
 
-def permission_required(permission, login_url=None, raise_exception=False):
+def permission_required(
+    permission: Permissions, login_url: str | None = None, raise_exception: bool = False
+) -> Callable[[ViewFunc], ViewFunc]:
     """Decorator for views that defines a full set of permissions that are required.
 
     Also adds the required permissions as a property to that view function.

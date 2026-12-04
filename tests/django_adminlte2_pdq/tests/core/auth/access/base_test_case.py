@@ -19,6 +19,7 @@ whitelist (fuzzy).
 # System Imports.
 import warnings
 from contextlib import ExitStack
+from typing import Any
 
 # Third-Party Imports.
 from django.contrib.auth import get_user_model
@@ -60,7 +61,7 @@ VIEW_TYPES = {
 
 # Each kind of view (the table rows): its route ("adminlte2_pdq_tests:{view_type}-{route}"), its function and class
 # names, its page title, and the admin_pdq_data the middleware attaches to its response.
-VIEWS = {
+VIEWS: dict[str, dict[str, Any]] = {
     "none": {
         "route": "standard",
         "function": "standard_view",
@@ -148,7 +149,7 @@ VIEW_ROUTES = [
 FUZZY_WHITELIST = ("/tests/",)
 
 # The setting each whitelist test sets, in each form, and its value.
-WHITELISTS = {
+WHITELISTS: dict[str, dict[str | None, tuple[str, Any]]] = {
     "login": {
         "exact": ("ADMINLTE2_LOGIN_EXEMPT_WHITELIST", VIEW_ROUTES),
         "fuzzy": ("ADMINLTE2_LOGIN_EXEMPT_FUZZY_WHITELIST", FUZZY_WHITELIST),

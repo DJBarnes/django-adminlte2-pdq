@@ -30,7 +30,8 @@ We'd also love PRs. If you're thinking of a large PR, we advise opening up an is
 
 Here are a few things you can do that will increase the likelihood of your pull request being accepted:
 
-- Format and lint your code with [Ruff][style] (`uv run ruff format .` and `uv run ruff check .`), and check it with pylint (`uv run pylint adminlte2_pdq tests`). Ruff runs most checks; pylint runs only the ones Ruff doesn't have. Settings are in `pyproject.toml`.
+- Format and lint your code with [Ruff][style] (`uv run ruff format .` and `uv run ruff check .`), check the types with [ty](https://docs.astral.sh/ty/) (`uv run ty check`), and check it with pylint (`uv run pylint adminlte2_pdq tests`). Ruff runs most checks, ty the type checks, and pylint only the ones neither has. Settings are in `pyproject.toml`.
+- Add type hints to new public functions, classes, and methods. The package ships a `py.typed` marker, so projects' type checkers read them.
 - Write and update tests.
 - Verify new functionality and tests do not reduce test coverage.
 - Keep your changes as focused as possible. If there are multiple changes you would like to make that are not dependent upon each other, consider submitting them as separate pull requests.
@@ -42,7 +43,7 @@ Work in Progress pull requests are also welcome to get feedback early on, or if 
 
 [prek](https://prek.j178.dev/) runs checks from `.pre-commit-config.yaml` before each commit and push. Install them once with `uv run prek install`.
 
-- **Before a commit**, on the files in the commit: Ruff format and lint, cspell, trailing whitespace and final newlines, YAML, TOML, and JSON syntax, merge conflict markers, large files, and actionlint and zizmor for the GitHub workflows.
+- **Before a commit**, on the files in the commit: Ruff format and lint, ty (on the whole project), cspell, trailing whitespace and final newlines, YAML, TOML, and JSON syntax, merge conflict markers, large files, and actionlint and zizmor for the GitHub workflows.
 - **Before a push**, on the whole project: pylint, the docs build (with warnings as errors), and the check that the generated CSS matches its generators.
 
 A test checks that the hooks are installed, so the test suite doesn't pass on a machine without them. It skips itself in CI, which runs the same checks in its lint job, and outside a Git checkout.

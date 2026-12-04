@@ -95,5 +95,5 @@ class Serve403FuzzyWhitelistTestCase(MiddlewareBaseTestCase):
         self.assertEqual(response.status_code, 403)
         self.assertEqual(
             {(RuntimeWarning, self.pdq_strict__no_mixins_message)},
-            {(warn.category, warn.message.args[0]) for warn in warning_info},
+            {(warn.category, str(warn.message)) for warn in warning_info},
         )

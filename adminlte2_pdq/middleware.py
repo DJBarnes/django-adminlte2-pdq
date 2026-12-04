@@ -4,10 +4,14 @@
 import logging
 from copy import copy
 import warnings
+from collections.abc import Awaitable, Callable
+from typing import Any
 
 # Third-Party Imports.
+# asgiref's iscoroutinefunction, as Django 5.2 uses: see the comment in decorators.py.
 from asgiref.sync import iscoroutinefunction, markcoroutinefunction, sync_to_async
-from django.http import Http404
+from django.http import Http404, HttpRequest
+from django.http.response import HttpResponseBase
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import REDIRECT_FIELD_NAME
@@ -57,17 +61,20 @@ class AuthMiddleware:
     sync_capable = True
     async_capable = True
 
-    def __init__(self, get_response):
+    def __init__(self, get_response: Callable[[HttpRequest], Any]) -> None:
         self.get_response = get_response
-        if iscoroutinefunction(self.get_response):
-            markcoroutinefunction(self)
+        # Async when the next handler is, as Django's MiddlewareMixin does.
+        self.async_mode = iscoroutinefunction(self.get_response)  # ty: ignore[deprecated]
+        if self.async_mode:
+            # ty expects a function, not an instance. Django's MiddlewareMixin passes the instance too.
+            markcoroutinefunction(self)  # ty: ignore[invalid-argument-type]
 
-    def __call__(self, request):
-        if iscoroutinefunction(self):
+    def __call__(self, request: HttpRequest) -> HttpResponseBase | Awaitable[HttpResponseBase]:
+        if self.async_mode:
             return self.__acall__(request)
         return self.run_auth_checks(request)
 
-    async def __acall__(self, request):
+    async def __acall__(self, request: HttpRequest) -> HttpResponseBase:
         """The async path: the same checks as run_auth_checks(), run in a thread, and then the async view."""
         response, view_data = await sync_to_async(self.check_request)(request)
         if response is None:
@@ -75,7 +82,7 @@ class AuthMiddleware:
             self.record_view_data(response, view_data)
         return response
 
-    def run_auth_checks(self, request):
+    def run_auth_checks(self, request: HttpRequest) -> HttpResponseBase:
         """The sync path: check the request, and return the redirect for a user who fails a check, or the view's
         response."""
         response, view_data = self.check_request(request)
@@ -85,12 +92,12 @@ class AuthMiddleware:
         return response
 
     @staticmethod
-    def record_view_data(response, view_data):
+    def record_view_data(response: HttpResponseBase, view_data: dict[str, Any]) -> None:
         """Attach the view's data to the response of a view with a decorator or mixin, for tests and debugging."""
         if view_data["decorator_name"]:
-            response.admin_pdq_data = view_data
+            response.admin_pdq_data = view_data  # ty: ignore[missing-attribute]
 
-    def check_request(self, request):
+    def check_request(self, request) -> tuple[HttpResponseBase | None, dict[str, Any]]:
         """Various AdminLTE authentication checks upon User trying to access a view.
 
         Returns (response, view_data). The response is the redirect for a user who fails a check, or None when the
@@ -840,12 +847,12 @@ class AuthMiddleware:
                 whitelisted = True
         return whitelisted
 
-    def login_required_hook(self, request):
+    def login_required_hook(self, request: HttpRequest) -> bool:
         """Hook that can be overridden in subclasses to add additional ways
         to pass the login required criteria. Should return either True or False."""
         return False
 
-    def permission_required_hook(self, request):
+    def permission_required_hook(self, request: HttpRequest) -> bool:
         """Hook that can be overridden in subclasses to add additional ways
         to pass the login required criteria. Should return either True or False."""
         return False

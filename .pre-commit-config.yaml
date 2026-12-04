@@ -51,6 +51,14 @@ repos:
         language: system
         types_or: [python, pyi]
 
+      # Type checks, on the whole project: a change in one file can break the types in another.
+      - id: ty
+        name: ty check
+        entry: uv run ty check
+        language: system
+        pass_filenames: false
+        types_or: [python, pyi]
+
       # Spelling, with the words in cspell.json. Needs Node.js.
       - id: cspell
         name: cspell
@@ -74,7 +82,7 @@ repos:
 
       # Before a push: the checks that need the whole project.
 
-      # The pylint checks that Ruff doesn't have. They need the whole project (cyclic-import), so not only the
+      # The pylint checks that neither Ruff nor ty has. They need the whole project (cyclic-import), so not only the
       # changed files.
       - id: pylint
         name: pylint

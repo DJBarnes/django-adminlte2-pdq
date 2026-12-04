@@ -260,7 +260,7 @@ class TestIsolatedMixins(TestCase):
             """Test View Class"""
 
             # Set permission required to the built-in "max" function, which is NOT a permission.
-            permission_required_one = max
+            permission_required_one = max  # ty: ignore[invalid-assignment]
 
             def get(self, request):
                 """Test get method"""
@@ -375,7 +375,7 @@ class TestIsolatedMixins(TestCase):
             """Test View Class"""
 
             # Set permission required to the built-in "max" function, which is NOT a permission.
-            permission_required = max
+            permission_required = max  # ty: ignore[invalid-assignment]
 
             def get(self, request):
                 """Test get method"""

@@ -2,6 +2,9 @@
 Command to list the project's views by who can open them.
 """
 
+# System Imports.
+from collections.abc import Callable
+
 # Third-Party Imports.
 from django.core.management.base import BaseCommand
 
@@ -14,7 +17,7 @@ from adminlte2_pdq.management.commands._url_table import (
     leading_columns,
     trailing_columns,
 )
-from adminlte2_pdq.view_access import ACCESS_HEADINGS, auth_middleware_installed, project_view_access
+from adminlte2_pdq.view_access import ACCESS_HEADINGS, ViewAccess, auth_middleware_installed, project_view_access
 
 
 POLICY_NAMES = {"loose": "loose", "login_required": "login required", "strict": "strict"}
@@ -77,7 +80,9 @@ class Command(BaseCommand):
             return
 
         # The columns to show: (heading, value function of a ViewAccess). The URL columns take the view's URL.
-        columns = [(heading, lambda view, value=value: value(view.url)) for heading, value in leading_columns(options)]
+        columns: list[tuple[str, Callable[[ViewAccess], str]]] = [
+            (heading, lambda view, value=value: value(view.url)) for heading, value in leading_columns(options)
+        ]
         if not options["hide_reasons"]:
             columns.append(("Reason", lambda view: ", ".join(view.reasons)))
         if options["show_permissions"]:

@@ -1,11 +1,18 @@
 """Django AdminLte2Pdq package mixins."""
 
+# System Imports.
+from collections.abc import Iterable
+from typing import Any, ClassVar
+
 # Third-Party Imports.
 from django.contrib.auth.mixins import (
+    AccessMixin,
     LoginRequiredMixin as DjangoLoginRequiredMixin,
     PermissionRequiredMixin as DjangoPermissionRequiredMixin,
 )
 from django.core.exceptions import ImproperlyConfigured
+from django.http import HttpRequest
+from django.http.response import HttpResponseBase
 from django.shortcuts import redirect
 from django.urls import reverse_lazy
 
@@ -13,10 +20,10 @@ from django.urls import reverse_lazy
 from adminlte2_pdq.app_settings import app_settings
 
 
-class _LoginNextMixin:
+class _LoginNextMixin(AccessMixin):
     """Leaves "next" out of the login redirect when ADMINLTE2_USE_LOGIN_NEXT is False."""
 
-    def get_redirect_field_name(self):
+    def get_redirect_field_name(self) -> str | None:
         """The query parameter for the page to return to after login, or None for no parameter."""
         if not app_settings.USE_LOGIN_NEXT:
             return None
@@ -30,16 +37,16 @@ class AllowAnonymousAccessMixin:
     """
 
     # Pdq data processing dict.
-    admin_pdq_data = {
+    admin_pdq_data: ClassVar[dict[str, Any]] = {
         "decorator_name": "allow_anonymous_access",
         "allow_anonymous_access": True,
         "login_required": False,
         "allow_without_permissions": False,
     }
 
-    subclasses = []
+    subclasses: ClassVar[list[str]] = []
 
-    def __init_subclass__(cls, **kwargs):
+    def __init_subclass__(cls, **kwargs: Any) -> None:
         """Hook to record all classes that inherit this mixin.
 
         Solution from: https://stackoverflow.com/a/50099920
@@ -52,16 +59,16 @@ class LoginRequiredMixin(_LoginNextMixin, DjangoLoginRequiredMixin):
     """Mixin for views that defines login is required."""
 
     # Pdq data processing dict.
-    admin_pdq_data = {
+    admin_pdq_data: ClassVar[dict[str, Any]] = {
         "decorator_name": "login_required",
         "allow_anonymous_access": False,
         "login_required": True,
         "allow_without_permissions": False,
     }
 
-    subclasses = []
+    subclasses: ClassVar[list[str]] = []
 
-    def __init_subclass__(cls, **kwargs):
+    def __init_subclass__(cls, **kwargs: Any) -> None:
         """Hook to record all classes that inherit this mixin.
 
         Solution from: https://stackoverflow.com/a/50099920
@@ -80,16 +87,16 @@ class AllowWithoutPermissionsMixin(_LoginNextMixin, DjangoLoginRequiredMixin):
     """
 
     # Pdq data processing dict.
-    admin_pdq_data = {
+    admin_pdq_data: ClassVar[dict[str, Any]] = {
         "decorator_name": "allow_without_permissions",
         "allow_anonymous_access": False,
         "login_required": True,
         "allow_without_permissions": True,
     }
 
-    subclasses = []
+    subclasses: ClassVar[list[str]] = []
 
-    def __init_subclass__(cls, **kwargs):
+    def __init_subclass__(cls, **kwargs: Any) -> None:
         """Hook to record all classes that inherit this mixin.
 
         Solution from: https://stackoverflow.com/a/50099920
@@ -97,10 +104,13 @@ class AllowWithoutPermissionsMixin(_LoginNextMixin, DjangoLoginRequiredMixin):
         super().__init_subclass__(**kwargs)
         cls.subclasses.append(cls.__name__)
 
-    def dispatch(self, request, *args, **kwargs):
+    def dispatch(self, request: HttpRequest, *args: Any, **kwargs: Any) -> HttpResponseBase:
         """Skip the login check for login whitelisted views."""
         if getattr(request, "admin_pdq_login_whitelisted", False):
-            return super(DjangoLoginRequiredMixin, self).dispatch(request, *args, **kwargs)
+            # Skips DjangoLoginRequiredMixin's dispatch, to the view's. ty can't see the view class in the MRO.
+            return super(DjangoLoginRequiredMixin, self).dispatch(  # ty: ignore[missing-attribute]
+                request, *args, **kwargs
+            )
         return super().dispatch(request, *args, **kwargs)
 
 
@@ -108,20 +118,23 @@ class PermissionRequiredMixin(_LoginNextMixin, DjangoPermissionRequiredMixin):
     """Mixin for views that defines permissions are required."""
 
     # Values for user to override.
-    permission_required_one = None  # Must have one, if any.
-    permission_required = None  # Must have all, if any. Same as Django.
+    permission_required_one: str | list[str] | tuple[str, ...] | None = None  # Must have one, if any.
+    permission_required: str | list[str] | tuple[str, ...] | None = None  # Must have all, if any. Same as Django.
+
+    # Set by Django's View, for the request being handled.
+    request: HttpRequest
 
     # Pdq data processing dict.
-    admin_pdq_data = {
+    admin_pdq_data: ClassVar[dict[str, Any]] = {
         "decorator_name": "permission_required",
         "allow_anonymous_access": False,
         "login_required": True,
         "allow_without_permissions": False,
     }
 
-    subclasses = []
+    subclasses: ClassVar[list[str]] = []
 
-    def __init_subclass__(cls, **kwargs):
+    def __init_subclass__(cls, **kwargs: Any) -> None:
         """Hook to record all classes that inherit this mixin.
 
         Solution from: https://stackoverflow.com/a/50099920
@@ -129,7 +142,7 @@ class PermissionRequiredMixin(_LoginNextMixin, DjangoPermissionRequiredMixin):
         super().__init_subclass__(**kwargs)
         cls.subclasses.append(cls.__name__)
 
-    def dispatch(self, request, *args, **kwargs):
+    def dispatch(self, request: HttpRequest, *args: Any, **kwargs: Any) -> HttpResponseBase:
         # Override to always redirect to home in event of permission failure
         # unless the user specifically wants to regain the default behavior.
         # Default behavior is to redirect to login if unauthenticated, and
@@ -148,7 +161,7 @@ class PermissionRequiredMixin(_LoginNextMixin, DjangoPermissionRequiredMixin):
 
         return super().dispatch(request, *args, **kwargs)
 
-    def has_permission(self):
+    def has_permission(self) -> bool:
         """Check request user matches permission criteria."""
 
         # Sanitize permission data and update class values.
@@ -161,21 +174,24 @@ class PermissionRequiredMixin(_LoginNextMixin, DjangoPermissionRequiredMixin):
         passes_perms_one = not bool(perms_one)
         passes_perms_all = not bool(perms_all)
 
+        # Set by Django's AuthenticationMiddleware, which HttpRequest's type doesn't know about.
+        user = self.request.user  # ty: ignore[missing-attribute]
+
         if perms_one:
             # View is "one of permissions" format. Return on first found one.
             for perm in perms_one:
-                if self.request.user.has_perm(perm):
+                if user.has_perm(perm):
                     passes_perms_one = True
 
         # Actually process permissions.
-        if perms_all and self.request.user.has_perms(perms_all):
+        if perms_all and user.has_perms(perms_all):
             # User has all permissions and view is "all permissions" format.
             passes_perms_all = True
 
         # Return combination of both checks. Must pass both to pass.
         return passes_perms_one and passes_perms_all
 
-    def get_permission_required(self):
+    def get_permission_required(self) -> tuple[tuple[str, ...], tuple[str, ...]]:
         """Override this method to override permission attributes.
         Must return a tuple of two iterables: (perms_all, perms_one)
         """
@@ -224,7 +240,7 @@ class PermissionRequiredMixin(_LoginNextMixin, DjangoPermissionRequiredMixin):
 
         return perms_all, perms_one
 
-    def path_starts_with_whitelist_entry(self, path, whitelist):
+    def path_starts_with_whitelist_entry(self, path: str, whitelist: Iterable[str]) -> bool:
         """Determine if a path starts with an entry in a given whitelist"""
         whitelisted = False
         for entry in whitelist:
