@@ -8,10 +8,11 @@ from io import StringIO
 # Third-Party Imports.
 from django.core.management import call_command
 from django.test import SimpleTestCase
+from django.urls import reverse
 
 
-def _views_by_section():
-    """Run showviews, and return the URL names it lists under each section heading."""
+def _rows_by_section():
+    """Run showviews, and return the (URL pattern, URL name) rows it lists under each section heading."""
     output = StringIO()
     call_command("showviews", stdout=output)
     sections = {}
@@ -21,8 +22,14 @@ def _views_by_section():
             section = line.split(" Views - ")[1].split(" =")[0]
             sections[section] = set()
         elif section and line.startswith("|"):
-            sections[section].add(line.strip("| ").split("|")[-1].strip())
+            _app_name, pattern, name = (cell.strip() for cell in line.strip("|").split("|"))
+            sections[section].add((pattern, name))
     return sections
+
+
+def _views_by_section():
+    """Run showviews, and return the URL names it lists under each section heading."""
+    return {section: {name for _pattern, name in rows} for section, rows in _rows_by_section().items()}
 
 
 class ShowViewsCommandTestCase(SimpleTestCase):
@@ -50,3 +57,11 @@ class ShowViewsCommandTestCase(SimpleTestCase):
         for name in ("function-standard", "function-django-login-required"):
             with self.subTest(view=name):
                 self.assertNotIn(f"adminlte2_pdq_tests:{name}", listed)
+
+    def test__full_url_patterns(self):
+        """Each view's pattern includes the prefixes of the include() calls it's in, so it matches the view's URL."""
+        rows = set().union(*_rows_by_section().values())
+        # Every listed view of the test project and the package has a URL without arguments.
+        for pattern, name in rows:
+            with self.subTest(view=name):
+                self.assertEqual(reverse(name), f"/{pattern}")

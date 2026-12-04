@@ -100,12 +100,12 @@ class Command(BaseCommand):
             "permission_required": [],
         }
 
-        app_name = ""
+        def process_decorators_mixins(urlpatterns, decorated_views, acc=None, app_name=""):
+            """Checks for use of package decorators and mixins across registered project views.
 
-        def process_decorators_mixins(urlpatterns, decorated_views, acc=None):
-            """Checks for use of package decorators and mixins across registered project views."""
-
-            nonlocal app_name
+            acc holds the patterns of the include() calls the URL patterns are in, and app_name the app name of the
+            innermost one that has one. Django's URL objects aren't changed: reverse() reads them.
+            """
 
             # Populate if array is not yet set.
             if acc is None:
@@ -117,12 +117,6 @@ class Command(BaseCommand):
 
             # Get first pattern in set.
             url = urlpatterns[0]
-
-            # Attempt to determine app name.
-            new_app_name = getattr(url, "app_name", None)
-            if new_app_name:
-                app_name = new_app_name
-            url.app_name = app_name
 
             # Only proceed if dealing with actual url pattern.
             if isinstance(url, URLPattern):
@@ -140,26 +134,26 @@ class Command(BaseCommand):
 
                     # Handle if class is in project "ADMINLTE2_LOGIN_EXEMPT_WHITELIST" setting.
                     login_whitelist = app_settings.LOGIN_EXEMPT_WHITELIST
-                    if url.name in login_whitelist or f"{url.app_name}:{url.name}" in login_whitelist:
-                        decorated_views["login_required"].append(url)
+                    if url.name in login_whitelist or f"{app_name}:{url.name}" in login_whitelist:
+                        decorated_views["login_required"].append((acc, app_name, url))
 
                     # Handle if class is in project "ADMINLTE2_STRICT_POLICY_WHITELIST" setting.
                     strict_whitelist = app_settings.STRICT_POLICY_WHITELIST
-                    if url.name in strict_whitelist or f"{url.app_name}:{url.name}" in strict_whitelist:
-                        decorated_views["allow_without_permissions"].append(url)
+                    if url.name in strict_whitelist or f"{app_name}:{url.name}" in strict_whitelist:
+                        decorated_views["allow_without_permissions"].append((acc, app_name, url))
 
                     # Handle if is class has package mixins.
                     if view_name in AllowAnonymousAccessMixin.subclasses:
-                        decorated_views["allow_anonymous_access"].append(url)
+                        decorated_views["allow_anonymous_access"].append((acc, app_name, url))
                         is_handled = True
                     elif view_name in LoginRequiredMixin.subclasses:
-                        decorated_views["login_required"].append(url)
+                        decorated_views["login_required"].append((acc, app_name, url))
                         is_handled = True
                     elif view_name in AllowWithoutPermissionsMixin.subclasses:
-                        decorated_views["allow_without_permissions"].append(url)
+                        decorated_views["allow_without_permissions"].append((acc, app_name, url))
                         is_handled = True
                     elif view_name in PermissionRequiredMixin.subclasses:
-                        decorated_views["permission_required"].append(url)
+                        decorated_views["permission_required"].append((acc, app_name, url))
                         is_handled = True
 
                     # Otherwise might be a method decorator.
@@ -169,15 +163,15 @@ class Command(BaseCommand):
 
                         # Check if parsed data matches package decorators.
                         if "allow_anonymous_access" in parsed_decorators:
-                            decorated_views["allow_anonymous_access"].append(url)
+                            decorated_views["allow_anonymous_access"].append((acc, app_name, url))
                         elif "login_required" in parsed_decorators:
-                            decorated_views["login_required"].append(url)
+                            decorated_views["login_required"].append((acc, app_name, url))
                         elif "allow_without_permissions" in parsed_decorators:
-                            decorated_views["allow_without_permissions"].append(url)
+                            decorated_views["allow_without_permissions"].append((acc, app_name, url))
                         elif "permission_required_one" in parsed_decorators:
-                            decorated_views["permission_required_one"].append(url)
+                            decorated_views["permission_required_one"].append((acc, app_name, url))
                         elif "permission_required" in parsed_decorators:
-                            decorated_views["permission_required"].append(url)
+                            decorated_views["permission_required"].append((acc, app_name, url))
 
                 except (ModuleNotFoundError, KeyError):
                     # If we ran into one of these errors, either was a built-in Django view that won't have
@@ -187,30 +181,20 @@ class Command(BaseCommand):
                     pass
 
             elif isinstance(url, URLResolver):
-                process_decorators_mixins(url.url_patterns, decorated_views, acc + [str(url.pattern)])
+                process_decorators_mixins(
+                    url.url_patterns, decorated_views, acc + [str(url.pattern)], url.app_name or app_name
+                )
 
             # Call function again, minus url at start of set.
-            process_decorators_mixins(urlpatterns[1:], decorated_views, acc)
+            process_decorators_mixins(urlpatterns[1:], decorated_views, acc, app_name)
 
         # Call function to parse project views for decorators/mixins.
         process_decorators_mixins(urlconf.urlpatterns, decorated_views)
 
-        def parse_url_data(urlpatterns, decorator_type, acc=None):
-            """Process URL route data."""
-
-            # Populate if array is not yet set.
-            if acc is None:
-                acc = []
-
-            # Return if nothing further to parse.
-            if not urlpatterns:
-                return
-
-            # Get first pattern in set.
-            url = urlpatterns[0]
-
-            # Only proceed if dealing with actual url pattern.
-            if isinstance(url, URLPattern):
+        def parse_url_data(views, decorator_type):
+            """Process URL route data, for each (include() prefixes, app name, URL pattern) entry."""
+            for acc, app_name, url in views:
+                # The full pattern: the prefixes of the include() calls the pattern is in, then its own.
                 pattern = "".join(acc + [str(url.pattern)])
 
                 if len(pattern) == 0 or pattern[-1] != "/":
@@ -220,13 +204,13 @@ class Command(BaseCommand):
                 name = str(url.name).strip()
                 if name in {"", "None"}:
                     name = "None"
-                elif url.app_name:
-                    name = url.app_name + ":" + name
+                elif app_name:
+                    name = app_name + ":" + name
 
                 # Add parsed values to processed url list.
                 all_urls[decorator_type].append(
                     {
-                        "app_name": url.app_name,
+                        "app_name": app_name,
                         "pattern": pattern,
                         "name": name,
                         "lookup_str": url.lookup_str,
@@ -236,7 +220,7 @@ class Command(BaseCommand):
 
                 # Update calculated max lengths.
                 if include_app_names:
-                    max_lengths["app_name_len"] = max(max_lengths["app_name_len"], len(url.app_name))
+                    max_lengths["app_name_len"] = max(max_lengths["app_name_len"], len(app_name))
                 max_lengths["pattern_len"] = max(max_lengths["pattern_len"], len(pattern))
                 if include_url_names:
                     max_lengths["name_len"] = max(max_lengths["name_len"], len(name))
@@ -244,11 +228,6 @@ class Command(BaseCommand):
                     max_lengths["lookup_str_len"] = max(max_lengths["lookup_str_len"], len(str(url.lookup_str)))
                 if include_default_args:
                     max_lengths["default_args_len"] = max(max_lengths["default_args_len"], len(str(url.default_args)))
-            elif isinstance(url, URLResolver):
-                parse_url_data(url.url_patterns, decorator_type, acc + [str(url.pattern)])
-
-            # Call function again, minus url at start of set.
-            parse_url_data(urlpatterns[1:], decorator_type, acc)
 
         # Call function to parse project url data.
         parse_url_data(decorated_views["allow_anonymous_access"], "allow_anonymous_access")

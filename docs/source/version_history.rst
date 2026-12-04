@@ -9,6 +9,12 @@ Unreleased
   decorators never ran. The ``permission_required_one`` section is no longer
   always empty, and the "Login Required" heading is spelled correctly.
 
+* Fix the ``showviews`` management command showing only the last part of
+  each URL pattern, without the prefixes of the ``include()`` calls it's in.
+  The command also no longer sets ``app_name`` on Django's URL objects, which
+  broke ``reverse()`` for namespaced views when it ran in the same process,
+  such as in tests.
+
 0.4.1 - Test Coverage
 =====================
 
