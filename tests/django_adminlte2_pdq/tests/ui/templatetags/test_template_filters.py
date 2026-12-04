@@ -46,10 +46,10 @@ class TemplateFilterTestCase(SimpleTestCase):
         test_date = forms.DateField(required=False)
         test_text = forms.CharField(required=False)
 
-    def assertInHTML(self, needle, haystack, **kwargs):
+    def assertInHTML(self, needle, haystack, count=None, msg_prefix=""):
         """Override assertInHTML to show response if not found."""
         try:
-            super().assertInHTML(needle, haystack, **kwargs)
+            super().assertInHTML(needle, haystack, count=count, msg_prefix=msg_prefix)
         except AssertionError as err:
             message = err.args[0]
             message += f"\n---\n{haystack}\n---\n"

@@ -4,6 +4,9 @@ Django AdminLTE2 Sidebar Template Tags
 Template tags and logic for rendering sidebar menu
 """
 
+# System Imports.
+from typing import Any
+
 # Third-Party Imports.
 from django import template
 from django.contrib.auth.mixins import AccessMixin
@@ -195,7 +198,7 @@ def render_link(context, node):
 
     A menu link is the clickable link within a given node.
     """
-    default = {
+    default: dict[str, Any] = {
         "class": "",
         "attributes": {},
     }

@@ -18,6 +18,8 @@ Every setting is documented in docs/source/configuration/ (tested in core/settin
 
 # System Imports.
 import copy
+from collections.abc import Callable
+from typing import Any, Generic, Self, TypeVar, overload
 
 # Third-Party Imports.
 from django.conf import settings
@@ -36,10 +38,13 @@ SETTING_PREFIX = "ADMINLTE2_"
 _NOT_SET = object()
 
 # The values read from settings, by name, until a setting changes.
-_cache = {}
+_cache: dict[str, Any] = {}
+
+# A setting's value, after its convert function.
+T = TypeVar("T")
 
 
-def _clear_cache(**kwargs):  # noqa: ARG001
+def _clear_cache(**kwargs: Any) -> None:  # noqa: ARG001
     """Clear the cached values when a setting changes, such as with override_settings."""
     _cache.clear()
 
@@ -47,7 +52,7 @@ def _clear_cache(**kwargs):  # noqa: ARG001
 setting_changed.connect(_clear_cache)
 
 
-def _copy(value):
+def _copy(value: T) -> T:
     """A copy of a list, dict, or set, so that changing it doesn't change the cached value. Others as they are."""
     return copy.copy(value) if isinstance(value, (list, dict, set)) else value
 
@@ -113,34 +118,45 @@ DEFAULT_NOT_FOUND_MESSAGE = (
 )
 
 
-class Setting:
+class Setting(Generic[T]):
     """
     A setting, read from the Django setting of the same name with the ``ADMINLTE2_`` prefix.
 
     A descriptor: as a class attribute of AppSettings, it reads the Django setting each time the attribute is used.
+    Its type is the value's type: the default's, or what convert returns.
 
     :param default: The value when the project doesn't set it.
     :param convert: A function applied to the value, such as tuple for a list of path prefixes.
     """
 
-    def __init__(self, default, convert=None):
+    # Set by __set_name__, when AppSettings is created.
+    name: str
+    setting_name: str
+
+    @overload
+    def __init__(self, default: T, convert: None = None) -> None: ...
+    @overload
+    def __init__(self, default: object, convert: Callable[[Any], T]) -> None: ...
+    def __init__(self, default: object, convert: Callable[[Any], Any] | None = None) -> None:
         self.default = default
         self.convert = convert
-        self.name = None
-        self.setting_name = None
 
-    def __set_name__(self, owner, name):
+    def __set_name__(self, owner: type, name: str) -> None:
         self.name = name
         self.setting_name = SETTING_PREFIX + name
 
-    def __get__(self, instance, owner):
+    @overload
+    def __get__(self, instance: None, owner: type) -> Self: ...
+    @overload
+    def __get__(self, instance: object, owner: type) -> T: ...
+    def __get__(self, instance: object, owner: type) -> Any:
         if instance is None:
             return self
         if self.setting_name not in _cache:
             _cache[self.setting_name] = self.read()
         return _copy(_cache[self.setting_name])
 
-    def read(self):
+    def read(self) -> Any:
         """Read the setting from the Django settings."""
         value = getattr(settings, self.setting_name, _NOT_SET)
         if value is _NOT_SET:
@@ -150,7 +166,7 @@ class Setting:
         return self.convert(value) if self.convert else value
 
 
-def _consistent_color_parts(value):
+def _consistent_color_parts(value: object) -> tuple[str, ...]:
     """ADMINLTE2_CONSISTENT_COLORS, as the parts to load, in their load order. True is every part, False none."""
     parts = _color_css.CONSISTENT_COLOR_PARTS
     if isinstance(value, bool) or value is None:
@@ -167,7 +183,7 @@ def _consistent_color_parts(value):
     return tuple(part for part in parts if part in value)
 
 
-def _message(value):
+def _message(value: object) -> str:
     """A message setting, as a string without surrounding whitespace."""
     return str(value).strip()
 
@@ -180,18 +196,18 @@ class AppSettings:
     USE_STRICT_POLICY = Setting(False)
     # The project's own whitelist entries. The full whitelists, with the package's routes, are login_exempt_whitelist
     # and strict_policy_whitelist below.
-    LOGIN_EXEMPT_WHITELIST = Setting([], list)
-    STRICT_POLICY_WHITELIST = Setting([], list)
-    LOGIN_EXEMPT_FUZZY_WHITELIST = Setting([], tuple)
-    STRICT_POLICY_FUZZY_WHITELIST = Setting([], tuple)
+    LOGIN_EXEMPT_WHITELIST: Setting[list[str]] = Setting([], list)
+    STRICT_POLICY_WHITELIST: Setting[list[str]] = Setting([], list)
+    LOGIN_EXEMPT_FUZZY_WHITELIST: Setting[tuple[str, ...]] = Setting([], tuple)
+    STRICT_POLICY_FUZZY_WHITELIST: Setting[tuple[str, ...]] = Setting([], tuple)
     USE_LOGIN_NEXT = Setting(True)
 
     # 403 and 404 handling.
     REDIRECT_TO_HOME_ON_403 = Setting(True)
     REDIRECT_TO_HOME_ON_404 = Setting(True)
     # Under every policy, despite the old names.
-    SERVE_403_FUZZY_WHITELIST = Setting([], tuple)
-    SERVE_404_FUZZY_WHITELIST = Setting([], tuple)
+    SERVE_403_FUZZY_WHITELIST: Setting[tuple[str, ...]] = Setting([], tuple)
+    SERVE_404_FUZZY_WHITELIST: Setting[tuple[str, ...]] = Setting([], tuple)
     RESPONSE_403_DEBUG_MESSAGE = Setting(DEFAULT_RESPONSE_403_DEBUG_MESSAGE, _message)
     RESPONSE_403_PRODUCTION_MESSAGE = Setting(DEFAULT_NOT_FOUND_MESSAGE, _message)
     RESPONSE_404_DEBUG_MESSAGE = Setting("AdminLtePdq Warning: The page you were looking for does not exist.", _message)
@@ -199,7 +215,7 @@ class AppSettings:
 
     # Known routes (see docs/source/configuration/known_routes.rst).
     HOME_ROUTE = Setting("adminlte2_pdq:home")
-    LOGOUT_URL = Setting(reverse_lazy("logout"))
+    LOGOUT_URL: Setting[str] = Setting(reverse_lazy("logout"))
     PASSWORD_RESET_ROUTE = Setting("password_reset")
     PASSWORD_RESET_DONE_ROUTE = Setting("password_reset_done")
     PASSWORD_RESET_CONFIRM_ROUTE = Setting("password_reset_confirm")
@@ -210,23 +226,23 @@ class AppSettings:
     WEBSOCKET_URL = Setting("/ws/")
 
     # Look (see docs/source/configuration/home.rst and front_end_styling.rst).
-    LOGO_TEXT = Setting(mark_safe("<b>Admin</b>LTE"))
-    LOGO_TEXT_SMALL = Setting(mark_safe("<b>A</b>LTE"))
+    LOGO_TEXT: Setting[str] = Setting(mark_safe("<b>Admin</b>LTE"))
+    LOGO_TEXT_SMALL: Setting[str] = Setting(mark_safe("<b>A</b>LTE"))
     VERSION = Setting("")
     SKIN_CLASS = Setting("skin-blue")
     # None: worked out from SKIN_CLASS (see the get_skin_class_light and get_skin_class_dark template tags).
-    SKIN_CLASS_LIGHT = Setting(None)
-    SKIN_CLASS_DARK = Setting(None)
+    SKIN_CLASS_LIGHT: Setting[str | None] = Setting(None)
+    SKIN_CLASS_DARK: Setting[str | None] = Setting(None)
     SKIN_FOLLOW_BROWSER = Setting(True, bool)
     # The parts to load, in order (see _consistent_color_parts). An empty tuple when off.
     CONSISTENT_COLORS = Setting(False, _consistent_color_parts)
-    DEMO_CSS_COLORS = Setting(DEFAULT_DEMO_CSS_COLORS, dict)
+    DEMO_CSS_COLORS: Setting[dict[str, Any]] = Setting(DEFAULT_DEMO_CSS_COLORS, dict)
     # Whether messages of the same level show in one alert (see the get_message_items template tag).
     GROUP_MESSAGES = Setting(False, bool)
 
     # Menu (see docs/source/configuration/menu.rst). MENU None: the package's default menu, when its routes are
     # registered (see the sidebar_menu template tags).
-    MENU = Setting(None)
+    MENU: Setting[list[dict[str, Any]] | None] = Setting(None)
     INCLUDE_MAIN_NAV_ON_ADMIN_PAGES = Setting(False)
     INCLUDE_ADMIN_NAV_ON_MAIN_PAGES = Setting(False)
     USE_MENU_GROUP_SEPARATOR = Setting(True)
@@ -235,7 +251,7 @@ class AppSettings:
     INCLUDE_ADMIN_HOME_LINK = Setting(False)
     ADMIN_INDEX_USE_APP_LIST = Setting(False)
     ADMIN_MENU_IN_TREE = Setting(False)
-    ADMIN_CONTROL_SIDEBAR_TABS = Setting({}, dict)
+    ADMIN_CONTROL_SIDEBAR_TABS: Setting[dict[str, bool]] = Setting({}, dict)
 
     # Forms (see docs/source/configuration/form.rst).
     DATETIME_WIDGET = Setting("native")
@@ -246,7 +262,7 @@ class AppSettings:
 
     # region Values worked out from settings
 
-    def check_policy(self):
+    def check_policy(self) -> tuple[bool, bool]:
         """Raise ImproperlyConfigured for a whitelist used without its policy.
 
         Runs at startup (see apps.py), and each time strict_policy or login_required is read. A valid result is
@@ -266,32 +282,32 @@ class AppSettings:
         return strict_policy, login_required
 
     @property
-    def strict_policy(self):
+    def strict_policy(self) -> bool:
         """Whether the strict policy is on."""
         return self.check_policy()[0]
 
     @property
-    def login_required(self):
+    def login_required(self) -> bool:
         """Whether login is required: the login required policy, or the strict policy, which implies it."""
         return self.check_policy()[1]
 
     @property
-    def login_url(self):
+    def login_url(self) -> str:
         """Django's LOGIN_URL setting."""
         return settings.LOGIN_URL
 
     @property
-    def media_url(self):
+    def media_url(self) -> str:
         """Django's MEDIA_URL setting."""
         return settings.MEDIA_URL
 
     @property
-    def static_url(self):
+    def static_url(self) -> str:
         """Django's STATIC_URL setting."""
         return settings.STATIC_URL
 
     @property
-    def login_exempt_whitelist(self):
+    def login_exempt_whitelist(self) -> list[str]:
         """The routes that don't require login: the package's login, logout, password reset, and register routes,
         and the project's ADMINLTE2_LOGIN_EXEMPT_WHITELIST."""
         if "login_exempt_whitelist" not in _cache:
@@ -299,7 +315,7 @@ class AppSettings:
         return list(_cache["login_exempt_whitelist"])
 
     @property
-    def strict_policy_whitelist(self):
+    def strict_policy_whitelist(self) -> list[str]:
         """The routes that don't require permissions: the home and password change routes, the package's pages, the
         package's login exempt routes, and the project's ADMINLTE2_STRICT_POLICY_WHITELIST.
 
@@ -314,7 +330,7 @@ class AppSettings:
             )
         return list(_cache["strict_policy_whitelist"])
 
-    def _package_login_exempt_routes(self):
+    def _package_login_exempt_routes(self) -> list[str]:
         """The package's own routes that never require login."""
         return [
             self.login_url,

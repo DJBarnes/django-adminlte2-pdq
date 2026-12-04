@@ -132,19 +132,19 @@ class Color:
 
     name: str
     base: str
-    active: str = None
-    light_accent: str = None
-    table_hover: str = None
+    active: str | None = None
+    light_accent: str | None = None
+    table_hover: str | None = None
     text: str = TEXT_LIGHT
-    border: str = None
-    hover: str = None
-    bootstrap_btn: str = None
-    bootstrap_btn_border: str = None
-    bootstrap_btn_text: str = None
-    bootstrap_bg: str = None
-    bootstrap_text: str = None
-    box_label: str = None
-    bootstrap_shades: dict = None
+    border: str | None = None
+    hover: str | None = None
+    bootstrap_btn: str | None = None
+    bootstrap_btn_border: str | None = None
+    bootstrap_btn_text: str | None = None
+    bootstrap_bg: str | None = None
+    bootstrap_text: str | None = None
+    box_label: str | None = None
+    bootstrap_shades: dict[str, str | None] | None = None
 
     def __post_init__(self):
         if self.active is None:

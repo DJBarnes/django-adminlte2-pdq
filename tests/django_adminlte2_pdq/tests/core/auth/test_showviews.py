@@ -150,7 +150,8 @@ class ViewAccessLoosePolicyTestCase(SimpleTestCase):
 
         def outer():
             def a_view(request):
-                return later(request)  # noqa: F821 (deleted below, so the cell is empty)
+                # later is deleted below, so the cell is empty, and ty sees it as None.
+                return later(request)  # noqa: F821  # ty: ignore[not-callable]
 
             later = None
             del later

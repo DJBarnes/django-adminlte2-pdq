@@ -66,6 +66,7 @@ dev = [
     "pylint",
     "pylint-django",
     "ruff",
+    "ty",
 ]
 doc = [
     "doc8",
@@ -175,6 +176,11 @@ extend-ignore-names = ["assert*", "TestFormSets"]
 # The docs include the example files as they are, as a project's own files: without a module docstring.
 "docs/screenshots/examples/**" = ["D100"]
 
+# "ty" type checker settings. It checks the whole project, with the oldest Python from requires-python.
+[tool.ty.terminal]
+# Warnings, such as a deprecated function, fail the check too.
+error-on-warning = true
+
 # Esbonio settings
 [tool.esbonio.sphinx]
 pythonCommand = ["uv", "run", "python"]
@@ -232,8 +238,9 @@ exclude_also = [
 
 # region Pylint Settings
 
-# Pylint only runs the checks that Ruff doesn't have, most of which need type inference, such as no-member and
-# no-value-for-parameter. Ruff runs the rest (see the Ruff settings above).
+# Pylint only runs the checks that neither Ruff nor ty has, such as cyclic-import, abstract-method, and
+# possibly-used-before-assignment. Ruff runs the rest of the style and logic checks (see the Ruff settings above), and
+# ty the type checks, such as pylint's no-member and no-value-for-parameter.
 
 [tool.pylint.main]
 load-plugins = ["pylint_django"]
@@ -257,7 +264,6 @@ enable = [
     "attribute-defined-outside-init",
     "bad-chained-comparison",
     "bad-except-order",
-    "bad-exception-cause",
     "bad-file-encoding",
     "bad-format-string-key",
     "bad-mcs-classmethod-argument",
@@ -289,10 +295,7 @@ enable = [
     "http-response-with-content-type-json",
     "http-response-with-json-dumps",
     "implicit-flag-alias",
-    "import-error",
     "imported-auth-user",
-    "inconsistent-mro",
-    "inherit-non-class",
     "invalid-character-carriage-return",
     "invalid-class-object",
     "invalid-enum-extension",
@@ -302,25 +305,19 @@ enable = [
     "invalid-getnewargs-ex-returned",
     "invalid-getnewargs-returned",
     "invalid-length-hint-returned",
-    "invalid-metaclass",
     "invalid-overridden-method",
     "invalid-repr-returned",
-    "invalid-sequence-index",
-    "invalid-slice-index",
     "invalid-slice-step",
     "invalid-slots",
     "invalid-slots-object",
     "invalid-star-assignment-target",
-    "invalid-unary-operand-type",
     "invalid-unicode-codec",
-    "isinstance-second-argument-not-valid-type",
     "kwarg-superseded-by-positional-arg",
     "logging-format-truncated",
     "logging-unsupported-format",
     "method-hidden",
     "misplaced-format-function",
     "missing-format-attribute",
-    "missing-kwoa",
     "missing-parentheses-for-call-in-test",
     "mixed-line-endings",
     "model-has-unicode",
@@ -330,51 +327,29 @@ enable = [
     "modelform-uses-exclude",
     "modified-iterating-dict",
     "modified-iterating-list",
-    "no-member",
-    "no-name-in-module",
-    "no-value-for-parameter",
     "non-iterator-returned",
     "non-parent-init-called",
     "non-str-assignment-to-dunder-name",
-    "not-a-mapping",
-    "not-an-iterable",
-    "not-async-context-manager",
-    "not-callable",
-    "not-context-manager",
-    "overridden-final-method",
     "pointless-string-statement",
     "positional-only-arguments-expected",
     "possibly-unused-variable",
     "possibly-used-before-assignment",
     "preferred-module",
-    "raising-bad-type",
     "raising-format-tuple",
-    "raising-non-exception",
     "redefined-outer-name",
     "redundant-content-type-for-json-response",
-    "redundant-keyword-arg",
     "redundant-unittest-assert",
     "shadowed-import",
     "simplifiable-condition",
     "simplify-boolean-expression",
-    "subclassed-final-class",
     "super-init-not-called",
     "superfluous-parens",
-    "too-many-function-args",
     "unbalanced-dict-unpacking",
-    "unbalanced-tuple-unpacking",
     "undefined-loop-variable",
-    "unexpected-keyword-arg",
     "unexpected-line-ending-format",
     "unhashable-member",
     "unnecessary-negation",
-    "unpacking-non-sequence",
     "unreachable",
-    "unsubscriptable-object",
-    "unsupported-assignment-operation",
-    "unsupported-binary-operation",
-    "unsupported-delete-operation",
-    "unsupported-membership-test",
     "unused-private-member",
     "use-implicit-booleaness-not-comparison",
     "useless-parent-delegation",

@@ -3,7 +3,7 @@ Tests for Template Tags
 """
 
 # System Imports.
-from collections import namedtuple
+from types import SimpleNamespace
 
 # Third-Party Imports.
 from django import forms
@@ -40,10 +40,10 @@ class TemplateTagTestCase(TestCase):
         test_date = forms.DateField(required=False)
         test_text = forms.CharField(required=False)
 
-    def assertInHTML(self, needle, haystack, **kwargs):
+    def assertInHTML(self, needle, haystack, count=None, msg_prefix=""):
         """Override assertInHTML to show response if not found"""
         try:
-            super().assertInHTML(needle, haystack, **kwargs)
+            super().assertInHTML(needle, haystack, count=count, msg_prefix=msg_prefix)
         except AssertionError as err:
             message = err.args[0]
             message += f"\n---\n{haystack}\n---\n"
@@ -92,6 +92,7 @@ class TemplateTagTestCase(TestCase):
         self.super_user.last_name = "Barnes"
         self.super_user.is_superuser = True
         self.super_user.save()
+        return self.super_user
 
     # endregion Setup
 
@@ -192,8 +193,7 @@ class TemplateTagTestCase(TestCase):
             "has_field_errors": False,
         }
 
-        formset = namedtuple("Form", ["adminlte2_use_error_summary"])
-        formset.adminlte2_use_error_summary = True
+        formset = SimpleNamespace(adminlte2_use_error_summary=True)
 
         with self.assertRaises(AttributeError):
             adminlte_tags._update_errors_with_formset_data(errors, formset)
@@ -207,8 +207,7 @@ class TemplateTagTestCase(TestCase):
             "has_field_errors": False,
         }
 
-        formset = namedtuple("Form", ["adminlte2_use_error_summary"])
-        formset.adminlte2_use_error_summary = False
+        formset = SimpleNamespace(adminlte2_use_error_summary=False)
 
         adminlte_tags._update_errors_with_formset_data(errors, formset)
 
@@ -309,8 +308,7 @@ class TemplateTagTestCase(TestCase):
             "has_field_errors": False,
         }
 
-        form = namedtuple("Form", ["adminlte2_use_error_summary"])
-        form.adminlte2_use_error_summary = True
+        form = SimpleNamespace(adminlte2_use_error_summary=True)
 
         with self.assertRaises(AttributeError):
             adminlte_tags._update_errors_with_form_data(errors, form)
@@ -324,8 +322,7 @@ class TemplateTagTestCase(TestCase):
             "has_field_errors": False,
         }
 
-        form = namedtuple("Form", ["adminlte2_use_error_summary"])
-        form.adminlte2_use_error_summary = False
+        form = SimpleNamespace(adminlte2_use_error_summary=False)
 
         adminlte_tags._update_errors_with_form_data(errors, form)
 
@@ -750,9 +747,9 @@ class TemplateTagTestCase(TestCase):
 
     def _setup_super_user_with_gravatar(self):
         """Set up the superuser, with an email that has a gravatar."""
-        self._setup_super_user()
-        self.super_user.email = "barnesdavidj@gmail.com"
-        return self.super_user
+        user = self._setup_super_user()
+        user.email = "barnesdavidj@gmail.com"
+        return user
 
     def test__get_avatar_url(self):
         """Returns the gravatar url of the user's email."""

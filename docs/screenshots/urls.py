@@ -67,7 +67,7 @@ def forms_page(request, name):
         form = example_forms.SignupForm(
             {"username": "", "email": "not an email", "password": "one", "password_again": "two"}
         )
-        form.adminlte2_show_field_errors_in_summary = request.GET.get("summary") == "all"
+        form.adminlte2_show_field_errors_in_summary = request.GET.get("summary") == "all"  # ty: ignore[missing-attribute]
         forms_by_name = {"SignupForm": form}
         # The error summary above the page checks the form named form.
         context["form"] = form

@@ -244,7 +244,7 @@ class TestStrictAuthenticationMixinsWithLogicBleed(BaseMixinTextCase):
                     )
 
                 # Collect actual warnings that occurred.
-                actual_warns = {(warn.category, warn.message.args[0]) for warn in warning_info}
+                actual_warns = {(warn.category, str(warn.message)) for warn in warning_info}
                 # Define expected warnings that should have occurred.
                 expected_warns = {
                     (RuntimeWarning, self.pdq__allow_without_permissions__conflicting_message),
@@ -327,7 +327,7 @@ class TestStrictAuthenticationMixinsWithLogicBleed(BaseMixinTextCase):
                     )
 
                 # Collect actual warnings that occurred.
-                actual_warns = {(warn.category, warn.message.args[0]) for warn in warning_info}
+                actual_warns = {(warn.category, str(warn.message)) for warn in warning_info}
                 # Define expected warnings that should have occurred.
                 expected_warns = {
                     (RuntimeWarning, self.pdq__no_permissions_one__message),
@@ -404,7 +404,7 @@ class TestStrictAuthenticationMixinsWithLogicBleed(BaseMixinTextCase):
                     )
 
                 # Collect actual warnings that occurred.
-                actual_warns = {(warn.category, warn.message.args[0]) for warn in warning_info}
+                actual_warns = {(warn.category, str(warn.message)) for warn in warning_info}
                 # Define expected warnings that should have occurred.
                 expected_warns = {
                     (RuntimeWarning, self.pdq__no_permissions_full__message),

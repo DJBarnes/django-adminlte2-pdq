@@ -6,6 +6,7 @@ settings. MENU and CSS_MENU have the home route from when this module was import
 
 # System Imports.
 import copy
+from typing import Any
 
 # Internal Imports.
 from adminlte2_pdq.app_settings import app_settings
@@ -74,7 +75,7 @@ MENU = [
 # under its policies, in its Decorators or Mixins section, and the middleware handles it as a page that doesn't exist
 # under the others (see access_sample_available).
 ALL_POLICIES = ("loose", "login_required", "strict")
-ACCESS_SAMPLE_PAGES = [
+ACCESS_SAMPLE_PAGES: list[dict[str, Any]] = [
     {
         "route": f"adminlte2_pdq:sample_{kind}_{name}",
         "text": text,

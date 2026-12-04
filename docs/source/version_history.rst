@@ -75,6 +75,11 @@ Other Changes
   overrides ``run_auth_checks()`` changes only the sync path; the checks for
   both paths are in ``check_request()``.
 
+* The decorators, mixins, ``AuthMiddleware``, and ``app_settings`` have type
+  hints, and the package includes a ``py.typed`` marker, so type checkers
+  such as mypy, Pyright, and ty use them. For example, a view with one of the
+  decorators keeps its type.
+
 0.4.2 - Command Updates and Sample Form Fixes
 =============================================
 

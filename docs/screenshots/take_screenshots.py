@@ -139,7 +139,7 @@ def urlconf_with(urls_module):
     """A ROOT_URLCONF with an example's URLs first, then the URLs the base template and the login page need."""
     # A module, since Django caches the URL resolvers by their URL conf.
     urlconf = ModuleType(f"{EXAMPLES}.{urls_module}_root")
-    urlconf.urlpatterns = [
+    urlconf.urlpatterns = [  # ty: ignore[missing-attribute]
         path("", include(f"{EXAMPLES}.{urls_module}")),
         path("", include("docs.screenshots.urls")),
     ]
@@ -449,10 +449,13 @@ class TemplateScreenshots(StaticLiveServerTestCase):
     def make_blog(self):
         """The example Blog app's posts and comments, and the admin's recent actions on them."""
         # Imported here: the module only exists with the screenshot settings.
+        # ty doesn't see the objects manager that Django's model metaclass adds.
         from docs.screenshots.examples.blog.models import Comment, Post  # noqa: PLC0415
 
         posts = [
-            Post.objects.create(title=title, author=self.user, published=datetime.date(2026, 11, day), is_draft=draft)
+            Post.objects.create(  # ty: ignore[missing-attribute]
+                title=title, author=self.user, published=datetime.date(2026, 11, day), is_draft=draft
+            )
             for title, day, draft in (
                 ("Release notes for 0.4.0", 28, True),
                 ("Dark mode, step by step", 21, False),
@@ -460,8 +463,8 @@ class TemplateScreenshots(StaticLiveServerTestCase):
                 ("Building the sidebar menu", 7, False),
             )
         ]
-        Comment.objects.create(post=posts[1], name="Sam", body="Exactly what I needed.")
-        Comment.objects.create(post=posts[2], name="Alex", body="Which policy do you use?")
+        Comment.objects.create(post=posts[1], name="Sam", body="Exactly what I needed.")  # ty: ignore[missing-attribute]
+        Comment.objects.create(post=posts[2], name="Alex", body="Which policy do you use?")  # ty: ignore[missing-attribute]
         content_type = ContentType.objects.get_for_model(Post)
         for post, action in ((posts[3], ADDITION), (posts[2], ADDITION), (posts[1], CHANGE), (posts[0], ADDITION)):
             LogEntry.objects.create(

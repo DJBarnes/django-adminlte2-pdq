@@ -5,6 +5,7 @@ Tests for async views: the decorators on async views, and AuthMiddleware under A
 # System Imports.
 
 # Third-Party Imports.
+# asgiref's iscoroutinefunction, as the decorators and middleware use: see the comment in decorators.py.
 from asgiref.sync import iscoroutinefunction
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import AnonymousUser, Permission
@@ -84,7 +85,7 @@ class AsyncDecoratorsTestCase(TestCase):
         }
         for name, decorator in decorators.items():
             with self.subTest(decorator=name):
-                self.assertTrue(iscoroutinefunction(self.decorate(decorator)))
+                self.assertTrue(iscoroutinefunction(self.decorate(decorator)))  # ty: ignore[deprecated]
 
     async def test__allow_anonymous_access(self):
         """Anyone can access the view."""
@@ -177,8 +178,8 @@ class AsyncMiddlewareTestCase(TestCase):
         async def async_get_response(request):
             return HttpResponse()
 
-        self.assertTrue(iscoroutinefunction(AuthMiddleware(async_get_response)))
-        self.assertFalse(iscoroutinefunction(AuthMiddleware(lambda request: HttpResponse())))
+        self.assertTrue(iscoroutinefunction(AuthMiddleware(async_get_response)))  # ty: ignore[deprecated]
+        self.assertFalse(iscoroutinefunction(AuthMiddleware(lambda request: HttpResponse())))  # ty: ignore[deprecated]
 
     async def get(self, name, user=None):
         """Get the async test view with the URL name as the user, through the ASGI handler."""

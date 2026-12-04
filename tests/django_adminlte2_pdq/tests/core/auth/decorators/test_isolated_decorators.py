@@ -177,7 +177,7 @@ class TestIsolatedDecorators(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual(
-            a_view.permission_required_one,
+            a_view.permission_required_one,  # ty: ignore[missing-attribute]
             ("auth.add_foo",),
         )
 
@@ -194,7 +194,7 @@ class TestIsolatedDecorators(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual(
-            a_view.permission_required_one,
+            a_view.permission_required_one,  # ty: ignore[missing-attribute]
             ("auth.add_foo", "auth.change_foo"),
         )
 
@@ -211,7 +211,7 @@ class TestIsolatedDecorators(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual(
-            a_view.permission_required_one,
+            a_view.permission_required_one,  # ty: ignore[missing-attribute]
             ("auth.add_foo", "auth.change_foo"),
         )
 
@@ -228,7 +228,7 @@ class TestIsolatedDecorators(TestCase):
 
         self.assertEqual(response.status_code, 302)
         self.assertEqual(
-            a_view.permission_required_one,
+            a_view.permission_required_one,  # ty: ignore[missing-attribute]
             ("auth.add_foo", "auth.change_foo"),
         )
 
@@ -246,7 +246,7 @@ class TestIsolatedDecorators(TestCase):
 
             self.assertEqual(response.status_code, 302)
             self.assertEqual(
-                a_view.permission_required_one,
+                a_view.permission_required_one,  # ty: ignore[missing-attribute]
                 ("auth.add_foo", "auth.change_foo"),
             )
 
@@ -255,7 +255,7 @@ class TestIsolatedDecorators(TestCase):
 
         with self.assertRaises(TypeError) as cm:
             # Create view with a permission required one of the built-in "max" function, which is NOT a permission.
-            @permission_required_one(max, raise_exception=True)
+            @permission_required_one(max, raise_exception=True)  # ty: ignore[invalid-argument-type]
             def a_view(request):
                 return HttpResponse("foobar")
 
@@ -281,7 +281,7 @@ class TestIsolatedDecorators(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual(
-            a_view.permission_required,
+            a_view.permission_required,  # ty: ignore[missing-attribute]
             ("auth.add_foo",),
         )
 
@@ -298,7 +298,7 @@ class TestIsolatedDecorators(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual(
-            a_view.permission_required,
+            a_view.permission_required,  # ty: ignore[missing-attribute]
             ("auth.add_foo", "auth.change_foo"),
         )
 
@@ -315,7 +315,7 @@ class TestIsolatedDecorators(TestCase):
 
         self.assertEqual(response.status_code, 302)
         self.assertEqual(
-            a_view.permission_required,
+            a_view.permission_required,  # ty: ignore[missing-attribute]
             ("auth.add_foo", "auth.change_foo"),
         )
 
@@ -332,7 +332,7 @@ class TestIsolatedDecorators(TestCase):
 
         self.assertEqual(response.status_code, 302)
         self.assertEqual(
-            a_view.permission_required,
+            a_view.permission_required,  # ty: ignore[missing-attribute]
             ("auth.add_foo", "auth.change_foo"),
         )
 
@@ -350,7 +350,7 @@ class TestIsolatedDecorators(TestCase):
 
             self.assertEqual(response.status_code, 302)
             self.assertEqual(
-                a_view.permission_required,
+                a_view.permission_required,  # ty: ignore[missing-attribute]
                 ("auth.add_foo", "auth.change_foo"),
             )
 
@@ -359,7 +359,7 @@ class TestIsolatedDecorators(TestCase):
 
         with self.assertRaises(TypeError) as cm:
             # Create view with a permission required of the built-in "max" function, which is NOT a permission.
-            @permission_required(max, raise_exception=True)
+            @permission_required(max, raise_exception=True)  # ty: ignore[invalid-argument-type]
             def a_view(request):
                 return HttpResponse("foobar")
 
@@ -501,8 +501,8 @@ class TestStackedPermissionDecorators(TestCase):
             permission_required(["auth.change_foo", "auth.view_foo"])(lambda request: HttpResponse())
         )
 
-        self.assertIsNone(view.permission_required_one)
-        self.assertEqual(("auth.change_foo", "auth.view_foo", "auth.add_foo"), view.permission_required)
+        self.assertIsNone(view.permission_required_one)  # ty: ignore[missing-attribute]
+        self.assertEqual(("auth.change_foo", "auth.view_foo", "auth.add_foo"), view.permission_required)  # ty: ignore[missing-attribute]
 
     def test__two_permission_required_one(self):
         """Two "one of" lists can't be recorded as one, so stacking them raises ImproperlyConfigured."""
@@ -521,6 +521,7 @@ class TestStackedPermissionDecorators(TestCase):
         full_view = permission_required("auth.add_foo")(lambda request: HttpResponse())
 
         self.assertEqual(
-            (("auth.add_foo",), None), (one_of_view.permission_required_one, one_of_view.permission_required)
+            (("auth.add_foo",), None),
+            (one_of_view.permission_required_one, one_of_view.permission_required),  # ty: ignore[missing-attribute]
         )
-        self.assertEqual((None, ("auth.add_foo",)), (full_view.permission_required_one, full_view.permission_required))
+        self.assertEqual((None, ("auth.add_foo",)), (full_view.permission_required_one, full_view.permission_required))  # ty: ignore[missing-attribute]
