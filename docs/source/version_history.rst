@@ -1,11 +1,11 @@
 Version History
 ***************
 
-Unreleased
-==========
+0.5.0 - Python 3.11+, Django 5.2+, Async Views, and Type Hints
+==============================================================
 
-Action Needed When Upgrading
-----------------------------
+Action Needed When Upgrading to 0.5.0
+-------------------------------------
 
 * **Removed: support for Python before 3.11 and Django before 5.2.** The
   package supports the versions that are still supported upstream: Python
@@ -59,8 +59,8 @@ Action Needed When Upgrading
   django_admin_light_colors.css.** The admin pages used them only before
   Django 4.2. A project template that loads either one can drop it.
 
-Other Changes
--------------
+Other Changes in 0.5.0
+----------------------
 
 * The decorators support async views, as Django's decorators do. An async
   view stays async. The login checks use Django's ``login_required``, and the
