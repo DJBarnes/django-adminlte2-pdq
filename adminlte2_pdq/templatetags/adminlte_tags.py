@@ -4,12 +4,17 @@ Django AdminLTE2 Template Tags
 Collection of template tags to make rendering things easier.
 """
 
+from collections.abc import Iterable
 from hashlib import md5
 import logging
 import re
+from typing import Any
 
 from django import template
 from django.contrib.auth.views import redirect_to_login
+from django.contrib.messages.storage.base import Message
+from django.forms import BaseForm, BaseFormSet, BoundField, Media
+from django.template import Context
 from django.shortcuts import resolve_url
 from django.urls import NoReverseMatch, Resolver404, resolve, reverse
 from adminlte2_pdq.app_settings import app_settings
@@ -28,10 +33,12 @@ register = template.Library()
 # |-----------------------------------------------------------------------------
 
 
-def _update_errors_with_formset_data(errors, formset):
+def _update_errors_with_formset_data(errors: dict[str, Any], formset: Any) -> dict[str, Any]:
     """
     Inspect a formset, determine what types of errors it has, and then return a
     dictionary with the formsets that contain errors and what types of errors.
+
+    The formset can be any object with a formset's error methods. Others raise an AttributeError that says so.
 
     :param errors: List of errors.
     :param formset: formset that may have errors.
@@ -66,10 +73,12 @@ def _update_errors_with_formset_data(errors, formset):
         raise AttributeError(error_message) from attribute_error
 
 
-def _update_errors_with_form_data(errors, form):
+def _update_errors_with_form_data(errors: dict[str, Any], form: Any) -> dict[str, Any]:
     """
     Inspect a form, determine what types of errors it has, and then return a
     dictionary with the forms that contain errors and what types of errors.
+
+    The form can be any object with a form's error methods. Others raise an AttributeError that says so.
 
     :param errors: List of errors.
     :param form: form that may have errors.
@@ -115,7 +124,7 @@ def _update_errors_with_form_data(errors, form):
 
 
 @register.inclusion_tag("adminlte2/partials/_form_error_summary.html", takes_context=True)
-def render_form_error_summary(context):
+def render_form_error_summary(context: Context) -> dict[str, Any]:
     """
     Determine if the context contains forms or formsets that should be
     checked for errors, and then add any found errors to the context so they
@@ -126,7 +135,7 @@ def render_form_error_summary(context):
     """
 
     # Initialize the errors dictionary
-    errors = {
+    errors: dict[str, Any] = {
         "forms": [],
         "has_non_form_errors": False,
         "has_non_field_errors": False,
@@ -159,7 +168,9 @@ def render_form_error_summary(context):
 
 
 @register.inclusion_tag("adminlte2/partials/_form.html")
-def render_fields(*fields_to_render, labels=True, media=None, **kwargs):
+def render_fields(
+    *fields_to_render: BoundField, labels: bool = True, media: Media | None = None, **kwargs: Any
+) -> dict[str, Any]:
     """
     Render given fields with optional labels.
 
@@ -187,7 +198,9 @@ def render_fields(*fields_to_render, labels=True, media=None, **kwargs):
 
 
 @register.inclusion_tag("adminlte2/partials/_form.html")
-def render_form(form, labels=True, media=None, **kwargs):
+def render_form(
+    form: BaseForm | None, labels: bool = True, media: Media | None = None, **kwargs: Any
+) -> dict[str, Any]:
     """
     Render a vertical form where fields are always below the label.
 
@@ -198,13 +211,14 @@ def render_form(form, labels=True, media=None, **kwargs):
     """
     if form:
         media = form.media
-    form = form or []
-    fields_to_render = list(form)
+    fields_to_render = list(form) if form else []
     return render_fields(*fields_to_render, labels=labels, media=media, **kwargs)
 
 
 @register.inclusion_tag("adminlte2/partials/_horizontal_form.html")
-def render_horizontal_fields(*fields_to_render, labels=True, media=None, **kwargs):
+def render_horizontal_fields(
+    *fields_to_render: BoundField, labels: bool = True, media: Media | None = None, **kwargs: Any
+) -> dict[str, Any]:
     """
     Render given fields with optional labels horizontally.
 
@@ -232,7 +246,9 @@ def render_horizontal_fields(*fields_to_render, labels=True, media=None, **kwarg
 
 
 @register.inclusion_tag("adminlte2/partials/_horizontal_form.html")
-def render_horizontal_form(form, labels=True, media=None, **kwargs):
+def render_horizontal_form(
+    form: BaseForm | None, labels: bool = True, media: Media | None = None, **kwargs: Any
+) -> dict[str, Any]:
     """
     Render a horizontal form.
 
@@ -243,13 +259,12 @@ def render_horizontal_form(form, labels=True, media=None, **kwargs):
     """
     if form:
         media = form.media
-    form = form or []
-    fields_to_render = list(form)
+    fields_to_render = list(form) if form else []
     return render_horizontal_fields(*fields_to_render, labels=labels, media=media, **kwargs)
 
 
 @register.inclusion_tag("adminlte2/partials/_horizontal_formset.html")
-def render_horizontal_formset(formset, section_heading):
+def render_horizontal_formset(formset: BaseFormSet, section_heading: str) -> dict[str, Any]:
     """
     Render a horizontal formset.
 
@@ -269,13 +284,13 @@ def render_horizontal_formset(formset, section_heading):
 
 
 @register.simple_tag()
-def get_login_url():
+def get_login_url() -> str:
     """Get the log in URL from Django's LOGIN_URL setting."""
     return app_settings.login_url
 
 
 @register.simple_tag(takes_context=True)
-def get_sign_in_url(context):
+def get_sign_in_url(context: Context) -> str:
     """Get the URL of the sign in links that logged-out users see: Django's LOGIN_URL, with the current page as next
     when ADMINLTE2_USE_LOGIN_NEXT is True, so signing in comes back to it.
 
@@ -295,49 +310,49 @@ def get_sign_in_url(context):
 
 
 @register.simple_tag()
-def get_logout_url():
+def get_logout_url() -> str:
     """Get the log out URL from the ADMINLTE2_LOGOUT_URL setting."""
     return app_settings.LOGOUT_URL
 
 
 @register.simple_tag()
-def get_home_url():
+def get_home_url() -> str:
     """Get the home URL from the settings and default to the adminlte2_pdq home."""
     return reverse(app_settings.HOME_ROUTE)
 
 
 @register.simple_tag()
-def get_logo_text():
+def get_logo_text() -> str:
     """Get the logo text from the settings and default to AdminLTE"""
     return app_settings.LOGO_TEXT
 
 
 @register.simple_tag()
-def get_logo_text_small():
+def get_logo_text_small() -> str:
     """Get the logo text small from the settings and default to ALTE"""
     return app_settings.LOGO_TEXT_SMALL
 
 
 @register.simple_tag()
-def get_version():
+def get_version() -> str:
     """Get the version shown in the footer from the settings. Empty when it isn't set, and the footer shows none."""
     return app_settings.VERSION
 
 
 @register.simple_tag()
-def get_skin_class():
+def get_skin_class() -> str:
     """Get the skin class to use from the settings and default to skin-blue"""
     return app_settings.SKIN_CLASS
 
 
-def _skin_color(skin_class):
+def _skin_color(skin_class: str) -> str:
     """Return the color of a skin class: "blue" for skin-blue, skin-blue-light, and skin-blue-dark."""
     match = re.fullmatch(r"skin-(.+?)(?:-light|-dark)?", skin_class)
     return match.group(1) if match else "blue"
 
 
 @register.simple_tag()
-def get_skin_class_light():
+def get_skin_class_light() -> str:
     """Get the skin class to use when following the browser and the browser is in light mode.
 
     Defaults to ADMINLTE2_SKIN_CLASS, or its -light version when that is a dark skin.
@@ -351,7 +366,7 @@ def get_skin_class_light():
 
 
 @register.simple_tag()
-def get_skin_class_dark():
+def get_skin_class_dark() -> str:
     """Get the skin class to use when following the browser and the browser is in dark mode.
 
     Defaults to the -dark version of ADMINLTE2_SKIN_CLASS.
@@ -362,7 +377,7 @@ def get_skin_class_dark():
 
 
 @register.simple_tag()
-def get_consistent_colors():
+def get_consistent_colors() -> tuple[str, ...]:
     """Get the parts of ADMINLTE2_CONSISTENT_COLORS to load, in load order, such as ("tables", "buttons").
 
     Empty, so false in a template, when the setting is False, its default.
@@ -371,7 +386,7 @@ def get_consistent_colors():
 
 
 @register.simple_tag()
-def get_message_items(messages):
+def get_message_items(messages: Iterable[Message] | None) -> list[dict[str, Any]]:
     """The messages to show, each as a dict with the message, and with the messages its alert shows.
 
     With ADMINLTE2_GROUP_MESSAGES off, each message is its own item, in the order the messages were added. With it
@@ -379,11 +394,11 @@ def get_message_items(messages):
     "message_list" holds the level's messages when there are two or more, and is None for a single message, so a
     single message looks the same either way.
     """
-    messages = list(messages or [])
+    message_list = list(messages or [])
     if not app_settings.GROUP_MESSAGES:
-        return [{"message": message, "message_list": None} for message in messages]
-    by_level = {}
-    for message in messages:
+        return [{"message": message, "message_list": None} for message in message_list]
+    by_level: dict[int, list[Message]] = {}
+    for message in message_list:
         by_level.setdefault(message.level, []).append(message)
     return [
         {"message": level_messages[0], "message_list": level_messages if len(level_messages) > 1 else None}
@@ -392,31 +407,37 @@ def get_message_items(messages):
 
 
 @register.simple_tag()
-def get_skin_follow_browser():
+def get_skin_follow_browser() -> bool:
     """Get whether the skin follows the browser's light or dark mode. Defaults to True."""
     return app_settings.SKIN_FOLLOW_BROWSER
 
 
 @register.simple_tag()
-def get_datetime_widget():
+def get_datetime_widget() -> str:
     """Get a generic setting from the settings file"""
     return app_settings.DATETIME_WIDGET
 
 
 @register.simple_tag()
-def get_date_widget():
+def get_date_widget() -> str:
     """Get a generic setting from the settings file"""
     return app_settings.DATE_WIDGET
 
 
 @register.simple_tag()
-def get_time_widget():
+def get_time_widget() -> str:
     """Get a generic setting from the settings file"""
     return app_settings.TIME_WIDGET
 
 
 @register.simple_tag(takes_context=True)
-def get_avatar_url(context, user=None, email=None, size=None, default="mp"):  # noqa: ARG001
+def get_avatar_url(
+    context: Context,  # noqa: ARG001
+    user: Any = None,
+    email: str | None = None,
+    size: int | str | None = None,
+    default: str = "mp",
+) -> str:
     """
     Get a gravatar image url.
     If no image is found, gravatar will return an image based on the 'default'
@@ -450,15 +471,15 @@ def get_avatar_url(context, user=None, email=None, size=None, default="mp"):  # 
 
 @register.inclusion_tag("adminlte2/partials/_user_image_initials.html", takes_context=True)
 def user_image_initials(
-    context,
-    user=None,
-    email=None,
-    initials=None,
-    first_name="",
-    last_name="",
-    size=None,
-    class_name="",
-):
+    context: Context,
+    user: Any = None,
+    email: str | None = None,
+    initials: str | None = None,
+    first_name: str = "",
+    last_name: str = "",
+    size: int | str | None = None,
+    class_name: str = "",
+) -> dict[str, Any]:
     """
     Show user gravatar, initials, or gravatar default mystery person as image
 

@@ -8,16 +8,27 @@ attributes that the user would like the form fields to have.
 # System Imports.
 import functools
 import json
+from collections.abc import Callable, Mapping
+from typing import Any, Concatenate, Literal, ParamSpec, TypeVar
 
 # Third-Party Imports.
 from django import template
+from django.forms import BoundField
 
 
 # Template tag registration.
 register = template.Library()
 
+# A form field filter's other arguments, and its result.
+FilterArgs = ParamSpec("FilterArgs")
+FilterResult = TypeVar("FilterResult")
+# A number or text for an HTML attribute, such as min or max.
+AttributeValue = int | float | str
 
-def renders_nothing_for_missing_field(filter_function):
+
+def renders_nothing_for_missing_field(
+    filter_function: Callable[Concatenate[BoundField, FilterArgs], FilterResult],
+) -> Callable[Concatenate[BoundField | Literal[""] | None, FilterArgs], FilterResult | str]:
     """Make a form field filter return an empty string, which renders nothing, when it gets no field.
 
     A template that asks for a field the form doesn't have, such as ``{{ form.email|with_class:"form-control" }}``
@@ -28,7 +39,9 @@ def renders_nothing_for_missing_field(filter_function):
     """
 
     @functools.wraps(filter_function)
-    def wrapper(field, *args, **kwargs):
+    def wrapper(
+        field: BoundField | Literal[""] | None, *args: FilterArgs.args, **kwargs: FilterArgs.kwargs
+    ) -> FilterResult | str:
         # No field: Django's empty string for a missing variable, or None.
         if field is None or field == "":
             return ""
@@ -39,7 +52,7 @@ def renders_nothing_for_missing_field(filter_function):
 
 @register.filter("fieldtype")
 @renders_nothing_for_missing_field
-def fieldtype(field):
+def fieldtype(field: BoundField) -> str:
     """
     Get the class name of a form field's widget, such as "TextInput" or "CheckboxInput".
 
@@ -52,7 +65,7 @@ def fieldtype(field):
 
 @register.filter("with_attrs")
 @renders_nothing_for_missing_field
-def with_attrs(field, attrs_as_json=None):
+def with_attrs(field: BoundField, attrs_as_json: str | None = None) -> BoundField:
     """
     Add generic attributes to a form field and return the form field so filters can be chained.
 
@@ -83,7 +96,7 @@ def with_attrs(field, attrs_as_json=None):
 
 @register.filter("with_class")
 @renders_nothing_for_missing_field
-def with_class(field, class_name=""):
+def with_class(field: BoundField, class_name: str = "") -> BoundField:
     """
     Add a class attribute to a form field and return the form field so filters can be chained.
 
@@ -118,7 +131,7 @@ def with_class(field, class_name=""):
 
 @register.filter("with_data")
 @renders_nothing_for_missing_field
-def with_data(field, data_attrs_json=None):
+def with_data(field: BoundField, data_attrs_json: str | None = None) -> BoundField:
     """
     Add data attributes to a form field and return the form field so filters can be chained.
 
@@ -155,7 +168,7 @@ def with_data(field, data_attrs_json=None):
 
 @register.filter("with_placeholder")
 @renders_nothing_for_missing_field
-def with_placeholder(field, placeholder=None):
+def with_placeholder(field: BoundField, placeholder: str | None = None) -> BoundField:
     """
     Add placeholder to a form field and return the form field so filters can be chained.
 
@@ -196,7 +209,7 @@ def with_placeholder(field, placeholder=None):
 
 @register.filter("with_list")
 @renders_nothing_for_missing_field
-def with_list(field, name=None):
+def with_list(field: BoundField, name: str | None = None) -> BoundField:
     """
     Add list attribute to a form field and return the form field so filters can be chained.
     This will not automatically create the datalist elements. It will only add
@@ -231,7 +244,7 @@ def with_list(field, name=None):
 
 @register.filter("with_pattern")
 @renders_nothing_for_missing_field
-def with_pattern(field, pattern=None):
+def with_pattern(field: BoundField, pattern: str | None = None) -> BoundField:
     """
     Add pattern to a form field and return the form field so filters can be chained.
     Unfortunately, the Django template engine can't handle parsing a string
@@ -275,7 +288,7 @@ def with_pattern(field, pattern=None):
 
 @register.filter("with_inputmask")
 @renders_nothing_for_missing_field
-def with_inputmask(field, inputmask=None):
+def with_inputmask(field: BoundField, inputmask: str | None = None) -> BoundField:
     """
     Add inputmask to a form field and return the form field so filters can be chained.
     Depending on the complexity of inputmask, the Django template engine may
@@ -311,7 +324,7 @@ def with_inputmask(field, inputmask=None):
 
 @register.filter("with_min")
 @renders_nothing_for_missing_field
-def with_min(field, min_val=None):
+def with_min(field: BoundField, min_val: AttributeValue | None = None) -> BoundField:
     """
     Add min attribute to a form field and return the form field so filters can be chained.
 
@@ -344,7 +357,7 @@ def with_min(field, min_val=None):
 
 @register.filter("with_max")
 @renders_nothing_for_missing_field
-def with_max(field, max_val=None):
+def with_max(field: BoundField, max_val: AttributeValue | None = None) -> BoundField:
     """
     Add max attribute to a form field and return the form field so filters can be chained.
 
@@ -377,7 +390,7 @@ def with_max(field, max_val=None):
 
 @register.filter("with_input_type")
 @renders_nothing_for_missing_field
-def with_input_type(field, new_type):
+def with_input_type(field: BoundField, new_type: str) -> BoundField:
     """
     Change widget input_type to passed value.
 
@@ -402,7 +415,7 @@ def with_input_type(field, new_type):
 
 
 @register.filter("dir")
-def directory(field):
+def directory(field: object) -> list[str]:
     """
     Return the result of calling dir on an object.
 
@@ -414,7 +427,7 @@ def directory(field):
 
 
 @register.filter("dictionary")
-def dictionary(field):
+def dictionary(field: object) -> dict[str, Any]:
     """
     Return the result of calling __dict__ on an object.
 
@@ -426,7 +439,7 @@ def dictionary(field):
 
 
 @register.filter("unsnake")
-def unsnake(field):
+def unsnake(field: object) -> str:
     """
     Return a string that converts underscore to spaces and capitalizes first letter.
 
@@ -438,7 +451,7 @@ def unsnake(field):
 
 
 @register.filter("unslugify")
-def unslugify(field):
+def unslugify(field: object) -> str:
     """
     Return a string that converts dash to spaces and capitalizes first letter.
 
@@ -450,7 +463,7 @@ def unslugify(field):
 
 
 @register.filter(name="dict_get")
-def dict_get(dict_instance, key):
+def dict_get(dict_instance: Mapping[Any, Any], key: Any) -> Any:
     """
     Return value for a dict key or None if key does not exist.
 
@@ -462,7 +475,7 @@ def dict_get(dict_instance, key):
 
 
 @register.filter(name="multiply")
-def multiply(a, b):
+def multiply(a: Any, b: Any) -> Any:
     """
     Return result of multiplying two values. Same as python's `*` operator.
 
@@ -474,7 +487,7 @@ def multiply(a, b):
 
 
 @register.filter(name="divide")
-def divide(a, b):
+def divide(a: Any, b: Any) -> Any:
     """
     Return result of dividing the first value by the second. Same as python's `/` operator.
 
@@ -486,7 +499,7 @@ def divide(a, b):
 
 
 @register.filter(name="modulo")
-def modulo(a, b):
+def modulo(a: Any, b: Any) -> Any:
     """
     Return remainder after dividing the first value by the second. Same as python's `%` operator.
 
