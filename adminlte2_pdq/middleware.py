@@ -4,13 +4,13 @@
 import logging
 from copy import copy
 import warnings
-from collections.abc import Awaitable, Callable
+from collections.abc import Awaitable, Callable, Iterable
 from typing import Any
 
 # Third-Party Imports.
 # asgiref's iscoroutinefunction, as Django 5.2 uses: see the comment in decorators.py.
 from asgiref.sync import iscoroutinefunction, markcoroutinefunction, sync_to_async
-from django.http import Http404, HttpRequest
+from django.http import Http404, HttpRequest, HttpResponseRedirect
 from django.http.response import HttpResponseBase
 from django.conf import settings
 from django.contrib import messages
@@ -18,7 +18,7 @@ from django.contrib.auth import REDIRECT_FIELD_NAME
 from django.contrib.auth.views import redirect_to_login
 from django.core.exceptions import ImproperlyConfigured, PermissionDenied
 from django.shortcuts import redirect, resolve_url
-from django.urls import resolve, is_valid_path
+from django.urls import ResolverMatch, resolve, is_valid_path
 from django.utils.http import escape_leading_slashes
 from django.views.generic.base import RedirectView
 
@@ -97,7 +97,7 @@ class AuthMiddleware:
         if view_data["decorator_name"]:
             response.admin_pdq_data = view_data  # ty: ignore[missing-attribute]
 
-    def check_request(self, request) -> tuple[HttpResponseBase | None, dict[str, Any]]:
+    def check_request(self, request: HttpRequest) -> tuple[HttpResponseBase | None, dict[str, Any]]:
         """Various AdminLTE authentication checks upon User trying to access a view.
 
         Returns (response, view_data). The response is the redirect for a user who fails a check, or None when the
@@ -175,7 +175,8 @@ class AuthMiddleware:
 
         # Tell the allow_without_permissions decorator and mixin whether the view is login whitelisted.
         # They require login themselves, unless the view is in a login whitelist.
-        request.admin_pdq_login_whitelisted = self.is_login_whitelisted(view_data)
+        # An attribute of the package's own, which HttpRequest doesn't declare.
+        request.admin_pdq_login_whitelisted = self.is_login_whitelisted(view_data)  # ty: ignore[invalid-assignment]
 
         # Handle if view requires user login to proceed.
         # Determined by combination of the ADMINLTE2_USE_LOGIN_REQUIRED and ADMINLTE2_LOGIN_EXEMPT_WHITELIST settings.
@@ -199,7 +200,8 @@ class AuthMiddleware:
         if (app_settings.strict_policy or permission_required) and not self.verify_permissions(request, view_data):
             # An anonymous user can get here when the view doesn't require login, such as a login whitelisted view.
             # They may have the permissions once logged in, so send them to the login page, without a message.
-            if not request.user.is_authenticated:
+            # AuthenticationMiddleware sets request.user, which HttpRequest doesn't declare.
+            if not request.user.is_authenticated:  # ty: ignore[missing-attribute]
                 return self.redirect_to_login_page(request), view_data
 
             # Create potential warnings messages
@@ -238,7 +240,7 @@ class AuthMiddleware:
         # User passed all tests or wants to handle 403s manually: go on to the view.
         return None, view_data
 
-    def check_configuration_errors(self, request, view_data):
+    def check_configuration_errors(self, request: HttpRequest | None, view_data: dict[str, Any]) -> None:
         """Check for decorator/mixin states that conflict with the policy or the whitelists, and raise
         ImproperlyConfigured upon finding any.
 
@@ -326,7 +328,7 @@ class AuthMiddleware:
             )
             raise ImproperlyConfigured(error_message)
 
-    def check_configuration_warnings(self, request, view_data):
+    def check_configuration_warnings(self, request: HttpRequest, view_data: dict[str, Any]) -> None:
         """Check for decorator/mixin states that work, but probably don't do what was intended, and warn upon finding
         any. In DEBUG mode, each warning is also shown as a message on the page.
 
@@ -429,7 +431,9 @@ class AuthMiddleware:
             )
 
     @staticmethod
-    def warn(request, warning_message, production_log=False, debug_only=False):
+    def warn(
+        request: HttpRequest, warning_message: str, production_log: bool = False, debug_only: bool = False
+    ) -> None:
         """Raise a configuration warning, and show it as a message on the page.
 
         :param production_log: In production (DEBUG = False), log the warning as an error for the developers instead.
@@ -447,13 +451,13 @@ class AuthMiddleware:
         messages.warning(request, warning_message)
 
     @staticmethod
-    def decorator_display_name(view_data):
+    def decorator_display_name(view_data: dict[str, Any]) -> str:
         """The name of the view's decorator, or of its mixin class for a class-based view."""
         if view_data["view_perm_type"] == "decorator":
             return view_data["decorator_name"]
         return view_data["decorator_name"].replace("_", " ").title().replace(" ", "")
 
-    def strict_view_without_decorator(self, request, view_data):
+    def strict_view_without_decorator(self, request: HttpRequest | None, view_data: dict[str, Any]) -> bool:
         """Determines if, in strict mode, the view has no decorator or mixin, and isn't exempt from permissions.
 
         No user can pass the permission check for such a view, function or class based. Also used by the
@@ -474,7 +478,7 @@ class AuthMiddleware:
         )
 
     @staticmethod
-    def strict_view_without_decorator_message(view_data):
+    def strict_view_without_decorator_message(view_data: dict[str, Any]) -> str:
         """The explanation for a view without a decorator or mixin in strict mode."""
         view_perm_type = view_data["view_perm_type"]
         return (
@@ -489,7 +493,7 @@ class AuthMiddleware:
         )
 
     @staticmethod
-    def permission_view_without_permissions(view_data):
+    def permission_view_without_permissions(view_data: dict[str, Any]) -> bool:
         """Determines if the view's decorator or mixin requires permissions, but the view doesn't set any.
 
         Also used by the adminlte2_pdq.W001 system check.
@@ -497,7 +501,7 @@ class AuthMiddleware:
         view_defines_permissions = bool(view_data["one_of_permissions"]) or bool(view_data["full_permissions"])
         return view_data["decorator_name"] == "permission_required" and not view_defines_permissions
 
-    def missing_permissions_message(self, view_data):
+    def missing_permissions_message(self, view_data: dict[str, Any]) -> str:
         """The explanation for a view that requires permissions, but does not define any."""
         return (
             f"AdminLtePdq Warning: The {view_data['view_type']} view '{view_data['view_name']}' has permission "
@@ -509,7 +513,7 @@ class AuthMiddleware:
             "https://django-adminlte2-pdq.readthedocs.io/en/latest/authorization/policies.html#strict-policy"
         )
 
-    def parse_request_data(self, request):
+    def parse_request_data(self, request: HttpRequest) -> dict[str, Any]:
         """Parses request data and generates dict of calculated values."""
 
         # Handle if the path is missing the trailing slash.
@@ -529,7 +533,7 @@ class AuthMiddleware:
 
         return self.parse_view_data(path, resolver)
 
-    def default_view_data(self, path):
+    def default_view_data(self, path: str) -> dict[str, Any]:
         """The view data for a view that does not use AdminLtePdq logic."""
         return {
             "path": path,
@@ -541,7 +545,7 @@ class AuthMiddleware:
             "full_permissions": None,
         }
 
-    def parse_view_data(self, path, resolver, update_view=True):
+    def parse_view_data(self, path: str, resolver: ResolverMatch, update_view: bool = True) -> dict[str, Any]:
         """Generates the dict of calculated values for a resolved view.
 
         When update_view is False, the view's admin_pdq_data attributes are not changed.
@@ -655,7 +659,7 @@ class AuthMiddleware:
         # Return parsed data.
         return data_dict
 
-    def should_redirect_with_slash(self, request):
+    def should_redirect_with_slash(self, request: HttpRequest) -> bool:
         """
         Return True if settings.APPEND_SLASH is True and appending a slash to
         the request path turns an invalid path into a valid one.
@@ -669,7 +673,7 @@ class AuthMiddleware:
                 return getattr(view, "should_append_slash", True)
         return False
 
-    def get_full_path_with_slash(self, request):
+    def get_full_path_with_slash(self, request: HttpRequest) -> str:
         """
         Return the full path of the request with a trailing slash appended.
 
@@ -691,11 +695,12 @@ class AuthMiddleware:
             )
         return new_path
 
-    def verify_logged_in(self, request, view_data):
+    def verify_logged_in(self, request: HttpRequest, view_data: dict[str, Any]) -> bool:
         """Checks to verify User is logged in, for views that require it."""
 
         # If user is already authenticated, just return true.
-        if request.user.is_authenticated:
+        # AuthenticationMiddleware sets request.user, which HttpRequest doesn't declare.
+        if request.user.is_authenticated:  # ty: ignore[missing-attribute]
             return True
 
         # User not logged in. Still allow request for the following:
@@ -710,16 +715,17 @@ class AuthMiddleware:
             or self.is_special_route(view_data)
         )
 
-    def redirect_to_login_page(self, request):
+    def redirect_to_login_page(self, request: HttpRequest) -> HttpResponseRedirect:
         """Redirect to the login page, with the requested url as "next" unless ADMINLTE2_USE_LOGIN_NEXT is False."""
         redirect_field_name = REDIRECT_FIELD_NAME if app_settings.USE_LOGIN_NEXT else None
         return redirect_to_login(request.get_full_path(), app_settings.login_url, redirect_field_name)
 
-    def home_requires_login(self, request):
+    def home_requires_login(self, request: HttpRequest) -> bool:
         """Determines if the home page would send this user to the login page."""
 
         # Logged-in users can always reach the home page.
-        if request.user.is_authenticated:
+        # AuthenticationMiddleware sets request.user, which HttpRequest doesn't declare.
+        if request.user.is_authenticated:  # ty: ignore[missing-attribute]
             return False
 
         # Check the home page with the same logic as any other request.
@@ -732,7 +738,7 @@ class AuthMiddleware:
             home_request, home_data
         )
 
-    def verify_permissions(self, request, view_data):
+    def verify_permissions(self, request: HttpRequest, view_data: dict[str, Any]) -> bool:
         """Checks to verify User passes the permission checks, for views that require it."""
 
         # If user passes perm check, just return true.
@@ -742,8 +748,10 @@ class AuthMiddleware:
         # User does not pass perms check. Still allow request for the following:
         return self.view_is_permission_exempt(request, view_data)
 
-    def user_passes_perms(self, request, view_data):
+    def user_passes_perms(self, request: HttpRequest, view_data: dict[str, Any]) -> bool:
         """Checks to verify User has required permissions, for views that require it."""
+        # AuthenticationMiddleware sets request.user, which HttpRequest doesn't declare.
+        user = request.user  # ty: ignore[missing-attribute]
 
         # Default to failing.
         passed_one_of_perms_check = False
@@ -756,7 +764,7 @@ class AuthMiddleware:
         if view_data["one_of_permissions"]:
             at_least_one_set = True
             # Partial set exists. Must have at least one of any.
-            if any(request.user.has_perm(perm) for perm in view_data["one_of_permissions"]):
+            if any(user.has_perm(perm) for perm in view_data["one_of_permissions"]):
                 passed_one_of_perms_check = True
         else:
             # No partial set to pass. Default to true.
@@ -765,7 +773,7 @@ class AuthMiddleware:
         if view_data["full_permissions"]:
             at_least_one_set = True
             # Full set exists. Must have all.
-            if all(request.user.has_perm(perm) for perm in view_data["full_permissions"]):
+            if all(user.has_perm(perm) for perm in view_data["full_permissions"]):
                 passed_full_perms_check = True
         else:
             # No full set to pass. Default to true.
@@ -774,7 +782,7 @@ class AuthMiddleware:
         # Return true if passes both checks.
         return at_least_one_set and passed_one_of_perms_check and passed_full_perms_check
 
-    def view_is_permission_exempt(self, request, view_data):
+    def view_is_permission_exempt(self, request: HttpRequest | None, view_data: dict[str, Any]) -> bool:
         """Return whether the view is exempt from requiring permissions in strict mode."""
         return (
             # View has allow_anonymous decorator.
@@ -785,15 +793,16 @@ class AuthMiddleware:
             or self.is_permission_whitelisted(view_data)
             # If is the equivalent of the "Django Admin" app.
             or view_data["app_name"] == "admin"
-            # If passes requirements for custom login hook (defined on a per-project basis).
-            or self.permission_required_hook(request)
+            # If passes requirements for custom login hook (defined on a per-project basis). The system check and the
+            # showviews command have no request, and leave the hook out.
+            or (request is not None and self.permission_required_hook(request))
             # If url is for a special route that does not need processing
             or self.is_special_route(view_data)
             # If url is for redirecting.
             or self.verify_redirect_route(view_data["view_class"])
         )
 
-    def is_login_whitelisted(self, view_data):
+    def is_login_whitelisted(self, view_data: dict[str, Any]) -> bool:
         """Determines if view is login-whitelisted. Used for login_required mode or strict mode."""
 
         # Fetch out path and url names and default to blank string.
@@ -803,7 +812,7 @@ class AuthMiddleware:
 
         # In "standard" exemption list.
         # Verify whether each path var is not an empty string and is in the whitelist.
-        whitelisted_directly = (
+        whitelisted_directly = bool(
             (path and path in app_settings.login_exempt_whitelist)
             or (url_name and url_name in app_settings.login_exempt_whitelist)
             or (full_url_name and full_url_name in app_settings.login_exempt_whitelist)
@@ -816,7 +825,7 @@ class AuthMiddleware:
         # Return if either whitelisted directly or via fuzzy logic
         return whitelisted_directly or whitelisted_fuzzy
 
-    def is_permission_whitelisted(self, view_data):
+    def is_permission_whitelisted(self, view_data: dict[str, Any]) -> bool:
         """Determines if view is permission-whitelisted. Used for strict mode."""
 
         # Fetch out path and url names and default to blank string.
@@ -826,7 +835,7 @@ class AuthMiddleware:
 
         # In "standard" exemption list.
         # Verify whether each path var is not an empty string and is in the whitelist.
-        whitelisted_directly = (
+        whitelisted_directly = bool(
             (path and path in app_settings.strict_policy_whitelist)
             or (url_name and url_name in app_settings.strict_policy_whitelist)
             or (full_url_name and full_url_name in app_settings.strict_policy_whitelist)
@@ -839,7 +848,7 @@ class AuthMiddleware:
         # Return if either whitelisted directly or via fuzzy logic
         return whitelisted_directly or whitelisted_fuzzy
 
-    def path_starts_with_whitelist_entry(self, path, whitelist):
+    def path_starts_with_whitelist_entry(self, path: str, whitelist: Iterable[str]) -> bool:
         """Determine if a path starts with an entry in a given whitelist"""
         whitelisted = False
         for entry in whitelist:
@@ -857,7 +866,7 @@ class AuthMiddleware:
         to pass the login required criteria. Should return either True or False."""
         return False
 
-    def is_special_route(self, view_data):
+    def is_special_route(self, view_data: dict[str, Any]) -> bool:
         """Check if the path is a special route that should forego checks"""
 
         path = view_data["path"]
@@ -873,31 +882,31 @@ class AuthMiddleware:
             or self.verify_websocket_route(path)
         )
 
-    def verify_favicon_route(self, path):
+    def verify_favicon_route(self, path: str) -> bool:
         """Verify that the path of the request is not a favicon request."""
         return path == "/favicon.ico"
 
-    def verify_static_route(self, path):
+    def verify_static_route(self, path: str) -> bool:
         """Verify that the path of the request is not a STATIC URL"""
         return_val = False
         if app_settings.static_url and app_settings.static_url != "/":
             return_val = path.startswith(app_settings.static_url)
         return return_val
 
-    def verify_media_route(self, path):
+    def verify_media_route(self, path: str) -> bool:
         """Verify that the path of the request is not a MEDIA URL"""
         return_val = False
         if app_settings.media_url and app_settings.media_url != "/":
             return_val = path.startswith(app_settings.media_url)
         return return_val
 
-    def verify_websocket_route(self, path):
+    def verify_websocket_route(self, path: str) -> bool:
         """Verify that the path of the request is not a WEBSOCKET URL"""
         return_val = False
         if app_settings.WEBSOCKET_URL and app_settings.WEBSOCKET_URL != "/":
             return_val = path.startswith(app_settings.WEBSOCKET_URL)
         return return_val
 
-    def verify_redirect_route(self, view_class):
+    def verify_redirect_route(self, view_class: type | None) -> bool:
         """Verify that the view class is a RedirectView"""
         return view_class is not None and view_class == RedirectView

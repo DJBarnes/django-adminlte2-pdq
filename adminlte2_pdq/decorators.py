@@ -12,6 +12,8 @@ from asgiref.sync import iscoroutinefunction
 from django.contrib.auth import REDIRECT_FIELD_NAME
 from django.contrib.auth.decorators import login_required as django_login_required
 from django.core.exceptions import ImproperlyConfigured, PermissionDenied
+from django.http import HttpRequest
+from django.http.response import HttpResponseBase
 from django.shortcuts import redirect
 
 # Internal Imports.
@@ -40,14 +42,14 @@ def _login_required(
     if iscoroutinefunction(function):  # ty: ignore[deprecated]
 
         @wraps(function)
-        async def wrap(request, *args, **kwargs):
+        async def wrap(request: HttpRequest, *args: Any, **kwargs: Any) -> HttpResponseBase:
             view = with_next if app_settings.USE_LOGIN_NEXT else without_next
             return await view(request, *args, **kwargs)
 
     else:
 
         @wraps(function)
-        def wrap(request, *args, **kwargs):
+        def wrap(request: HttpRequest, *args: Any, **kwargs: Any) -> HttpResponseBase:
             view = with_next if app_settings.USE_LOGIN_NEXT else without_next
             return view(request, *args, **kwargs)
 
@@ -71,8 +73,9 @@ def _permissions_required(
     if iscoroutinefunction(function):  # ty: ignore[deprecated]
 
         @wraps(function)
-        async def wrap(request, *args, **kwargs):
-            if await ahas_perms(await request.auser()):
+        async def wrap(request: HttpRequest, *args: Any, **kwargs: Any) -> HttpResponseBase:
+            # AuthenticationMiddleware sets request.user and request.auser, which HttpRequest doesn't declare.
+            if await ahas_perms(await request.auser()):  # ty: ignore[missing-attribute]
                 return await function(request, *args, **kwargs)
             if raise_exception:
                 raise PermissionDenied
@@ -81,8 +84,9 @@ def _permissions_required(
     else:
 
         @wraps(function)
-        def wrap(request, *args, **kwargs):
-            if has_perms(request.user):
+        def wrap(request: HttpRequest, *args: Any, **kwargs: Any) -> HttpResponseBase:
+            # AuthenticationMiddleware sets request.user and request.auser, which HttpRequest doesn't declare.
+            if has_perms(request.user):  # ty: ignore[missing-attribute]
                 return function(request, *args, **kwargs)
             if raise_exception:
                 raise PermissionDenied
@@ -154,7 +158,7 @@ def allow_anonymous_access(function: Callable[..., Any] | None = None) -> Any:
         "allow_without_permissions": False,
     }
 
-    def decorator(function):
+    def decorator(function: Any) -> Any:
         # Save values to view fetch function for middleware handling + potential debugging.
         # The view needs no wrapper: the decorator only records its data. Sync and async views are returned as they are.
         function.admin_pdq_data = admin_pdq_data
@@ -194,7 +198,7 @@ def login_required(
         "allow_without_permissions": False,
     }
 
-    def decorator(function):
+    def decorator(function: Any) -> Any:
 
         # Save values to view fetch function for middleware handling + potential debugging.
         function.admin_pdq_data = admin_pdq_data
@@ -230,7 +234,7 @@ def allow_without_permissions(
         "allow_without_permissions": True,
     }
 
-    def decorator(function):
+    def decorator(function: Any) -> Any:
         # Save values to view fetch function for middleware handling + potential debugging.
         function.admin_pdq_data = admin_pdq_data
 
@@ -242,7 +246,7 @@ def allow_without_permissions(
         if iscoroutinefunction(function):  # ty: ignore[deprecated]
 
             @wraps(function)
-            async def wrap(request, *args, **kwargs):
+            async def wrap(request: HttpRequest, *args: Any, **kwargs: Any) -> HttpResponseBase:
                 if getattr(request, "admin_pdq_login_whitelisted", False):
                     return await function(request, *args, **kwargs)
                 return await login_required_function(request, *args, **kwargs)
@@ -250,7 +254,7 @@ def allow_without_permissions(
         else:
 
             @wraps(function)
-            def wrap(request, *args, **kwargs):
+            def wrap(request: HttpRequest, *args: Any, **kwargs: Any) -> HttpResponseBase:
                 if getattr(request, "admin_pdq_login_whitelisted", False):
                     return function(request, *args, **kwargs)
                 return login_required_function(request, *args, **kwargs)
@@ -281,13 +285,13 @@ def permission_required_one(
         "allow_without_permissions": False,
     }
 
-    def decorator(function):
+    def decorator(function: Any) -> Any:
 
         # Save values to view fetch function for middleware handling +  potential debugging.
         function.admin_pdq_data = admin_pdq_data
         _record_permissions(function, one_of_permissions=permissions)
 
-        async def ahas_one_of_perms(user):
+        async def ahas_one_of_perms(user: Any) -> bool:
             for perm in permissions:
                 if await user.ahas_perm(perm):
                     return True
@@ -325,7 +329,7 @@ def permission_required(
         "allow_without_permissions": False,
     }
 
-    def decorator(function):
+    def decorator(function: Any) -> Any:
 
         # Save values to view fetch function for middleware handling + potential debugging.
         function.admin_pdq_data = admin_pdq_data
