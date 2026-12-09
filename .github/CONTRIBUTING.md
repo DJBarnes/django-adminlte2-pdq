@@ -123,10 +123,10 @@ It needs Firefox. If Selenium doesn't find a usable Firefox or geckodriver, set 
 For maintainers:
 
 1. Check the docs against the changes in the "Unreleased" section of `docs/source/version_history.rst`: each change is described everywhere the docs cover that behavior, and the examples still work. Now and then, check all of the docs against the code instead.
-1. In a pull request, set `version` in `pyproject.toml`, and rename the "Unreleased" section of `docs/source/version_history.rst` to the version. Add the version to its subsection headings too, such as "Action Needed When Upgrading to 0.4.0" and "Other Changes in 0.4.0", so that every heading on the page, and its link, is unique.
+1. In a pull request, set `version` in `pyproject.toml`, and rename the "Unreleased" section of `docs/source/version_history.rst` to the version. Add the version to its subsection headings too, such as "Action Needed When Upgrading to 0.4.0" and "Other Changes in 0.4.0", so that every heading on the page, and its link, is unique. The section's heading, such as "0.5.0 - Python 3.11+, Django 5.2+, Async Views, and Type Hints", becomes the title of the GitHub release, and the section its notes: preview them with `uv run python docs/release_notes.py 0.5.0`.
 1. After it is merged, tag the merged commit with the same version, without a `v`, and push the tag: `git tag -s 0.3.0 -m "0.3.0"` and `git push origin 0.3.0`.
 1. The "Publish Release" workflow builds the package and checks that the tag matches the built version. The publish job then waits for approval in the `release` environment: open the workflow run and choose "Review deployments".
-1. After approval, it publishes to PyPI with trusted publishing.
+1. After approval, it publishes to PyPI with trusted publishing, and then creates the GitHub release, with the notes and the files that went to PyPI. If only the GitHub release job fails, rerun that job; the PyPI upload doesn't run again.
 
 ## Resources
 
