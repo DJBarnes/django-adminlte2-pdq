@@ -5,7 +5,7 @@ import logging
 from copy import copy
 import warnings
 from collections.abc import Awaitable, Callable, Iterable
-from typing import Any
+from typing import Any, cast
 
 # Third-Party Imports.
 # asgiref's iscoroutinefunction, as Django 5.2 uses: see the comment in decorators.py.
@@ -61,7 +61,7 @@ class AuthMiddleware:
     sync_capable = True
     async_capable = True
 
-    def __init__(self, get_response: Callable[[HttpRequest], Any]) -> None:
+    def __init__(self, get_response: Callable[[HttpRequest], HttpResponseBase | Awaitable[HttpResponseBase]]) -> None:
         self.get_response = get_response
         # Async when the next handler is, as Django's MiddlewareMixin does.
         self.async_mode = iscoroutinefunction(self.get_response)  # ty: ignore[deprecated]
@@ -78,7 +78,8 @@ class AuthMiddleware:
         """The async path: the same checks as run_auth_checks(), run in a thread, and then the async view."""
         response, view_data = await sync_to_async(self.check_request)(request)
         if response is None:
-            response = await self.get_response(request)
+            # async_mode is True on this path, so the next handler is async.
+            response = await cast(Awaitable[HttpResponseBase], self.get_response(request))
             self.record_view_data(response, view_data)
         return response
 
@@ -87,7 +88,8 @@ class AuthMiddleware:
         response."""
         response, view_data = self.check_request(request)
         if response is None:
-            response = self.get_response(request)
+            # async_mode is False on this path, so the next handler is sync.
+            response = cast(HttpResponseBase, self.get_response(request))
             self.record_view_data(response, view_data)
         return response
 

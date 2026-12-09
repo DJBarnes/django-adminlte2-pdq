@@ -433,7 +433,7 @@ def get_time_widget() -> str:
 @register.simple_tag(takes_context=True)
 def get_avatar_url(
     context: Context,  # noqa: ARG001
-    user: Any = None,
+    user: object = None,
     email: str | None = None,
     size: int | str | None = None,
     default: str = "mp",
@@ -460,8 +460,8 @@ def get_avatar_url(
 
     email = email or ""
 
-    if not email and user and hasattr(user, "email"):
-        email = user.email or ""
+    if not email and user:
+        email = getattr(user, "email", None) or ""
 
     hashcode = md5(email.encode("utf-8")).hexdigest()
     size = size or ""
@@ -472,7 +472,7 @@ def get_avatar_url(
 @register.inclusion_tag("adminlte2/partials/_user_image_initials.html", takes_context=True)
 def user_image_initials(
     context: Context,
-    user: Any = None,
+    user: object = None,
     email: str | None = None,
     initials: str | None = None,
     first_name: str = "",
@@ -509,11 +509,8 @@ def user_image_initials(
     # If there is a user, and first and last name are not provided, get the
     # first and last name from the passed in user.
     if user:
-        if not first_name and hasattr(user, "first_name"):
-            first_name = user.first_name
-
-        if not last_name and hasattr(user, "last_name"):
-            last_name = user.last_name
+        first_name = first_name or getattr(user, "first_name", None) or ""
+        last_name = last_name or getattr(user, "last_name", None) or ""
 
     # If initials are not provided, create them from the first and last name.
     if not initials:

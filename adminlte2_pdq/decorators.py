@@ -1,9 +1,9 @@
 """Django AdminLte2Pdq package decorators."""
 
 # System Imports.
-from collections.abc import Awaitable, Callable
+from collections.abc import Awaitable, Callable, Iterable
 from functools import wraps
-from typing import Any, TypeVar, overload
+from typing import Any, Protocol, TypeVar, overload
 
 # Third-Party Imports.
 # asgiref's iscoroutinefunction, as Django 5.2 uses: on Python 3.11, inspect's doesn't see views that asgiref marks as
@@ -24,6 +24,23 @@ from adminlte2_pdq.app_settings import app_settings
 ViewFunc = TypeVar("ViewFunc", bound=Callable[..., Any])
 # One permission, such as "auth.add_group", or several.
 Permissions = str | list[str] | tuple[str, ...]
+
+
+class _PermissionUser(Protocol):
+    """The user that the permission decorators check, for type checkers only: nothing creates or checks it at run time.
+
+    Any user with these methods matches, such as a user model with Django's PermissionsMixin, or AnonymousUser.
+    No one Django class says so: AbstractBaseUser doesn't have the permission methods.
+    """
+
+    def has_perm(self, perm: str, /) -> bool: ...
+
+    def has_perms(self, perm_list: Iterable[str], /) -> bool: ...
+
+    async def ahas_perm(self, perm: str, /) -> bool: ...
+
+    async def ahas_perms(self, perm_list: Iterable[str], /) -> bool: ...
+
 
 # region Utility Functions
 
@@ -58,8 +75,8 @@ def _login_required(
 
 def _permissions_required(
     function: Callable[..., Any],
-    has_perms: Callable[[Any], bool],
-    ahas_perms: Callable[[Any], Awaitable[bool]],
+    has_perms: Callable[[_PermissionUser], bool],
+    ahas_perms: Callable[[_PermissionUser], Awaitable[bool]],
     login_url: str | None,
     raise_exception: bool,
 ) -> Callable[..., Any]:
@@ -291,7 +308,7 @@ def permission_required_one(
         function.admin_pdq_data = admin_pdq_data
         _record_permissions(function, one_of_permissions=permissions)
 
-        async def ahas_one_of_perms(user: Any) -> bool:
+        async def ahas_one_of_perms(user: _PermissionUser) -> bool:
             for perm in permissions:
                 if await user.ahas_perm(perm):
                     return True

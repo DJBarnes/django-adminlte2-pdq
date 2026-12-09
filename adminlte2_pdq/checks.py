@@ -7,6 +7,7 @@ from typing import Any
 # Third-Party Imports.
 from django.apps import AppConfig
 from django.conf import settings
+from django.http import HttpResponse
 from django.core.checks import CheckMessage, Warning as CheckWarning, register
 
 # Internal Imports.
@@ -45,7 +46,8 @@ def check_views_define_permissions(app_configs: Sequence[AppConfig] | None, **kw
 
     from adminlte2_pdq.middleware import AuthMiddleware  # noqa: PLC0415
 
-    middleware = AuthMiddleware(lambda request: None)
+    # Only the middleware's checks are used here. It never calls the view, so the response doesn't matter.
+    middleware = AuthMiddleware(lambda request: HttpResponse())
     warnings: list[CheckMessage] = []
     for url in view_urls():
         path, match = url.path, url.match

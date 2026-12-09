@@ -24,6 +24,9 @@ register = template.Library()
 # A form field filter's other arguments, and its result.
 FilterArgs = ParamSpec("FilterArgs")
 FilterResult = TypeVar("FilterResult")
+# A dict_get filter's keys and values.
+Key = TypeVar("Key")
+Value = TypeVar("Value")
 # A number or text for an HTML attribute, such as min or max.
 AttributeValue = int | float | str
 
@@ -465,7 +468,7 @@ def unslugify(field: object) -> str:
 
 
 @register.filter(name="dict_get")
-def dict_get(dict_instance: Mapping[Any, Any], key: Any) -> Any:
+def dict_get(dict_instance: Mapping[Key, Value], key: Key) -> Value | None:
     """
     Return value for a dict key or None if key does not exist.
 

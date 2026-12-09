@@ -12,7 +12,8 @@ from typing import Any
 from adminlte2_pdq.app_settings import app_settings
 
 
-# A menu section, tree, or link: a dict with the keys that the menu docs describe.
+# A menu section, tree, or link: a dict with the keys that the menu docs describe. A name for type hints only: menus
+# are plain dicts, and nothing creates or checks a MenuNode at run time.
 MenuNode = dict[str, Any]
 
 

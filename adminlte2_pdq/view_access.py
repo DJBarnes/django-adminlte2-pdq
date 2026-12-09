@@ -11,6 +11,7 @@ from typing import TYPE_CHECKING, Any, NamedTuple
 
 # Third-Party Imports.
 from django.conf import settings
+from django.http import HttpResponse
 from django.contrib.admin import AdminSite
 from django.contrib.admin.options import BaseModelAdmin
 from django.core.exceptions import ImproperlyConfigured
@@ -77,7 +78,7 @@ def _route_text(pattern: object) -> str:
 
 
 def view_urls(
-    patterns: Iterable[Any] | None = None,
+    patterns: Iterable[object] | None = None,
     prefix: str = "",
     app_names: tuple[str, ...] = (),
     namespaces: tuple[str, ...] = (),
@@ -89,8 +90,8 @@ def view_urls(
     if patterns is None:
         patterns = get_resolver().url_patterns
     for pattern in patterns:
-        route = prefix + _route_text(pattern.pattern)
         if isinstance(pattern, URLResolver):
+            route = prefix + _route_text(pattern.pattern)
             yield from view_urls(
                 pattern.url_patterns,
                 route,
@@ -98,6 +99,7 @@ def view_urls(
                 namespaces + ((pattern.namespace,) if pattern.namespace else ()),
             )
         elif isinstance(pattern, URLPattern):
+            route = prefix + _route_text(pattern.pattern)
             match = ResolverMatch(
                 pattern.callback,
                 (),
@@ -327,6 +329,7 @@ def project_view_access() -> Iterator[ViewAccess]:
     # until they run.
     from adminlte2_pdq.middleware import AuthMiddleware  # noqa: PLC0415
 
-    middleware = AuthMiddleware(lambda request: None)
+    # Only the middleware's checks are used here. It never calls the view, so the response doesn't matter.
+    middleware = AuthMiddleware(lambda request: HttpResponse())
     for url in view_urls():
         yield view_access(middleware, url)

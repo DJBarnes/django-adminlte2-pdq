@@ -157,7 +157,7 @@ class ViewAccessLoosePolicyTestCase(SimpleTestCase):
         """Static, media, favicon, and websocket routes skip the middleware's checks, and say so."""
         url = next(view_urls([path("static/app.css", lambda request: HttpResponse())]))
 
-        view = view_access(AuthMiddleware(lambda request: None), url)
+        view = view_access(AuthMiddleware(lambda request: HttpResponse()), url)
 
         self.assertEqual(ANYONE, view.access)
         self.assertEqual(["static, media, favicon, or websocket route"], view.reasons)
@@ -177,7 +177,7 @@ class ViewAccessLoosePolicyTestCase(SimpleTestCase):
 
         url = next(view_urls([path("page/", outer())]))
 
-        self.assertEqual(ANYONE, view_access(AuthMiddleware(lambda request: None), url).access)
+        self.assertEqual(ANYONE, view_access(AuthMiddleware(lambda request: HttpResponse()), url).access)
 
     def test__redirect_view(self):
         """A RedirectView is exempt from the permission checks, and says so."""

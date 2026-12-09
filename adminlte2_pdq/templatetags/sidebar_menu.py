@@ -28,7 +28,12 @@ register = template.Library()
 
 
 class MenuUser(Protocol):
-    """The user that the sidebar checks a node for: a user model with Django's PermissionsMixin, or AnonymousUser."""
+    """The user that the sidebar checks a node for, for type checkers only: nothing creates or checks it at run time.
+
+    Any user with these attributes and methods matches, such as a user model with Django's PermissionsMixin, or
+    AnonymousUser. No one Django class says so: AbstractUser leaves out AnonymousUser and user models built on
+    AbstractBaseUser and PermissionsMixin, and AbstractBaseUser doesn't have the permission methods.
+    """
 
     @property
     def is_superuser(self) -> bool: ...

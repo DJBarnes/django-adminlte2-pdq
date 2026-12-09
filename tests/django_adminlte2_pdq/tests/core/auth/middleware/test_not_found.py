@@ -7,6 +7,7 @@ Tests for AuthMiddleware's handling of unknown URLs (404s).
 # Third-Party Imports.
 from django.contrib.auth.models import AnonymousUser
 from django.contrib.messages import get_messages
+from django.http import HttpResponse
 from django.test import override_settings, RequestFactory
 from django.urls import reverse
 
@@ -169,4 +170,4 @@ class NotFound404LoginWallTestCase(MiddlewareBaseTestCase):
         """A home route that doesn't resolve to a view is not treated as requiring login."""
         request = RequestFactory().get("/missing/")
         request.user = AnonymousUser()
-        self.assertFalse(AuthMiddleware(lambda request: None).home_requires_login(request))
+        self.assertFalse(AuthMiddleware(lambda request: HttpResponse()).home_requires_login(request))
