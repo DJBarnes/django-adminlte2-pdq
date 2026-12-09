@@ -371,6 +371,23 @@ class ColorCssTestCase(SimpleTestCase):
         with self.assertRaises(ValueError):
             color_css.render_color_override(color_css.Color("brand", base="#6610f2"))
 
+    def test__bootstrap_values_need_whole_groups(self):
+        """A color with only some of a group of Bootstrap's values raises ValueError, naming the values it needs."""
+        button_message = "needs bootstrap_btn, bootstrap_btn_border, and bootstrap_btn_text together"
+        background_message = "needs bootstrap_bg and bootstrap_text together"
+        for color, message in (
+            (color_css.Color("button-only", "#6610f2", bootstrap_btn="#337ab7"), button_message),
+            (
+                color_css.Color("button-no-text", "#6610f2", bootstrap_btn="#337ab7", bootstrap_btn_border="#2e6da4"),
+                button_message,
+            ),
+            (color_css.Color("background-only", "#6610f2", bootstrap_bg="#d9edf7"), background_message),
+            (color_css.Color("text-only", "#6610f2", bootstrap_text="#31708f"), background_message),
+        ):
+            with self.subTest(color=color.name):
+                with self.assertRaisesMessage(ValueError, f"Color {color.name!r} {message}."):
+                    color.bootstrap_values()
+
     def test__make_color_rejects_invalid_values(self):
         """make_color only takes lowercase names of letters, digits, and hyphens, and hex colors."""
         for name, base, active in (
@@ -418,7 +435,8 @@ class ColorCssTestCase(SimpleTestCase):
         """A gray's light tints are gray too."""
         color = color_css.make_color("stone", "#eeeeee")
 
-        for tint in (color.light_accent, color.table_hover):
+        # Color declares the tints as optional, and __post_init__ fills them in.
+        for tint in (str(color.light_accent), str(color.table_hover)):
             with self.subTest(tint=tint):
                 self.assertEqual(len(set(color_css.hex_to_rgb(tint))), 1)
 

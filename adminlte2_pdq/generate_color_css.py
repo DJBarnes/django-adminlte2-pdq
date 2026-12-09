@@ -27,6 +27,7 @@ import argparse
 import colorsys
 import re
 import sys
+from collections.abc import Iterable, Iterator, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -34,7 +35,7 @@ from pathlib import Path
 # region Color math
 
 
-def hex_to_rgb(value):
+def hex_to_rgb(value: str) -> tuple[float, ...]:
     """Convert "#rrggbb" or "#rgb" to a tuple of floats in the 0-1 range."""
     value = value.lstrip("#")
     if len(value) == 3:
@@ -42,13 +43,13 @@ def hex_to_rgb(value):
     return tuple(int(value[index : index + 2], 16) / 255 for index in (0, 2, 4))
 
 
-def rgb_to_hex(rgb):
+def rgb_to_hex(rgb: Iterable[float]) -> str:
     """Convert a tuple of floats in the 0-1 range to "#rrggbb"."""
     # Round halves up, as LESS does. Python's round() rounds halves to even.
     return "#" + "".join(f"{int(channel * 255 + 0.5):02x}" for channel in rgb)
 
 
-def darken(value, amount):
+def darken(value: str, amount: float) -> str:
     """Darken a color the way LESS ``darken()`` does: reduce HSL lightness by ``amount`` (0-1)."""
     hue, lightness, saturation = colorsys.rgb_to_hls(*hex_to_rgb(value))
     return rgb_to_hex(colorsys.hls_to_rgb(hue, max(0.0, lightness - amount), saturation))
@@ -58,7 +59,7 @@ def darken(value, amount):
 GRAY_SATURATION = 0.05
 
 
-def light_tint(value, hover=False):
+def light_tint(value: str, hover: bool = False) -> str:
     """A pale tint of a color, for code and table body rows.
 
     Keeps the color's hue and part of its own lightness and saturation (lightness 78% plus a tenth of its own,
@@ -71,22 +72,22 @@ def light_tint(value, hover=False):
     return rgb_to_hex(colorsys.hls_to_rgb(hue, tint_lightness, tint_saturation))
 
 
-def dark_shade(value):
+def dark_shade(value: str) -> str:
     """A darker, less saturated shade of a color, for text on a light background, like Bootstrap's text-{c} colors."""
     hue, _, saturation = colorsys.rgb_to_hls(*hex_to_rgb(value))
     return rgb_to_hex(colorsys.hls_to_rgb(hue, 0.38, 0.6 * saturation))
 
 
-def contrast_ratio(first, second):
+def contrast_ratio(first: str, second: str) -> float:
     """WCAG contrast ratio of two colors."""
     lighter, darker = sorted((relative_luminance(first), relative_luminance(second)), reverse=True)
     return (lighter + 0.05) / (darker + 0.05)
 
 
-def relative_luminance(value):
+def relative_luminance(value: str) -> float:
     """WCAG relative luminance of a color."""
 
-    def channel(component):
+    def channel(component: float) -> float:
         return component / 12.92 if component <= 0.03928 else ((component + 0.055) / 1.055) ** 2.4
 
     red, green, blue = (channel(component) for component in hex_to_rgb(value))
@@ -146,7 +147,7 @@ class Color:
     box_label: str | None = None
     bootstrap_shades: dict[str, str | None] | None = None
 
-    def __post_init__(self):
+    def __post_init__(self) -> None:
         if self.active is None:
             self.active = darken(self.base, 0.05)
         if self.light_accent is None:
@@ -158,10 +159,23 @@ class Color:
         if self.hover is None:
             self.hover = darken(self.base, 0.05)
 
-    def bootstrap_values(self):
-        """Return the values for Bootstrap's own shades of this color, by variable part, or {} for other colors."""
-        values = {}
-        if self.bootstrap_btn:
+    def bootstrap_values(self) -> dict[str, str | None]:
+        """Return the values for Bootstrap's own shades of this color, by variable part, or {} for other colors.
+
+        The button shades need bootstrap_btn, bootstrap_btn_border, and bootstrap_btn_text together, and the bg and
+        text shades need bootstrap_bg and bootstrap_text together. A group with only some of its values raises
+        ValueError.
+        """
+        values: dict[str, str | None] = {}
+        button = (self.bootstrap_btn, self.bootstrap_btn_border, self.bootstrap_btn_text)
+        if any(button) and not all(button):
+            raise ValueError(
+                f"Color {self.name!r} needs bootstrap_btn, bootstrap_btn_border, and bootstrap_btn_text together."
+            )
+        background = (self.bootstrap_bg, self.bootstrap_text)
+        if any(background) and not all(background):
+            raise ValueError(f"Color {self.name!r} needs bootstrap_bg and bootstrap_text together.")
+        if self.bootstrap_btn and self.bootstrap_btn_border and self.bootstrap_btn_text:
             # Bootstrap's button-variant mixin.
             values.update(
                 {
@@ -174,7 +188,7 @@ class Color:
                     "bootstrap-btn-pressed": darken(self.bootstrap_btn, 0.17),
                 }
             )
-        if self.bootstrap_bg:
+        if self.bootstrap_bg and self.bootstrap_text:
             # Bootstrap's bg-variant and text-emphasis-variant mixins.
             values.update(
                 {
@@ -190,12 +204,12 @@ class Color:
         return values
 
     @property
-    def has_dark_text(self):
+    def has_dark_text(self) -> bool:
         """True when text on this color is dark instead of white."""
         return self.text != TEXT_LIGHT
 
     @property
-    def has_dark_background(self):
+    def has_dark_background(self) -> bool:
         """True when this color is dark enough that AdminLTE's dark overlays disappear."""
         return relative_luminance(self.base) < DARK_BACKGROUND_LUMINANCE
 
@@ -435,7 +449,7 @@ IMPORTANT_COMPONENTS = {"alert", "callout", "label", "modal"}
 # region Rendering
 
 
-def _color_for(name):
+def _color_for(name: str) -> Color:
     """Return the Color for a class name, following aliases."""
     return COLORS_BY_NAME[ALIASES.get(name, name)]
 
@@ -443,7 +457,7 @@ def _color_for(name):
 VARIABLE_PARTS = ("text", "base", "active", "border", "hover", "light-accent", "light-accent-text", "table-hover")
 
 
-def _variable_lines(color):
+def _variable_lines(color: Color) -> list[str]:
     """Return the CSS custom property declarations for one color."""
     values = {
         "text": color.text,
@@ -460,11 +474,11 @@ def _variable_lines(color):
     return lines
 
 
-def _var(name, part):
+def _var(name: str, part: str) -> str:
     return f"var(--pdq-{name}-{part})"
 
 
-def _rule(selectors, declarations):
+def _rule(selectors: str | Sequence[str], declarations: Iterable[str]) -> str:
     """Render one CSS rule."""
     if isinstance(selectors, str):
         selectors = [selectors]
@@ -474,12 +488,12 @@ def _rule(selectors, declarations):
     return "\n".join(lines)
 
 
-def _ships(component, name):
+def _ships(component: str, name: str) -> bool:
     """Whether AdminLTE or Bootstrap already styles the class."""
     return name in SHIPPED.get(component, set())
 
 
-def _important(rule):
+def _important(rule: str) -> str:
     """Make a rule's color and background declarations !important."""
     return re.sub(
         r"^(    (?:color|background|background-color): [^;!]*);$",
@@ -489,7 +503,7 @@ def _important(rule):
     )
 
 
-def render_variables():
+def render_variables() -> str:
     """Render the CSS custom properties for every color and alias."""
     parts = [
         "/**",
@@ -519,7 +533,7 @@ def render_variables():
     return "\n".join(parts) + "\n"
 
 
-def _bootstrap_button_rules(name):
+def _bootstrap_button_rules(name: str) -> Iterator[str]:
     """Yield the rules for one of Bootstrap's buttons, as Bootstrap and then AdminLTE define them.
 
     The selectors are Bootstrap's and AdminLTE's own, in the same order, so the result is the same as the stock CSS.
@@ -527,7 +541,7 @@ def _bootstrap_button_rules(name):
     """
     button = f".btn-{name}"
 
-    def bootstrap(part=""):
+    def bootstrap(part: str = "") -> str:
         return _var(name, f"bootstrap-btn{'-' + part if part else ''}")
 
     text = bootstrap("text")
@@ -588,14 +602,14 @@ def _bootstrap_button_rules(name):
     )
 
 
-def _component_rules(name, color=None):
+def _component_rules(name: str, color: Color | None = None) -> Iterator[tuple[str, str]]:
     """Yield (component, rule) pairs for one class name.
 
     Classes that AdminLTE or Bootstrap already define get rules that reproduce their stock look.
     """
     color = color or _color_for(name)
 
-    def ships(component):
+    def ships(component: str) -> bool:
         return _ships(component, name)
 
     text, base, active = _var(name, "text"), _var(name, "base"), _var(name, "active")
@@ -1008,9 +1022,9 @@ COMPONENT_ORDER = [
 ]
 
 
-def _grouped_rules(name, color=None):
+def _grouped_rules(name: str, color: Color | None = None) -> dict[str, list[str]]:
     """Return one class name's rules, grouped by component, with !important where AdminLTE uses it."""
-    grouped = {component: [] for component in COMPONENT_ORDER}
+    grouped: dict[str, list[str]] = {component: [] for component in COMPONENT_ORDER}
     for component, rule in _component_rules(name, color):
         # AdminLTE's default label isn't !important, unlike its colored ones.
         if component in IMPORTANT_COMPONENTS and _ships(component, name) and name != "default":
@@ -1019,9 +1033,9 @@ def _grouped_rules(name, color=None):
     return grouped
 
 
-def render_components():
+def render_components() -> str:
     """Render the per-color component rules, grouped by component."""
-    grouped = {component: [] for component in COMPONENT_ORDER}
+    grouped: dict[str, list[str]] = {component: [] for component in COMPONENT_ORDER}
     for name in NAMES:
         for component, rules in _grouped_rules(name).items():
             grouped[component] += rules
@@ -1069,7 +1083,7 @@ CONSISTENT_BUTTON_PARTS = {
 CONSISTENT_COLOR_PARTS = ("backgrounds", "tables", "buttons", "default")
 
 
-def _consistent_colors_header(part, description):
+def _consistent_colors_header(part: str, description: Iterable[str]) -> list[str]:
     """The comment at the top of a consistent colors file."""
     return [
         "/**",
@@ -1085,12 +1099,12 @@ def _consistent_colors_header(part, description):
     ]
 
 
-def _root(variables):
+def _root(variables: Iterable[str]) -> list[str]:
     """A :root rule with the variables, one per line."""
     return [":root {", *variables, "}"]
 
 
-def render_consistent_colors(part):
+def render_consistent_colors(part: str) -> str:
     """Render the stylesheet for one part of ADMINLTE2_CONSISTENT_COLORS.
 
     backgrounds: Bootstrap's bg-{c} and text-{c} are drawn like AdminLTE's names for the same colors.
@@ -1177,7 +1191,7 @@ def render_consistent_colors(part):
 COLOR_NAME_PATTERN = r"[a-z][a-z0-9-]*"
 
 
-def make_color(name, base, active=None, dark_text=None):
+def make_color(name: str, base: str, active: str | None = None, dark_text: bool | None = None) -> Color:
     """Return a Color for a project's own color, or for a new value of one of the package's colors.
 
     Every value is derived from ``base``. Text on the color is dark with ``dark_text`` True, white with False, and with
@@ -1229,7 +1243,7 @@ def make_color(name, base, active=None, dark_text=None):
     return color
 
 
-def render_custom_color(color):
+def render_custom_color(color: Color) -> str:
     """Render the variables and component rules for one color that is not in the palette.
 
     The result can be saved as a stylesheet and loaded after the package's CSS.
@@ -1259,7 +1273,7 @@ def render_custom_color(color):
     return "\n".join(parts) + "\n"
 
 
-def render_color_override(color):
+def render_color_override(color: Color) -> str:
     """Render new values for one of the package's colors.
 
     The package already has every class of the color, using its variables, so only the variables are needed.
@@ -1287,7 +1301,7 @@ def render_color_override(color):
     return "\n".join(parts) + "\n"
 
 
-def render_color_file(color):
+def render_color_file(color: Color) -> str:
     """Render the stylesheet for a project's color: a new color's variables and classes, or a package color's values."""
     return render_color_override(color) if color.name in NAMES else render_custom_color(color)
 
@@ -1306,7 +1320,7 @@ OUTPUTS = {
 }
 
 
-def main(argv=None):
+def main(argv: Sequence[str] | None = None) -> int:
     """Write the package's generated color CSS files. For the package's own development.
 
     Projects use the generate_color_css management command instead.

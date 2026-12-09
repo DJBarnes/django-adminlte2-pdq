@@ -74,7 +74,7 @@ DARK_TEXT_SOFT = "#d0d0d0"
 TINT_MIN_CONTRAST = 4.5
 
 
-def dark_tint(value, hover=False):
+def dark_tint(value: str, hover: bool = False) -> str:
     """A dark tint of a color, for table rows and code.
 
     Keeps the color's hue, caps its HSL saturation at 75%, and maps its lightness into a dark range: 15% plus a fifth
@@ -89,7 +89,7 @@ def dark_tint(value, hover=False):
     if saturation < 0.1:
         base_lightness = max(base_lightness, 0.21)
 
-    def color(tint_lightness):
+    def color(tint_lightness: float) -> str:
         return color_css.rgb_to_hex(colorsys.hls_to_rgb(hue, tint_lightness, saturation))
 
     while _contrast(color(base_lightness + 0.05), DARK_TEXT_SOFT) < TINT_MIN_CONTRAST:
@@ -97,13 +97,13 @@ def dark_tint(value, hover=False):
     return color(base_lightness + 0.05 if hover else base_lightness)
 
 
-def _contrast(first, second):
+def _contrast(first: str, second: str) -> float:
     """WCAG contrast ratio of two colors."""
     lighter, darker = sorted((color_css.relative_luminance(first), color_css.relative_luminance(second)), reverse=True)
     return (lighter + 0.05) / (darker + 0.05)
 
 
-def render_skins():
+def render_skins() -> str:
     """Render AdminLTE's skins renamed to their dark classes."""
     parts = [
         "/**",
@@ -123,7 +123,7 @@ def render_skins():
     return "\n".join(parts) + "\n"
 
 
-def render_variable_overrides():
+def render_variable_overrides() -> str:
     """Render dark values for the package's --pdq-* color variables.
 
     Every name is set, aliases included: an alias's variable is resolved on :root, so it would
@@ -151,7 +151,7 @@ def render_variable_overrides():
     return "\n".join(lines)
 
 
-def render_dark_mode():
+def render_dark_mode() -> str:
     """Render the dark mode content CSS."""
     source = SOURCE_FILE.read_text(encoding="utf-8")
     # Drop the source file's own header comment.
@@ -186,7 +186,7 @@ OUTPUTS = {
 }
 
 
-def main():
+def main() -> int:
     """Write the generated dark mode CSS files."""
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     for file_name, render in OUTPUTS.items():
