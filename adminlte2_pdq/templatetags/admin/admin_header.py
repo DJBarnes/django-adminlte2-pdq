@@ -1,13 +1,19 @@
 """Django AdminLTE2 Admin Header"""
 
+# System Imports.
+from typing import Any
+
+# Third-Party Imports.
 from django import template
+
+# Internal Imports.
 from adminlte2_pdq.app_settings import app_settings
 
 register = template.Library()
 
 
 @register.inclusion_tag("admin/partials/_main_header_control_sidebar_button.html")
-def show_control_sidebar_button():
+def show_control_sidebar_button() -> dict[str, Any]:
     """Show control sidebar button"""
 
     default_dict = {

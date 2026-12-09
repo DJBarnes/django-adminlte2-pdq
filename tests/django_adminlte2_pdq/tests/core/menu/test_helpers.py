@@ -433,8 +433,7 @@ class SidebarMenuHelpersTestCase(SidebarMenuBaseTestCase):
                 if user_permissions == "superuser":
                     user = self._superuser()
                 else:
-                    self._setup_staff_user(user_permissions)
-                    user = self.staff_user
+                    user = self._setup_staff_user(user_permissions)
 
                 self.assertEqual(one_allowed, sidebar_menu.check_for_one_permission(user, permissions))
                 self.assertEqual(all_allowed, sidebar_menu.check_for_all_permissions(user, permissions))
@@ -453,8 +452,7 @@ class SidebarMenuHelpersTestCase(SidebarMenuBaseTestCase):
                     if user_permissions == "superuser":
                         user = self._superuser()
                     else:
-                        self._setup_staff_user(user_permissions)
-                        user = self.staff_user
+                        user = self._setup_staff_user(user_permissions)
 
                     nodes = nest(sample2_node(), depth)
 

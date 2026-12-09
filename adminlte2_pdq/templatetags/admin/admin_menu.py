@@ -1,7 +1,13 @@
 """Django AdminLTE2 Admin Menu"""
 
-from django import template
+# System Imports.
+from typing import Any
 
+# Third-Party Imports.
+from django import template
+from django.template import Context
+
+# Internal Imports.
 from adminlte2_pdq.menu import get_default_menu
 from adminlte2_pdq.admin_menu import AdminMenu
 from adminlte2_pdq.templatetags.sidebar_menu import _default_routes_are_registered
@@ -12,7 +18,7 @@ register = template.Library()
 
 
 @register.inclusion_tag("adminlte2/partials/_main_sidebar/_menu.html", takes_context=True)
-def render_admin_menu(context):
+def render_admin_menu(context: Context) -> dict[str, Any]:
     """Render out the admin menu"""
 
     use_menu_group_separator = app_settings.USE_MENU_GROUP_SEPARATOR
@@ -60,18 +66,18 @@ def render_admin_menu(context):
 
 
 @register.simple_tag()
-def render_admin_tree_icon():
+def render_admin_tree_icon() -> str:
     """Render the admin tree icon"""
     return AdminMenu.get_admin_icon()
 
 
 @register.simple_tag(takes_context=True)
-def render_app_icon(context):
+def render_app_icon(context: Context) -> str:
     """Render app icon"""
     return AdminMenu.get_app_icon(context["app"]["name"])
 
 
 @register.simple_tag(takes_context=True)
-def render_model_icon(context):
+def render_model_icon(context: Context) -> str:
     """Render model icon"""
     return AdminMenu.get_model_icon(context["model"]["object_name"])

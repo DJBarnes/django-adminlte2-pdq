@@ -12,6 +12,10 @@ from typing import Any
 from adminlte2_pdq.app_settings import app_settings
 
 
+# A menu section, tree, or link: a dict with the keys that the menu docs describe.
+MenuNode = dict[str, Any]
+
+
 # Default Menu
 # NOTE: If this default menu is updated to include new routes,
 # there is code in 'sidebar_menu.py' file that also needs to be updated.
@@ -95,7 +99,7 @@ ACCESS_SAMPLE_PAGES: list[dict[str, Any]] = [
 ]
 
 
-def current_policy():
+def current_policy() -> str:
     """The project's policy: "strict", "login_required", or "loose"."""
     if app_settings.strict_policy:
         return "strict"
@@ -104,7 +108,7 @@ def current_policy():
     return "loose"
 
 
-def access_sample_available(route):
+def access_sample_available(route: str) -> bool:
     """Whether a route is available under the current policy. Only the access sample pages depend on the policy."""
     for page in ACCESS_SAMPLE_PAGES:
         if route == page["route"]:
@@ -216,14 +220,14 @@ CSS_MENU = [
 ]
 
 
-def _with_home_route(menu):
+def _with_home_route(menu: list[MenuNode]) -> list[MenuNode]:
     """A copy of the menu, with its first link, the home page, set to the current ADMINLTE2_HOME_ROUTE."""
     menu = copy.deepcopy(menu)
     menu[0]["nodes"][0]["route"] = app_settings.HOME_ROUTE
     return menu
 
 
-def get_default_menu():
+def get_default_menu() -> list[MenuNode]:
     """The default sidebar menu, used when the project doesn't set ADMINLTE2_MENU. After its Samples section are the
     Decorators and Mixins sections, with the sample pages for the current policy."""
     menu = _with_home_route(MENU)
@@ -237,6 +241,6 @@ def get_default_menu():
     return menu
 
 
-def get_css_menu():
+def get_css_menu() -> list[MenuNode]:
     """The menu of the demo CSS pages."""
     return _with_home_route(CSS_MENU)

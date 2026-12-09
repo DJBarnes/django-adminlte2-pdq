@@ -2,7 +2,11 @@
 
 # Third-Party Imports.
 from django.contrib.admin.sites import site
+from django.template import Context
+
+# Internal Imports.
 from adminlte2_pdq.app_settings import app_settings
+from adminlte2_pdq.menu import MenuNode
 
 
 # Module Variables.
@@ -14,13 +18,13 @@ DEFAULT_ICON_MODEL = "fa fa-circle-o"
 class _AdminMenu:
     """Admin Menu"""
 
-    def __init__(self):
+    def __init__(self) -> None:
         self.admin_header_text = "Administrator"
         self.admin_icon = DEFAULT_ICON_ADMIN
-        self.model_icons = {}
-        self.app_icons = {}
+        self.model_icons: dict[str, str] = {}
+        self.app_icons: dict[str, str] = {}
 
-    def create_menu(self, context):
+    def create_menu(self, context: Context) -> list[MenuNode]:
         """Create menu"""
 
         app_list = []
@@ -136,27 +140,27 @@ class _AdminMenu:
 
         return menu
 
-    def set_model_icon(self, model_name, icon):
+    def set_model_icon(self, model_name: str, icon: str) -> None:
         """Set model icon"""
         self.model_icons[model_name] = icon
 
-    def get_model_icon(self, model_name):
+    def get_model_icon(self, model_name: str) -> str:
         """Get model icon"""
         return self.model_icons.get(model_name, DEFAULT_ICON_MODEL)
 
-    def set_app_icon(self, app_name, icon):
+    def set_app_icon(self, app_name: str, icon: str) -> None:
         """Set app icon"""
         self.app_icons[app_name] = icon
 
-    def get_app_icon(self, app_name):
+    def get_app_icon(self, app_name: str) -> str:
         """Get app icon"""
         return self.app_icons.get(app_name, DEFAULT_ICON_APP)
 
-    def set_admin_icon(self, icon):
+    def set_admin_icon(self, icon: str) -> None:
         """Set admin icon"""
         self.admin_icon = icon
 
-    def get_admin_icon(self):
+    def get_admin_icon(self) -> str:
         """Get admin icon"""
         return self.admin_icon
 

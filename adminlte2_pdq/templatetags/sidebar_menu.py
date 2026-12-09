@@ -5,24 +5,40 @@ Template tags and logic for rendering sidebar menu
 """
 
 # System Imports.
-from typing import Any
+from collections.abc import Callable, Collection, Iterable
+from typing import Any, Protocol
 
 # Third-Party Imports.
 from django import template
 from django.contrib.auth.mixins import AccessMixin
 from django.core.exceptions import ImproperlyConfigured
-from django.http import Http404
-from django.urls import resolve, reverse, NoReverseMatch
+from django.http import Http404, HttpRequest
+from django.template import Context
+from django.urls import ResolverMatch, resolve, reverse, NoReverseMatch
 from django.utils.module_loading import import_string
 
 # Internal Imports.
 from adminlte2_pdq.app_settings import app_settings
-from adminlte2_pdq.menu import ACCESS_SAMPLE_PAGES, get_default_menu
+from adminlte2_pdq.menu import ACCESS_SAMPLE_PAGES, MenuNode, get_default_menu
 from adminlte2_pdq.admin_menu import AdminMenu
 
 
 # Template tag registration.
 register = template.Library()
+
+
+class MenuUser(Protocol):
+    """The user that the sidebar checks a node for: a user model with Django's PermissionsMixin, or AnonymousUser."""
+
+    @property
+    def is_superuser(self) -> bool: ...
+
+    @property
+    def is_authenticated(self) -> bool: ...
+
+    def has_perm(self, perm: str, /) -> bool: ...
+
+    def has_perms(self, perm_list: Iterable[str], /) -> bool: ...
 
 
 NODE_KEY_ERROR_MESSAGE = (
@@ -45,7 +61,7 @@ NODE_REVERSE_ERROR_MESSAGE = (
 
 
 @register.inclusion_tag("adminlte2/partials/_main_sidebar/_menu.html", takes_context=True)
-def render_menu(context):
+def render_menu(context: Context) -> dict[str, Any]:
     """Render out the sidebar menu.
 
     A menu is the entire menu on the sidebar.
@@ -104,7 +120,7 @@ def render_menu(context):
 
 
 @register.inclusion_tag("adminlte2/partials/_main_sidebar/_menu_section.html", takes_context=True)
-def render_section(context, section):
+def render_section(context: Context, section: MenuNode) -> dict[str, Any]:
     """Render out an entire sidebar section.
 
     A section is a grouping of items within the menu.
@@ -125,7 +141,7 @@ def render_section(context, section):
 
 
 @register.inclusion_tag("adminlte2/partials/_main_sidebar/_menu_tree.html", takes_context=True)
-def render_tree(context, node):
+def render_tree(context: Context, node: MenuNode) -> dict[str, Any]:
     """Render out a menu tree.
 
     A tree is an optional, expandable item with nodes within it.
@@ -180,7 +196,7 @@ def render_tree(context, node):
 
 
 @register.inclusion_tag("adminlte2/partials/_main_sidebar/_menu_nodes.html", takes_context=True)
-def render_nodes(context, nodes):
+def render_nodes(context: Context, nodes: list[MenuNode]) -> dict[str, Any]:
     """Render out a list of nodes.
 
     A node is an individual clickable item within the menu.
@@ -193,7 +209,7 @@ def render_nodes(context, nodes):
 
 
 @register.inclusion_tag("adminlte2/partials/_main_sidebar/_menu_link.html", takes_context=True)
-def render_link(context, node):
+def render_link(context: Context, node: MenuNode) -> dict[str, Any]:
     """Render out a menu link.
 
     A menu link is the clickable link within a given node.
@@ -245,7 +261,7 @@ def render_link(context, node):
 # region Permission Handling Functions
 
 
-def view_checks_login_itself(view_func, view_class=None):
+def view_checks_login_itself(view_func: Callable[..., Any] | None, view_class: type | None = None) -> bool:
     """Whether Django's own login_required, permission_required, or user_passes_test decorator, or one of Django's
     access mixins, protects the view. They send logged-out users to the login page, whatever the policy and the
     whitelists say.
@@ -261,14 +277,14 @@ def view_checks_login_itself(view_func, view_class=None):
     return hasattr(view_func, "login_url") and hasattr(view_func, "redirect_field_name")
 
 
-def get_permissions_from_view(view):
+def get_permissions_from_view(view: ResolverMatch) -> dict[str, Any]:
     """Get the permission/access data from a view.
 
     A view without the package's decorators or mixins, but with Django's own login check (see
     view_checks_login_itself), requires login, and "checks_login_itself" is True.
     """
 
-    view_data = {}
+    view_data: dict[str, Any] = {}
     view_class = getattr(view.func, "view_class", None)
 
     # Get extra AdminLtePdq data, if available.
@@ -301,7 +317,7 @@ def get_permissions_from_view(view):
     return view_data
 
 
-def get_permissions_from_node(node):
+def get_permissions_from_node(node: MenuNode) -> dict[str, Any]:
     """Gets the permission/access data for provided node.
 
     If values are defined on the node itself, then those values take priority over all else.
@@ -482,7 +498,7 @@ def get_permissions_from_node(node):
     }
 
 
-def is_allowed_node(user, node):
+def is_allowed_node(user: MenuUser, node: MenuNode) -> bool:
     """Checks if a node is valid for rendering to current user.
 
     A node is valid for rendering if the user has permissions needed as specified by the
@@ -566,7 +582,7 @@ def is_allowed_node(user, node):
     return passes_login_check and passes_permission_check
 
 
-def check_for_one_permission(user, permissions):
+def check_for_one_permission(user: MenuUser, permissions: Collection[str]) -> bool:
     """
     Check to see if the passed user has at least one of the permissions
     that are listed in the passed permissions.
@@ -596,7 +612,7 @@ def check_for_one_permission(user, permissions):
     return allowed
 
 
-def check_for_all_permissions(user, permissions):
+def check_for_all_permissions(user: MenuUser, permissions: Collection[str]) -> bool:
     """
     Check to see if the passed user has all of the permissions
     that are listed in the passed permissions.
@@ -625,7 +641,7 @@ def check_for_all_permissions(user, permissions):
     return allowed
 
 
-def check_for_one_permission_in_node_list(user, nodes):
+def check_for_one_permission_in_node_list(user: MenuUser, nodes: list[MenuNode] | None) -> bool:
     """Check user has one permission in the entire node list"""
 
     # Superusers get all permissions, and thus get full access.
@@ -664,14 +680,14 @@ def check_for_one_permission_in_node_list(user, nodes):
     return allowed
 
 
-def _get_tree_root_node(tree):
+def _get_tree_root_node(tree: MenuNode) -> MenuNode:
     """Get the tree's root as a link node: the tree's keys without its nodes, and a "#" route if it has none."""
     root = {key: value for key, value in tree.items() if key != "nodes"}
     root.setdefault("route", "#")
     return root
 
 
-def is_allowed_tree_root(user, tree):
+def is_allowed_tree_root(user: MenuUser, tree: MenuNode) -> bool:
     """Check if the tree's root is a link that the user can open.
 
     The root is checked the same way as any other link: the permissions of the view it points to, or the tree's own
@@ -686,17 +702,17 @@ def is_allowed_tree_root(user, tree):
     return is_allowed_node(user, _get_tree_root_node(tree))
 
 
-def check_for_login_whitelisted_node(node):
+def check_for_login_whitelisted_node(node: MenuNode) -> bool:
     """Check to see if the node is in the login whitelist, or the fuzzy login whitelist."""
     return _is_whitelisted_node(node, app_settings.login_exempt_whitelist, app_settings.LOGIN_EXEMPT_FUZZY_WHITELIST)
 
 
-def check_for_strict_whitelisted_node(node):
+def check_for_strict_whitelisted_node(node: MenuNode) -> bool:
     """Check to see if the node is in the permission whitelist, or the fuzzy permission whitelist."""
     return _is_whitelisted_node(node, app_settings.strict_policy_whitelist, app_settings.STRICT_POLICY_FUZZY_WHITELIST)
 
 
-def _is_whitelisted_node(node, whitelist, fuzzy_whitelist):
+def _is_whitelisted_node(node: MenuNode, whitelist: Iterable[str], fuzzy_whitelist: Iterable[str]) -> bool:
     """Check the node against a whitelist the same way the middleware checks a request.
 
     The node is whitelisted if its route is in the whitelist, its path or url name is in the whitelist,
@@ -722,7 +738,7 @@ def _is_whitelisted_node(node, whitelist, fuzzy_whitelist):
     )
 
 
-def _get_node_path(node):
+def _get_node_path(node: MenuNode) -> str | None:
     """Get the path of the node's url on this site. None for placeholder and external urls."""
     # An anchor link in a tree is checked against the tree's page (see set_anchor_link_access_urls).
     url = node.get("access_url") or node.get("url")
@@ -739,12 +755,12 @@ def _get_node_path(node):
     return path if path.startswith("/") else None
 
 
-def is_anchor_url(url):
+def is_anchor_url(url: str | None) -> bool:
     """Determine if a url is only an anchor on the current page, such as "#section-a". The "#" placeholder isn't."""
     return bool(url) and url.startswith("#") and url != "#"
 
 
-def set_anchor_link_access_urls(tree, nodes):
+def set_anchor_link_access_urls(tree: MenuNode, nodes: list[MenuNode] | None) -> None:
     """Check the tree's anchor links against the page that the tree links to.
 
     An anchor link (a "#" route with a url such as "#section-a") points inside a page, but has no view of its own to
@@ -770,7 +786,7 @@ def set_anchor_link_access_urls(tree, nodes):
 # endregion Permission Handling Functions
 
 
-def get_view_from_node(node):
+def get_view_from_node(node: MenuNode) -> ResolverMatch | None:
     """Get the view from the node"""
 
     view = None
@@ -814,7 +830,7 @@ def get_view_from_node(node):
     return view
 
 
-def ensure_node_has_url_property(node, required=True):
+def ensure_node_has_url_property(node: MenuNode, required: bool = True) -> None:
     """Ensure that a node has a url property."""
 
     # Proceed if node is missing "url" property.
@@ -854,7 +870,7 @@ def ensure_node_has_url_property(node, required=True):
         node["url"] = url
 
 
-def check_for_node_that_matches_request_path(request, nodes):
+def check_for_node_that_matches_request_path(request: HttpRequest, nodes: list[MenuNode] | None) -> bool:
     """Check for a node that is active for the request path, at any depth. Used for loading a page with expanded trees.
 
     A node matches the same way it is highlighted (see _determine_node_active_status), so a tree starts expanded only
@@ -884,19 +900,19 @@ def check_for_node_that_matches_request_path(request, nodes):
     return match
 
 
-def strip_hash_bookmark_from_url(url):
+def strip_hash_bookmark_from_url(url: str | None) -> str:
     """Strip the hash bookmark from a string url"""
     return (url or "").split("#")[0]
 
 
-def _url_starts_with(search_string, sub_string):
+def _url_starts_with(search_string: str | None, sub_string: str | None) -> bool:
     """Determine if a url starts with a sub string"""
     stripped_search_string = strip_hash_bookmark_from_url(search_string)
     stripped_sub_string = strip_hash_bookmark_from_url(sub_string)
-    return stripped_sub_string and stripped_search_string.startswith(stripped_sub_string)
+    return bool(stripped_sub_string) and stripped_search_string.startswith(stripped_sub_string)
 
 
-def _determine_node_active_status(node, request):
+def _determine_node_active_status(node: MenuNode, request: HttpRequest) -> bool:
     """Determine if a node should be active.
 
     In this case, "active" means that it is visually highlighted by CSS, on page load.
@@ -910,7 +926,7 @@ def _determine_node_active_status(node, request):
     return active
 
 
-def _default_routes_are_registered():
+def _default_routes_are_registered() -> bool:
     """Determine if the default routes provided by the package are registered for use"""
     try:
         _ = reverse("password_change")

@@ -133,7 +133,7 @@ class SidebarMenuBaseTestCase(TestCase):
         self.partial_groups = Group.objects.filter(name="add_bar")
 
     def _setup_staff_user(self, permissions=None, groups=None):
-        """Set up Staff user"""
+        """Set up Staff user, and return it."""
 
         # Remove user if already exists.
         # Ensures no potential overlap between subtests.
@@ -167,6 +167,8 @@ class SidebarMenuBaseTestCase(TestCase):
                 ).first()
                 self.staff_user.groups.add(group_object)
                 self.staff_user.save()
+
+        return self.staff_user
 
     def _setup_super_user(self):
         """Set up Superuser"""
