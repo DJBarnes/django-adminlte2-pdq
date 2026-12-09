@@ -1,17 +1,34 @@
 Version History
 ***************
 
-Unreleased
-==========
+0.6.0 - Type Hints Throughout, Typed Menus, and Arithmetic Filter Fixes
+=======================================================================
+
+Action Needed When Upgrading to 0.6.0
+-------------------------------------
 
 * **Changed: the multiply, divide, and modulo filters work like Django's add
   filter.** Numbers and strings of numbers, such as ``"6"``, are used as
   numbers, so ``"6"|multiply:"3"`` is ``18`` instead of an error. When either
   value is a ``Decimal``, such as a ``DecimalField``'s value, both are used as
-  ``Decimal``, so ``price|multiply:"1.07"`` works. Other values
-  are used as they are, as before. A value the filter can't use, a missing
-  variable, or division by zero gives an empty string instead of raising, so
-  the page still renders. See :doc:`templates/template_filters`.
+  ``Decimal``, so ``price|multiply:"1.07"`` works. Other values are used as
+  they are, as before. A value the filter can't use, a missing variable, or
+  division by zero gives an empty string instead of raising, so the page still
+  renders. See :doc:`templates/template_filters`.
+
+* **Changed: three AuthMiddleware methods no longer take a request.**
+  ``check_configuration_errors(view_data)``,
+  ``strict_view_without_decorator(view_data)``, and
+  ``view_is_permission_exempt(view_data)`` were also called without one, by
+  the ``adminlte2_pdq.W001`` system check and the ``showviews`` command.
+  ``view_is_permission_exempt()`` no longer calls
+  ``permission_required_hook(request)``: ``verify_permissions()`` and the
+  strict policy warning call it themselves, so the hook works as before. A
+  subclass that overrides or calls one of these methods needs to drop the
+  request argument.
+
+Other Changes in 0.6.0
+----------------------
 
 * The whole package has type hints, including the template tags, the views,
   the management commands, and the CSS generators.
@@ -27,23 +44,13 @@ Unreleased
   own can extend ``MenuNode`` with them. See
   :ref:`menu/advanced:type checking the menu`.
 
-* **Changed: three AuthMiddleware methods no longer take a request.**
-  ``check_configuration_errors(view_data)``,
-  ``strict_view_without_decorator(view_data)``, and
-  ``view_is_permission_exempt(view_data)`` were also called without one, by
-  the ``adminlte2_pdq.W001`` system check and the ``showviews`` command.
-  ``view_is_permission_exempt()`` no longer calls
-  ``permission_required_hook(request)``: ``verify_permissions()`` and the
-  strict policy warning call it themselves, so the hook works as before. A
-  subclass that overrides or calls one of these methods needs to drop the
-  request argument.
-
 * ``Color.bootstrap_values()`` in ``adminlte2_pdq.generate_color_css`` raises
   ``ValueError`` for a color with only some of a group of Bootstrap's values:
   ``bootstrap_btn``, ``bootstrap_btn_border``, and ``bootstrap_btn_text`` go
   together, and so do ``bootstrap_bg`` and ``bootstrap_text``. Colors from
   ``make_color()`` and the ``generate_color_css`` command always have whole
   groups.
+
 
 0.5.0 - Python 3.11+, Django 5.2+, Async Views, and Type Hints
 ==============================================================
