@@ -3,6 +3,7 @@ Tests for the template filters.
 """
 
 # System Imports.
+from decimal import Decimal
 
 # Third-Party Imports.
 from django import forms
@@ -350,29 +351,38 @@ class TemplateFilterTestCase(SimpleTestCase):
         # Verify retrieved value.
         self.assertIsNone(result)
 
-    def test_filter__multiply(self):
-        """Tests for the "multiply" filter."""
+    def test_filter__arithmetic(self):
+        """The multiply, divide, and modulo filters work like Django's add filter: on numbers and strings of numbers
+        as numbers, on other values as they are, and an empty string when that fails, so the page still renders."""
+        # (filter, first value, second value, result).
+        cases = (
+            ("multiply", 6, 3, 18),
+            ("multiply", "6", "3", 18),
+            ("multiply", 1.5, "2", 3.0),
+            ("multiply", Decimal("1.5"), 2, Decimal("3.0")),
+            ("multiply", "-", 3, "---"),
+            ("multiply", "ab", "cd", ""),
+            ("multiply", "", 2, ""),
+            ("multiply", None, 2, ""),
+            ("divide", 18, 3, 6.0),
+            ("divide", "7.5", 2, 3.75),
+            ("divide", 1, 0, ""),
+            ("divide", "1", "0", ""),
+            ("divide", "", 2, ""),
+            ("divide", "ab", 2, ""),
+            ("modulo", 20, 3, 2),
+            ("modulo", "20", "3", 2),
+            ("modulo", 20, 0, ""),
+            ("modulo", "%s!", 2, "2!"),
+            ("modulo", None, 3, ""),
+        )
+        for name, first, second, expected in cases:
+            with self.subTest(filter=name, first=first, second=second):
+                result = getattr(adminlte_filters, name)(first, second)
+                self.assertEqual(expected, result)
+                self.assertIs(type(expected), type(result))
 
-        # Get value from filter.
-        result = adminlte_filters.multiply(6, 3)
-
-        # Verify retrieved value.
-        self.assertEqual(18, result)
-
-    def test_filter__divide(self):
-        """Tests for the "divide" filter."""
-
-        # Get value from filter.
-        result = adminlte_filters.divide(18, 3)
-
-        # Verify retrieved value.
-        self.assertEqual(6, result)
-
-    def test_filter__modulo(self):
-        """Tests for the "modulo" filter."""
-
-        # Get value from filter.
-        result = adminlte_filters.modulo(20, 3)
-
-        # Verify retrieved value.
-        self.assertEqual(2, result)
+    def test_filter__arithmetic_in_a_template(self):
+        """A value the arithmetic filters can't use renders as nothing, instead of failing the page."""
+        template = Template("{% load adminlte_filters %}[{{ value|divide:0 }}][{{ missing|multiply:2 }}]")
+        self.assertEqual("[][]", template.render(Context({"value": 5})))

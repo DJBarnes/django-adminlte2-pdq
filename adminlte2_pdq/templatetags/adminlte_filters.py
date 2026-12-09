@@ -8,7 +8,9 @@ attributes that the user would like the form fields to have.
 # System Imports.
 import functools
 import json
+import operator
 from collections.abc import Callable, Mapping
+from decimal import Decimal
 from typing import Any, Concatenate, Literal, ParamSpec, TypeVar
 
 # Third-Party Imports.
@@ -474,37 +476,76 @@ def dict_get(dict_instance: Mapping[Any, Any], key: Any) -> Any:
     return dict_instance.get(key, None)
 
 
-@register.filter(name="multiply")
-def multiply(a: Any, b: Any) -> Any:
+def _as_number(value: object) -> int | float | Decimal:
+    """A number as it is, or a string of a number as an int, or a float if it has a decimal point or an exponent.
+
+    Raises ValueError or TypeError for any other value.
     """
-    Return result of multiplying two values. Same as python's `*` operator.
+    if isinstance(value, (int, float, Decimal)):
+        return value
+    if isinstance(value, str):
+        try:
+            return int(value)
+        except ValueError:
+            return float(value)
+    raise TypeError(f"{value!r} is not a number.")
+
+
+def _arithmetic(operation: Callable[[Any, Any], object], a: object, b: object) -> object:
+    """Apply the operation the way Django's add filter does: to the values as numbers, then to the values as they are,
+    and an empty string when both fail, such as for a value that isn't a number or a division by zero.
+
+    A template can't catch an exception, so a filter that raises makes the whole page fail.
+    """
+    try:
+        return operation(_as_number(a), _as_number(b))
+    except (ArithmeticError, TypeError, ValueError):
+        try:
+            return operation(a, b)
+        except Exception:
+            return ""
+
+
+@register.filter(name="multiply")
+def multiply(a: object, b: object) -> object:
+    """
+    Return result of multiplying two values, the way Django's add filter adds them.
+
+    Numbers and strings of numbers are multiplied as numbers. Other values are multiplied with python's `*` operator,
+    such as a string repeated a number of times. Returns an empty string when that fails too.
 
     :param a: First value in multiplication operation.
     :param b: Second value in multiplication operation.
-    :return: Result of the multiplication operation.
+    :return: Result of the multiplication operation, or an empty string.
     """
-    return a * b
+    return _arithmetic(operator.mul, a, b)
 
 
 @register.filter(name="divide")
-def divide(a: Any, b: Any) -> Any:
+def divide(a: object, b: object) -> object:
     """
-    Return result of dividing the first value by the second. Same as python's `/` operator.
+    Return result of dividing the first value by the second, the way Django's add filter adds them.
+
+    Numbers and strings of numbers are divided as numbers, with python's `/` operator. Returns an empty string for other
+    values and for division by zero.
 
     :param a: Dividend in the division operation.
     :param b: Divisor in the division operation.
-    :return: Result of the division operation.
+    :return: Result of the division operation, or an empty string.
     """
-    return a / b
+    return _arithmetic(operator.truediv, a, b)
 
 
 @register.filter(name="modulo")
-def modulo(a: Any, b: Any) -> Any:
+def modulo(a: object, b: object) -> object:
     """
-    Return remainder after dividing the first value by the second. Same as python's `%` operator.
+    Return remainder after dividing the first value by the second, the way Django's add filter adds them.
+
+    Numbers and strings of numbers use python's `%` operator as numbers. Other values use it as they are, such as a
+    string with a `%s` placeholder. Returns an empty string when that fails too, and for a second value of zero.
 
     :param a: Dividend in the modulo operation.
-    :param b: Division in the modulo operation.
-    :return: Result of the modulo operation.
+    :param b: Divisor in the modulo operation.
+    :return: Result of the modulo operation, or an empty string.
     """
-    return a % b
+    return _arithmetic(operator.mod, a, b)
