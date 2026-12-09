@@ -43,7 +43,7 @@ uv run sphinx-build -WE docs/source docs/build
 
 ## Type hints
 
-- The package ships `py.typed`, so its type hints are part of the public API. Every function in `adminlte2_pdq` is typed, and Ruff's `ANN` rules fail for one that isn't. `Any` is allowed (ANN401 is off), as in `*args: Any, **kwargs: Any`. The tests aren't typed.
+- The package ships `py.typed`, so its type hints are part of the public API. Every function in `adminlte2_pdq` is typed, and Ruff's `ANN` rules fail for one that isn't. `Any` is allowed (ANN401 is off), as in `*args: Any, **kwargs: Any`. The tests aren't typed, except where ty needs it: a menu node dict passed to a package function is annotated `MenuNode`.
 - Shared types: `menu.MenuNode` (a TypedDict) for menu sections, trees, and links, `sidebar_menu.MenuUser` for the user the sidebar checks, and `middleware.ViewData` (a TypedDict) for the middleware's view data. They're for type checkers only: at run time, menus and view data are plain dicts. `MenuNode` has the keys documented in `docs/source/menu/building_blocks.rst` (tested in `core/menu/test_menu_node.py`), so a new menu key goes in both. Functions that only read a list of nodes take `Sequence[MenuNode]`, so a project's own TypedDict that extends `MenuNode` passes.
 - No Django stubs (django-stubs/django-types): they don't match Django 5.2+. ty doesn't know attributes that Django adds at runtime (`request.user`, a model's `objects`, attributes set on view functions), so those lines use `# ty: ignore[rule]` with a comment saying why. Use asgiref's `iscoroutinefunction`, as Django does (inspect's misses views marked async on Python 3.11), with `# ty: ignore[deprecated]`.
 

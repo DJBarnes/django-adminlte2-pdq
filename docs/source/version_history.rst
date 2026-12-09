@@ -14,17 +14,17 @@ Unreleased
   the page still renders. See :doc:`templates/template_filters`.
 
 * The whole package has type hints, including the template tags, the views,
-  the management commands, and the CSS generators. ``menu.MenuNode`` is the
-  type of a menu section, tree, or link, and
+  the management commands, and the CSS generators.
   ``templatetags.sidebar_menu.MenuUser`` is the type of the user that the
-  sidebar checks a node for. ``middleware.ViewData`` is the type of the view
-  data that ``AuthMiddleware`` works out for a request, and that its methods
-  take.
+  sidebar checks a node for, and ``middleware.ViewData`` is the type of the
+  view data that ``AuthMiddleware`` works out for a request, and that its
+  methods take.
 
-* ``menu.MenuNode`` lists the menu keys and the type of each value, so a
-  type checker can check a menu annotated with ``list[MenuNode]``. A menu
-  without type hints isn't checked, and nothing changes at run time. A
-  project with keys of its own can extend ``MenuNode`` with them. See
+* ``menu.MenuNode`` is the type of a menu section, separator, tree, or node.
+  It lists the menu keys and the type of each value, so a type checker can
+  check a menu annotated with ``list[MenuNode]``. A menu without type hints
+  isn't checked, and nothing changes at run time. A project with keys of its
+  own can extend ``MenuNode`` with them. See
   :ref:`menu/advanced:type checking the menu`.
 
 * **Changed: three AuthMiddleware methods no longer take a request.**
