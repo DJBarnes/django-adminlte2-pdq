@@ -6,21 +6,56 @@ settings. MENU and CSS_MENU have the home route from when this module was import
 
 # System Imports.
 import copy
-from typing import Any
+from collections.abc import Mapping, Sequence
+from typing import Any, TypedDict
 
 # Internal Imports.
 from adminlte2_pdq.app_settings import app_settings
 
 
-# A menu section, tree, or link: a dict with the keys that the menu docs describe. A name for type hints only: menus
-# are plain dicts, and nothing creates or checks a MenuNode at run time.
-MenuNode = dict[str, Any]
+# A menu section, separator, tree, or link, with the keys that docs/source/menu/building_blocks.rst describes (tested
+# in core/menu/test_menu_node.py). For type checkers only: menus are plain dicts, and nothing creates or checks a
+# MenuNode at run time. A project that annotates its menu with list[MenuNode] gets its keys and values checked; a
+# menu without the annotation isn't checked. A project that adds its own keys can extend it with a TypedDict of its
+# own (see "Type Checking the Menu" in docs/source/menu/advanced.rst).
+# The functional form, because "class" is a Python keyword.
+MenuNode = TypedDict(
+    "MenuNode",
+    {
+        # Sections and trees.
+        "text": str,
+        "nodes": list["MenuNode"],
+        "separator": bool,
+        # Links, and the root of a tree.
+        "route": str,
+        "route_args": Sequence[Any],
+        "route_kwargs": Mapping[str, Any],
+        "url": str,
+        "icon": str,
+        "hook": str,
+        "hook_args": Sequence[Any],
+        "hook_kwargs": Mapping[str, Any],
+        "permissions": str | Sequence[str],
+        "one_of_permissions": str | Sequence[str],
+        "login_required": bool,
+        "allow_anonymous_access": bool,
+        "allow_without_permissions": bool,
+        "class": str,
+        "attributes": Mapping[str, Any],
+        "active_requires_exact_url_match": bool,
+        # Set by the sidebar while it renders the menu, not by the project.
+        "title": str,
+        "active": bool,
+        "access_url": str,
+    },
+    total=False,
+)
 
 
 # Default Menu
 # NOTE: If this default menu is updated to include new routes,
 # there is code in 'sidebar_menu.py' file that also needs to be updated.
-MENU = [
+MENU: list[MenuNode] = [
     {
         "text": "Home",
         "nodes": [
@@ -119,7 +154,7 @@ def access_sample_available(route: str) -> bool:
 
 # Used only on the demo-css pages.
 # The demo views add the default menu's Profile and Samples sections when their routes are registered.
-CSS_MENU = [
+CSS_MENU: list[MenuNode] = [
     {
         "text": "Home",
         "nodes": [
@@ -233,8 +268,8 @@ def get_default_menu() -> list[MenuNode]:
     Decorators and Mixins sections, with the sample pages for the current policy."""
     menu = _with_home_route(MENU)
     for kind, section_text in (("decorator", "Decorators"), ("mixin", "Mixins")):
-        nodes = [
-            {key: page[key] for key in ("route", "text", "icon")}
+        nodes: list[MenuNode] = [
+            {"route": page["route"], "text": page["text"], "icon": page["icon"]}
             for page in ACCESS_SAMPLE_PAGES
             if page["kind"] == kind and access_sample_available(page["route"])
         ]

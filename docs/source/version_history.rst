@@ -19,6 +19,12 @@ Unreleased
   data that ``AuthMiddleware`` works out for a request, and that its methods
   take.
 
+* ``menu.MenuNode`` lists the menu keys and the type of each value, so a
+  type checker can check a menu annotated with ``list[MenuNode]``. A menu
+  without type hints isn't checked, and nothing changes at run time. A
+  project with keys of its own can extend ``MenuNode`` with them. See
+  :ref:`menu/advanced:type checking the menu`.
+
 * **Changed: three AuthMiddleware methods no longer take a request.**
   ``check_configuration_errors(view_data)``,
   ``strict_view_without_decorator(view_data)``, and

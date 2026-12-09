@@ -19,7 +19,7 @@ Every setting is documented in docs/source/configuration/ (tested in core/settin
 # System Imports.
 import copy
 from collections.abc import Callable
-from typing import Any, Generic, Self, TypeVar, overload
+from typing import TYPE_CHECKING, Any, Generic, Self, TypeVar, overload
 
 # Third-Party Imports.
 from django.conf import settings
@@ -30,6 +30,10 @@ from django.utils.safestring import mark_safe
 
 # Internal Imports.
 from adminlte2_pdq import generate_color_css as _color_css
+
+# menu imports app_settings, so MenuNode is imported for type checkers only.
+if TYPE_CHECKING:
+    from adminlte2_pdq.menu import MenuNode
 
 
 SETTING_PREFIX = "ADMINLTE2_"
@@ -242,7 +246,7 @@ class AppSettings:
 
     # Menu (see docs/source/configuration/menu.rst). MENU None: the package's default menu, when its routes are
     # registered (see the sidebar_menu template tags).
-    MENU: Setting[list[dict[str, Any]] | None] = Setting(None)
+    MENU: "Setting[list[MenuNode] | None]" = Setting(None)
     INCLUDE_MAIN_NAV_ON_ADMIN_PAGES = Setting(False)
     INCLUDE_ADMIN_NAV_ON_MAIN_PAGES = Setting(False)
     USE_MENU_GROUP_SEPARATOR = Setting(True)

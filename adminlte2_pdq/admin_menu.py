@@ -27,7 +27,7 @@ class _AdminMenu:
     def create_menu(self, context: Context) -> list[MenuNode]:
         """Create menu"""
 
-        app_list = []
+        app_list: list[MenuNode] = []
         all_admin_perms = []
 
         request = context["request"]
@@ -35,7 +35,7 @@ class _AdminMenu:
             context["available_apps"] = site.get_app_list(request)
 
         for app in context["available_apps"]:
-            model_nodes = []
+            model_nodes: list[MenuNode] = []
             for model in app["models"]:
                 if context["user"].is_staff or context["user"].is_superuser:
                     # Initialize to none. If the user has a valid url endpoint they
@@ -70,7 +70,7 @@ class _AdminMenu:
                         # default behavior. At least for now, this should mimic default Django Admin behavior.
                         # If any further magic permission handling is added to the package in the future,
                         # This should be updated accordingly or else node logic will break.
-                        model_node = {
+                        model_node: MenuNode = {
                             "url": url,
                             "text": model_name,
                             "icon": model_icon,
@@ -90,7 +90,7 @@ class _AdminMenu:
                 app_url = app.get("app_url", "#")
                 active = request.path.startswith(app_url)
 
-                tree = {
+                tree: MenuNode = {
                     "url": app_url,
                     "text": app_name,
                     "icon": app_icon,
@@ -100,7 +100,7 @@ class _AdminMenu:
 
                 app_list.append(tree)
 
-        admin_index = [
+        admin_index: list[MenuNode] = [
             {
                 "route": "admin:index",
                 "text": "Admin Home",
@@ -121,7 +121,7 @@ class _AdminMenu:
             full_list = app_list
 
         if put_entire_admin_in_tree and context["available_apps"]:
-            root_nodes = [
+            root_nodes: list[MenuNode] = [
                 {
                     "text": "Admin",
                     "icon": self.admin_icon,
@@ -131,7 +131,7 @@ class _AdminMenu:
         else:
             root_nodes = full_list
 
-        menu = [
+        menu: list[MenuNode] = [
             {
                 "text": self.admin_header_text,
                 "nodes": root_nodes,

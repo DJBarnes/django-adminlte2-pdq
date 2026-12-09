@@ -5,7 +5,7 @@ Template tags and logic for rendering sidebar menu
 """
 
 # System Imports.
-from collections.abc import Callable, Collection, Iterable
+from collections.abc import Callable, Collection, Iterable, Sequence
 from typing import Any, Protocol
 
 # Third-Party Imports.
@@ -201,7 +201,7 @@ def render_tree(context: Context, node: MenuNode) -> dict[str, Any]:
 
 
 @register.inclusion_tag("adminlte2/partials/_main_sidebar/_menu_nodes.html", takes_context=True)
-def render_nodes(context: Context, nodes: list[MenuNode]) -> dict[str, Any]:
+def render_nodes(context: Context, nodes: Sequence[MenuNode]) -> dict[str, Any]:
     """Render out a list of nodes.
 
     A node is an individual clickable item within the menu.
@@ -219,13 +219,7 @@ def render_link(context: Context, node: MenuNode) -> dict[str, Any]:
 
     A menu link is the clickable link within a given node.
     """
-    default: dict[str, Any] = {
-        "class": "",
-        "attributes": {},
-    }
-
-    default.update(node)
-    node = default
+    node = {"class": "", "attributes": {}, **node}
 
     ensure_node_has_url_property(node)
 
@@ -646,7 +640,7 @@ def check_for_all_permissions(user: MenuUser, permissions: Collection[str]) -> b
     return allowed
 
 
-def check_for_one_permission_in_node_list(user: MenuUser, nodes: list[MenuNode] | None) -> bool:
+def check_for_one_permission_in_node_list(user: MenuUser, nodes: Sequence[MenuNode] | None) -> bool:
     """Check user has one permission in the entire node list"""
 
     # Superusers get all permissions, and thus get full access.
@@ -687,7 +681,8 @@ def check_for_one_permission_in_node_list(user: MenuUser, nodes: list[MenuNode] 
 
 def _get_tree_root_node(tree: MenuNode) -> MenuNode:
     """Get the tree's root as a link node: the tree's keys without its nodes, and a "#" route if it has none."""
-    root = {key: value for key, value in tree.items() if key != "nodes"}
+    root = tree.copy()
+    root.pop("nodes", None)
     root.setdefault("route", "#")
     return root
 
@@ -765,7 +760,7 @@ def is_anchor_url(url: str | None) -> bool:
     return bool(url) and url.startswith("#") and url != "#"
 
 
-def set_anchor_link_access_urls(tree: MenuNode, nodes: list[MenuNode] | None) -> None:
+def set_anchor_link_access_urls(tree: MenuNode, nodes: Sequence[MenuNode] | None) -> None:
     """Check the tree's anchor links against the page that the tree links to.
 
     An anchor link (a "#" route with a url such as "#section-a") points inside a page, but has no view of its own to
@@ -875,7 +870,7 @@ def ensure_node_has_url_property(node: MenuNode, required: bool = True) -> None:
         node["url"] = url
 
 
-def check_for_node_that_matches_request_path(request: HttpRequest, nodes: list[MenuNode] | None) -> bool:
+def check_for_node_that_matches_request_path(request: HttpRequest, nodes: Sequence[MenuNode] | None) -> bool:
     """Check for a node that is active for the request path, at any depth. Used for loading a page with expanded trees.
 
     A node matches the same way it is highlighted (see _determine_node_active_status), so a tree starts expanded only

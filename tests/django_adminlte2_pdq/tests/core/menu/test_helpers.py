@@ -17,6 +17,7 @@ from django.utils.decorators import method_decorator
 from django.views.generic import View
 
 # Internal Imports.
+from adminlte2_pdq.menu import MenuNode
 from adminlte2_pdq.templatetags import sidebar_menu
 from tests.django_adminlte2_pdq.tests.core.menu.base_test_case import SidebarMenuBaseTestCase
 
@@ -314,7 +315,7 @@ class SidebarMenuHelpersTestCase(SidebarMenuBaseTestCase):
         """The permission settings come from the node, or else from the view it links to."""
         for name, (settings, differences) in PERMISSIONS_FROM_NODE.items():
             with self.subTest(node=name):
-                node = {"text": "Sample", "icon": "fa fa-file", **settings}
+                node: MenuNode = {"text": "Sample", "icon": "fa fa-file", **settings}
 
                 result = sidebar_menu.get_permissions_from_node(node)
 
@@ -336,7 +337,7 @@ class SidebarMenuHelpersTestCase(SidebarMenuBaseTestCase):
         """A node with conflicting settings raises ImproperlyConfigured."""
         for name, settings in CONFLICTING_SETTINGS.items():
             with self.subTest(settings=name):
-                node = {"route": "foobar", "text": "Sample1", "icon": "fa fa-group", **settings}
+                node: MenuNode = {"route": "foobar", "text": "Sample1", "icon": "fa fa-group", **settings}
 
                 with self.assertRaises(ImproperlyConfigured):
                     sidebar_menu.get_permissions_from_node(node)
@@ -345,7 +346,7 @@ class SidebarMenuHelpersTestCase(SidebarMenuBaseTestCase):
         """A node that links to a view with conflicting settings raises ImproperlyConfigured."""
         for name, settings in CONFLICTING_SETTINGS.items():
             with self.subTest(settings=name):
-                node = {"route": HOME, "text": "Sample1", "icon": "fa fa-group"}
+                node: MenuNode = {"route": HOME, "text": "Sample1", "icon": "fa fa-group"}
                 view_data = {
                     "allow_anonymous_access": settings.get("allow_anonymous_access", False),
                     "login_required": settings.get("login_required", False),
@@ -378,7 +379,7 @@ class SidebarMenuHelpersTestCase(SidebarMenuBaseTestCase):
         }
         for name, (settings, expected_url) in urls.items():
             with self.subTest(node=name):
-                node = {"text": "Sample2", "icon": "fa fa-building", **settings}
+                node: MenuNode = {"text": "Sample2", "icon": "fa fa-building", **settings}
 
                 sidebar_menu.ensure_node_has_url_property(node)
 
@@ -483,9 +484,9 @@ class SidebarMenuHelpersTestCase(SidebarMenuBaseTestCase):
 
     def test__check_for_node_that_matches_request_path__same_rule_as_active(self):
         """A node matches the same way it is highlighted, so a link to "/" doesn't match every page."""
-        home = {"url": "/", "text": "Home", "icon": "fa fa-home"}
-        exact_sample2 = {**sample2_node(), "active_requires_exact_url_match": True}
-        linked_tree = {
+        home: MenuNode = {"url": "/", "text": "Home", "icon": "fa fa-home"}
+        exact_sample2: MenuNode = {**sample2_node(), "active_requires_exact_url_match": True}
+        linked_tree: MenuNode = {
             "route": "adminlte2_pdq:sample_decorator_permission_required_one",
             "text": "Tree",
             "icon": "fa fa-leaf",
@@ -508,7 +509,7 @@ class SidebarMenuHelpersTestCase(SidebarMenuBaseTestCase):
         """A node is active when the request path starts with its url, or matches it exactly if required."""
         for name, (path, exact_required, expected) in ACTIVE_STATUS.items():
             with self.subTest(path=name):
-                node = {"url": "/home/", "text": "Sample1", "icon": "fa fa-group"}
+                node: MenuNode = {"url": "/home/", "text": "Sample1", "icon": "fa fa-group"}
                 if exact_required:
                     node["active_requires_exact_url_match"] = True
                 request = HttpRequest()

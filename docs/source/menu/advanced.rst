@@ -30,6 +30,7 @@ only some of those parts. The advanced topics include:
 * :ref:`menu/advanced:moving the menu outside settings`
 * :ref:`menu/advanced:making part of the menu dynamic`
 * :ref:`menu/advanced:making the entire menu dynamic`
+* :ref:`menu/advanced:type checking the menu`
 
 
 Moving The Menu Outside Settings
@@ -157,3 +158,75 @@ template on every single request.
 More information about how to make a context processor can be found in the
 `Django docs <https://docs.djangoproject.com/en/dev/ref/templates/api/#writing-your-own-context-processors>`_
 .
+
+
+Type Checking the Menu
+======================
+
+``adminlte2_pdq.menu.MenuNode`` describes a menu section, separator, tree, or
+node: the keys on the :doc:`building_blocks` page and the type of each value.
+It's a ``TypedDict``, used by type checkers such as mypy, Pyright, and ty. At
+run time a menu is a plain list of dicts, with or without it.
+
+A menu without type hints isn't checked. To have a type checker check your
+menu's keys and values, annotate it with ``list[MenuNode]``:
+
+.. code:: python
+
+    from adminlte2_pdq.menu import MenuNode
+
+    ADMINLTE2_MENU: list[MenuNode] = [
+        {
+            'text': 'Home',
+            'nodes': [
+                {
+                    'route': 'home',
+                    'text': 'Home',
+                    'icn': 'fa fa-dashboard',  # Type checker error: unknown key "icn".
+                },
+            ],
+        },
+    ]
+
+A type checker reads a dict in a variable without a type hint as a plain dict,
+which it doesn't accept as a ``MenuNode``. When you build a node in its own
+variable, annotate that variable too:
+
+.. code:: python
+
+    home: MenuNode = {'route': 'home', 'text': 'Home', 'icon': 'fa fa-dashboard'}
+
+    ADMINLTE2_MENU: list[MenuNode] = [{'text': 'Home', 'nodes': [home]}]
+
+
+Your Own Keys
+-------------
+
+A type checker reports any key that ``MenuNode`` doesn't have. If your menu
+has keys of its own, for example for your own sidebar templates, extend
+``MenuNode`` with them and annotate the menu with your type:
+
+.. code:: python
+
+    from adminlte2_pdq.menu import MenuNode
+
+
+    class MyMenuNode(MenuNode, total=False):
+        badge: str
+
+
+    ADMINLTE2_MENU: list[MyMenuNode] = [
+        {'text': 'Home', 'nodes': [{'route': 'home', 'text': 'Home'}]},
+    ]
+
+The package's functions accept your type wherever they take a ``MenuNode``.
+
+The ``nodes`` key holds ``MenuNode`` dicts, so a node with your own keys
+written directly inside ``nodes`` is checked as a ``MenuNode``, and your keys
+are reported. Annotate those nodes with your type in their own variables:
+
+.. code:: python
+
+    inbox: MyMenuNode = {'route': 'inbox', 'text': 'Inbox', 'badge': 'new'}
+
+    ADMINLTE2_MENU: list[MyMenuNode] = [{'text': 'Mail', 'nodes': [inbox]}]
