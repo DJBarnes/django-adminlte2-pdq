@@ -272,7 +272,7 @@ def view_access(middleware: "AuthMiddleware", url: ViewURL) -> ViewAccess:
         return ViewAccess(url, UNAVAILABLE, ["access sample page for another policy"], permissions)
 
     try:
-        middleware.check_configuration_errors(None, view_data)
+        middleware.check_configuration_errors(view_data)
     except ImproperlyConfigured as error:
         # The first sentence of the error says what conflicts.
         problem = str(error).replace("AdminLtePdq Error: ", "").split(". ")[0]
@@ -295,7 +295,7 @@ def view_access(middleware: "AuthMiddleware", url: ViewURL) -> ViewAccess:
     )
     permission_decorator = view_data["decorator_name"] in ("permission_required", "permission_required_one")
     requires_permissions = (app_settings.strict_policy or permission_decorator) and not (
-        middleware.view_is_permission_exempt(None, view_data)
+        middleware.view_is_permission_exempt(view_data)
     )
 
     if requires_permissions:

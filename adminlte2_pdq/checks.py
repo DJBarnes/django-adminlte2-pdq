@@ -52,9 +52,9 @@ def check_views_define_permissions(app_configs: Sequence[AppConfig] | None, **kw
     for url in view_urls():
         path, match = url.path, url.match
         view_data = middleware.parse_view_data(path, match, update_view=False)
-        # There is no request at startup. The base AuthMiddleware's permission_required_hook() doesn't use it,
-        # and the check only runs with the base AuthMiddleware, not with a project's subclass.
-        no_user_can_access = middleware.strict_view_without_decorator(None, view_data)
+        # The check only runs with the base AuthMiddleware, not with a project's subclass, whose
+        # permission_required_hook() can open views for some requests. There is no request at startup.
+        no_user_can_access = middleware.strict_view_without_decorator(view_data)
         no_user_can_access = no_user_can_access or middleware.permission_view_without_permissions(view_data)
         if no_user_can_access:
             warnings.append(

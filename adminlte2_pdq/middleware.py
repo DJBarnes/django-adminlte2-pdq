@@ -173,7 +173,7 @@ class AuthMiddleware:
 
         # Raise errors on conflicting decorator/mixin states.
         # This runs before the login check, so that a misconfigured view fails for every visitor, logged in or not.
-        self.check_configuration_errors(request, view_data)
+        self.check_configuration_errors(view_data)
 
         # Tell the allow_without_permissions decorator and mixin whether the view is login whitelisted.
         # They require login themselves, unless the view is in a login whitelist.
@@ -242,7 +242,7 @@ class AuthMiddleware:
         # User passed all tests or wants to handle 403s manually: go on to the view.
         return None, view_data
 
-    def check_configuration_errors(self, request: HttpRequest | None, view_data: dict[str, Any]) -> None:
+    def check_configuration_errors(self, view_data: dict[str, Any]) -> None:
         """Check for decorator/mixin states that conflict with the policy or the whitelists, and raise
         ImproperlyConfigured upon finding any.
 
@@ -406,7 +406,8 @@ class AuthMiddleware:
         # In production, log the problem for the developers. The request continues, so the user gets the same
         # response as for any other page they can't access: the 403 handling, since no user has the view's
         # (undefined) permissions.
-        if self.strict_view_without_decorator(request, view_data):
+        # A project's permission_required_hook() can open the view for this request.
+        if self.strict_view_without_decorator(view_data) and not self.permission_required_hook(request):
             # Strict mode, and the view has no decorator or mixin. Function and class views are treated the same.
             self.warn(request, self.strict_view_without_decorator_message(view_data), production_log=True)
         elif self.permission_view_without_permissions(view_data):
@@ -459,11 +460,11 @@ class AuthMiddleware:
             return view_data["decorator_name"]
         return view_data["decorator_name"].replace("_", " ").title().replace(" ", "")
 
-    def strict_view_without_decorator(self, request: HttpRequest | None, view_data: dict[str, Any]) -> bool:
+    def strict_view_without_decorator(self, view_data: dict[str, Any]) -> bool:
         """Determines if, in strict mode, the view has no decorator or mixin, and isn't exempt from permissions.
 
-        No user can pass the permission check for such a view, function or class based. Also used by the
-        adminlte2_pdq.W001 system check, with no request.
+        No user can pass the permission check for such a view, function or class based, unless a project's
+        permission_required_hook() lets the request through. Also used by the adminlte2_pdq.W001 system check.
         """
         return (
             # In strict mode
@@ -476,7 +477,7 @@ class AuthMiddleware:
             # and not login required
             and not view_data["login_required"]
             # and the view is not exempt from requiring permissions
-            and not self.view_is_permission_exempt(request, view_data)
+            and not self.view_is_permission_exempt(view_data)
         )
 
     @staticmethod
@@ -748,7 +749,7 @@ class AuthMiddleware:
             return True
 
         # User does not pass perms check. Still allow request for the following:
-        return self.view_is_permission_exempt(request, view_data)
+        return self.view_is_permission_exempt(view_data) or self.permission_required_hook(request)
 
     def user_passes_perms(self, request: HttpRequest, view_data: dict[str, Any]) -> bool:
         """Checks to verify User has required permissions, for views that require it."""
@@ -784,8 +785,11 @@ class AuthMiddleware:
         # Return true if passes both checks.
         return at_least_one_set and passed_one_of_perms_check and passed_full_perms_check
 
-    def view_is_permission_exempt(self, request: HttpRequest | None, view_data: dict[str, Any]) -> bool:
-        """Return whether the view is exempt from requiring permissions in strict mode."""
+    def view_is_permission_exempt(self, view_data: dict[str, Any]) -> bool:
+        """Return whether the view is exempt from requiring permissions in strict mode.
+
+        Leaves out permission_required_hook(), which needs a request. verify_permissions() calls it too.
+        """
         return (
             # View has allow_anonymous decorator.
             view_data["allow_anonymous_access"] is True
@@ -795,9 +799,6 @@ class AuthMiddleware:
             or self.is_permission_whitelisted(view_data)
             # If is the equivalent of the "Django Admin" app.
             or view_data["app_name"] == "admin"
-            # If passes requirements for custom login hook (defined on a per-project basis). The system check and the
-            # showviews command have no request, and leave the hook out.
-            or (request is not None and self.permission_required_hook(request))
             # If url is for a special route that does not need processing
             or self.is_special_route(view_data)
             # If url is for redirecting.

@@ -17,10 +17,16 @@ Unreleased
   ``templatetags.sidebar_menu.MenuUser`` is the type of the user that the
   sidebar checks a node for.
 
-* ``AuthMiddleware.view_is_permission_exempt()`` calls
-  ``permission_required_hook()`` only when it gets a request. The
-  ``adminlte2_pdq.W001`` system check and the ``showviews`` command call it
-  without one.
+* **Changed: three AuthMiddleware methods no longer take a request.**
+  ``check_configuration_errors(view_data)``,
+  ``strict_view_without_decorator(view_data)``, and
+  ``view_is_permission_exempt(view_data)`` were also called without one, by
+  the ``adminlte2_pdq.W001`` system check and the ``showviews`` command.
+  ``view_is_permission_exempt()`` no longer calls
+  ``permission_required_hook(request)``: ``verify_permissions()`` and the
+  strict policy warning call it themselves, so the hook works as before. A
+  subclass that overrides or calls one of these methods needs to drop the
+  request argument.
 
 * ``Color.bootstrap_values()`` in ``adminlte2_pdq.generate_color_css`` raises
   ``ValueError`` for a color with only some of a group of Bootstrap's values:
