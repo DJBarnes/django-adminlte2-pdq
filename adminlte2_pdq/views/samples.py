@@ -6,7 +6,11 @@ policies, so ACCESS_SAMPLE_PAGES in adminlte2_pdq/menu.py lists the policies of 
 page only under its policies, and the middleware handles it as a page that doesn't exist under the others.
 """
 
+# System Imports.
+from typing import Any
+
 # Third-Party Imports.
+from django.http import HttpRequest, HttpResponse
 from django.shortcuts import render
 from django.views.generic import TemplateView
 
@@ -45,7 +49,7 @@ TITLES = {
 }
 
 
-def _render(request, name, view_kind):
+def _render(request: HttpRequest, name: str, view_kind: str) -> HttpResponse:
     """Render the sample page of a behavior, showing the function view's or the class view's code."""
     context = {"view_kind": view_kind, "sample_title": TITLES[name]}
     return render(request, f"adminlte2/samples/{name}.html", context)
@@ -56,10 +60,10 @@ class _SampleView(TemplateView):
 
     sample_name = ""
 
-    def get_template_names(self):
+    def get_template_names(self) -> list[str]:
         return [f"adminlte2/samples/{self.sample_name}.html"]
 
-    def get_context_data(self, **kwargs):
+    def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
         context = super().get_context_data(**kwargs)
         return {**context, "view_kind": "class", "sample_title": TITLES[self.sample_name]}
 
@@ -68,38 +72,38 @@ class _SampleView(TemplateView):
 
 
 @login_required
-def sample_decorator_login_required(request):
+def sample_decorator_login_required(request: HttpRequest) -> HttpResponse:
     """The login_required decorator, for the loose policy."""
     return _render(request, "login_required", "function")
 
 
 @allow_anonymous_access
-def sample_decorator_allow_anonymous_access(request):
+def sample_decorator_allow_anonymous_access(request: HttpRequest) -> HttpResponse:
     """The allow_anonymous_access decorator, for the login required and strict policies."""
     return _render(request, "allow_anonymous_access", "function")
 
 
 @allow_without_permissions
-def sample_decorator_allow_without_permissions(request):
+def sample_decorator_allow_without_permissions(request: HttpRequest) -> HttpResponse:
     """The allow_without_permissions decorator, for the strict policy."""
     return _render(request, "allow_without_permissions", "function")
 
 
 @permission_required(ALL_PERMISSIONS)
-def sample_decorator_permission_required(request):
+def sample_decorator_permission_required(request: HttpRequest) -> HttpResponse:
     """The permission_required decorator, for every policy."""
     return _render(request, "permission_required", "function")
 
 
 @permission_required_one(ONE_OF_PERMISSIONS)
-def sample_decorator_permission_required_one(request):
+def sample_decorator_permission_required_one(request: HttpRequest) -> HttpResponse:
     """The permission_required_one decorator, for every policy."""
     return _render(request, "permission_required_one", "function")
 
 
 @permission_required_one(BOTH_ONE_OF_PERMISSIONS)
 @permission_required(BOTH_ALL_PERMISSIONS)
-def sample_decorator_both_permission_checks(request):
+def sample_decorator_both_permission_checks(request: HttpRequest) -> HttpResponse:
     """The permission_required_one and permission_required decorators together, for every policy."""
     return _render(request, "both_permission_checks", "function")
 

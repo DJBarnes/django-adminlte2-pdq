@@ -1,5 +1,8 @@
 """Django AdminLTE2 Sample Forms"""
 
+# System Imports.
+from typing import Any
+
 # Third-Party Imports.
 from django import forms
 
@@ -47,7 +50,7 @@ class SampleForm(forms.Form):
     sample_url = forms.URLField(assume_scheme="https")
     sample_uuid = forms.UUIDField()
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)
         self["sample_range_datalist"].range_min_max = {"min": 5, "max": 9}
         self["sample_range_datalist"].datalist = {"name": "my_range_datalist", "data": [5, 7, 9]}
@@ -63,7 +66,7 @@ class SampleFormsetForm(forms.Form):
     sample_file = forms.FileField()
     sample_multi_choice_checkbox = forms.MultipleChoiceField(choices=CHOICES, widget=forms.CheckboxSelectMultiple())
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)
         self["sample_phone"].phone_info = {"pattern": r"\([0-9]{3}\) [0-9]{3}-[0-9]{4}", "inputmask": "(999) 999-9999"}
 

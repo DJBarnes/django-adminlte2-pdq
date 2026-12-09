@@ -4,6 +4,7 @@
 import logging
 
 # Third-Party Imports.
+from django.http import HttpRequest, HttpResponse
 from django.shortcuts import render
 
 # Internal Imports.
@@ -14,12 +15,12 @@ from adminlte2_pdq.forms import SampleForm, SampleFormset
 logger = logging.getLogger(__name__)
 
 
-def home(request):
+def home(request: HttpRequest) -> HttpResponse:
     """Show default home page"""
     return render(request, "adminlte2/home.html", {})
 
 
-def register(request):
+def register(request: HttpRequest) -> HttpResponse:
     """Show default register page"""
     dummy_form = {
         "errors": None,
@@ -34,7 +35,7 @@ def register(request):
     )
 
 
-def sample_form(request):
+def sample_form(request: HttpRequest) -> HttpResponse:
     """Show sample form page"""
     form = SampleForm()
     form["sample_phone"].phone_info = {
@@ -60,11 +61,11 @@ def sample_form(request):
     )
 
 
-def sample1(request):
+def sample1(request: HttpRequest) -> HttpResponse:
     """Show default sample1 page"""
     return render(request, "adminlte2/sample1.html", {})
 
 
-def sample2(request):
+def sample2(request: HttpRequest) -> HttpResponse:
     """Show default sample2 page"""
     return render(request, "adminlte2/sample2.html", {})

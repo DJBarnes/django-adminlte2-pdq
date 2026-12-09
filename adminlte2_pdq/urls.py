@@ -12,7 +12,7 @@ from . import views
 from .app_settings import app_settings
 
 
-def _home_url():
+def _home_url() -> str:
     """The home page's URL, from the current ADMINLTE2_HOME_ROUTE."""
     return reverse(app_settings.HOME_ROUTE)
 
