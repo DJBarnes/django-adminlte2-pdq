@@ -136,11 +136,12 @@ def _whitelist_reasons(
 def _reasons(
     middleware: "AuthMiddleware",
     view_data: dict[str, Any],
-    checks_login_itself: bool | str,
+    admin_staff_login: bool,
+    django_login_check: bool,
     all_whitelists: bool = False,
 ) -> list[str]:
-    """Why the view gets its access: its decorator or mixin, the policy, the whitelists, and the routes that
-    AuthMiddleware lets through without checks.
+    """Why the view gets its access: its decorator or mixin, the admin's staff login or Django's own login check, the
+    policy, the whitelists, and the routes that AuthMiddleware lets through without checks.
 
     A whitelist is only listed where it changes the access: the login whitelist when the policy or the view requires
     login, and the strict whitelist under the strict policy. With all_whitelists, every whitelist the view is in is
@@ -157,9 +158,9 @@ def _reasons(
     elif decorator_name:
         name = middleware.decorator_display_name(view_data)
         reasons.append(f"{name} decorator" if view_data["view_perm_type"] == "decorator" else f"{name}Mixin")
-    elif checks_login_itself == "admin":
+    elif admin_staff_login:
         reasons.append("Django admin staff login")
-    elif checks_login_itself:
+    elif django_login_check:
         reasons.append("Django's own access check")
 
     if not decorator_name:
@@ -257,12 +258,12 @@ def view_access(middleware: "AuthMiddleware", url: ViewURL) -> ViewAccess:
     # Django's own login_required, permission_required, and access mixins, and the admin's staff login, send
     # logged-out users to the login page whatever the policy says. The package's own decorators and mixins are read
     # from the view data instead.
-    checks_login_itself = False
-    if not view_data["decorator_name"]:
-        if _admin_checks_staff_login(url.match.func):
-            checks_login_itself = "admin"
-        else:
-            checks_login_itself = view_checks_login_itself(url.match.func, view_data["view_class"])
+    admin_staff_login = not view_data["decorator_name"] and _admin_checks_staff_login(url.match.func)
+    django_login_check = (
+        not view_data["decorator_name"]
+        and not admin_staff_login
+        and view_checks_login_itself(url.match.func, view_data["view_class"])
+    )
     permissions = _permissions_text(view_data)
 
     # An access sample page is only available under the policies its decorator works for. Under the others, the
@@ -275,10 +276,10 @@ def view_access(middleware: "AuthMiddleware", url: ViewURL) -> ViewAccess:
     except ImproperlyConfigured as error:
         # The first sentence of the error says what conflicts.
         problem = str(error).replace("AdminLtePdq Error: ", "").split(". ")[0]
-        reasons = _reasons(middleware, view_data, checks_login_itself, all_whitelists=True)
+        reasons = _reasons(middleware, view_data, admin_staff_login, django_login_check, all_whitelists=True)
         return ViewAccess(url, ERRORS, [*reasons, problem], permissions)
 
-    reasons = _reasons(middleware, view_data, checks_login_itself)
+    reasons = _reasons(middleware, view_data, admin_staff_login, django_login_check)
 
     # The same login and permission rules as AuthMiddleware, for an anonymous user and for a logged-in user without
     # permissions. There is no request, and the base AuthMiddleware's hooks don't use one.
@@ -287,8 +288,10 @@ def view_access(middleware: "AuthMiddleware", url: ViewURL) -> ViewAccess:
         or middleware.is_login_whitelisted(view_data)
         or middleware.is_special_route(view_data)
     )
-    requires_login = checks_login_itself or (
-        (app_settings.login_required or view_data["login_required"]) and not anonymous_passes
+    requires_login = (
+        admin_staff_login
+        or django_login_check
+        or ((app_settings.login_required or view_data["login_required"]) and not anonymous_passes)
     )
     permission_decorator = view_data["decorator_name"] in ("permission_required", "permission_required_one")
     requires_permissions = (app_settings.strict_policy or permission_decorator) and not (
