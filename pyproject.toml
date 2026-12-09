@@ -40,6 +40,7 @@ classifiers = [
     "Programming Language :: Python :: 3.15",
     "Topic :: Internet :: WWW/HTTP",
     "Topic :: Internet :: WWW/HTTP :: Dynamic Content",
+    "Typing :: Typed",
 ]
 keywords = [
     "adminlte2",
