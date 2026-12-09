@@ -92,15 +92,9 @@ def dark_tint(value: str, hover: bool = False) -> str:
     def color(tint_lightness: float) -> str:
         return color_css.rgb_to_hex(colorsys.hls_to_rgb(hue, tint_lightness, saturation))
 
-    while _contrast(color(base_lightness + 0.05), DARK_TEXT_SOFT) < TINT_MIN_CONTRAST:
+    while color_css.contrast_ratio(color(base_lightness + 0.05), DARK_TEXT_SOFT) < TINT_MIN_CONTRAST:
         base_lightness -= 0.005
     return color(base_lightness + 0.05 if hover else base_lightness)
-
-
-def _contrast(first: str, second: str) -> float:
-    """WCAG contrast ratio of two colors."""
-    lighter, darker = sorted((color_css.relative_luminance(first), color_css.relative_luminance(second)), reverse=True)
-    return (lighter + 0.05) / (darker + 0.05)
 
 
 def render_skins() -> str:

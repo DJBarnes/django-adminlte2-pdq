@@ -90,8 +90,12 @@ class DarkCssTestCase(SimpleTestCase):
             base = color_css.COLORS_BY_NAME[color_css.ALIASES.get(name, name)].base
             tint, hover = dark_css.dark_tint(base), dark_css.dark_tint(base, hover=True)
             with self.subTest(name=name):
-                self.assertGreaterEqual(dark_css._contrast(tint, dark_css.DARK_TEXT_SOFT), dark_css.TINT_MIN_CONTRAST)
-                self.assertGreaterEqual(dark_css._contrast(hover, dark_css.DARK_TEXT_SOFT), dark_css.TINT_MIN_CONTRAST)
+                self.assertGreaterEqual(
+                    color_css.contrast_ratio(tint, dark_css.DARK_TEXT_SOFT), dark_css.TINT_MIN_CONTRAST
+                )
+                self.assertGreaterEqual(
+                    color_css.contrast_ratio(hover, dark_css.DARK_TEXT_SOFT), dark_css.TINT_MIN_CONTRAST
+                )
                 self.assertNotEqual(tint, hover)
 
     def test__dark_tints_of_colors_with_one_hue_stay_apart(self):
