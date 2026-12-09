@@ -6,7 +6,9 @@ Unreleased
 
 * **Changed: the multiply, divide, and modulo filters work like Django's add
   filter.** Numbers and strings of numbers, such as ``"6"``, are used as
-  numbers, so ``"6"|multiply:"3"`` is ``18`` instead of an error. Other values
+  numbers, so ``"6"|multiply:"3"`` is ``18`` instead of an error. When either
+  value is a ``Decimal``, such as a ``DecimalField``'s value, both are used as
+  ``Decimal``, so ``price|multiply:"1.07"`` works. Other values
   are used as they are, as before. A value the filter can't use, a missing
   variable, or division by zero gives an empty string instead of raising, so
   the page still renders. See :doc:`templates/template_filters`.

@@ -445,9 +445,11 @@ multiply
 
 Return result of multiplying two values. Works like Django's ``add`` filter:
 numbers and strings of numbers, such as ``"6"`` or ``"1.5"``, are multiplied
-as numbers. Other values are multiplied with python's ``*`` operator, such as
-a string repeated a number of times. When that fails too, the result is an
-empty string, so the page still renders.
+as numbers. When either value is a ``Decimal``, such as a ``DecimalField``'s
+value, both are used as ``Decimal``, so ``price|multiply:"1.07"`` is exact.
+Other values are multiplied with python's ``*`` operator, such as a string
+repeated a number of times. When that fails too, the result is an empty
+string, so the page still renders.
 
 :param a: First value in multiplication operation.
 :param b: Second value in multiplication operation.
@@ -465,8 +467,9 @@ divide
 
 Return result of dividing the first value by the second. Works like Django's
 ``add`` filter: numbers and strings of numbers are divided as numbers, with
-python's ``/`` operator. For other values, and for dividing by zero, the
-result is an empty string, so the page still renders.
+python's ``/`` operator. A ``Decimal`` value makes both values ``Decimal``, as
+for multiply. For other values, and for dividing by zero, the result is an
+empty string, so the page still renders.
 
 :param a: Dividend in the division operation.
 :param b: Divisor in the division operation.
@@ -484,9 +487,10 @@ modulo
 
 Return remainder after dividing the first value by the second. Works like
 Django's ``add`` filter: numbers and strings of numbers use python's ``%``
-operator as numbers. Other values use it as they are, such as a string with a
-``%s`` placeholder. When that fails too, and for a second value of zero, the
-result is an empty string, so the page still renders.
+operator as numbers, as ``Decimal`` when either value is one. Other values use
+it as they are, such as a string with a ``%s`` placeholder. When that fails
+too, and for a second value of zero, the result is an empty string, so the
+page still renders.
 
 :param a: Dividend in the modulo operation.
 :param b: Divisor in the modulo operation.

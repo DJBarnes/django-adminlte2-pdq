@@ -494,6 +494,23 @@ def _as_number(value: object) -> int | float | Decimal:
     raise TypeError(f"{value!r} is not a number.")
 
 
+def _as_numbers(a: object, b: object) -> tuple[int | float | Decimal, int | float | Decimal]:
+    """Both values as numbers (see _as_number). When either one is a Decimal, such as a DecimalField's value, both are,
+    because Python doesn't mix a Decimal with a float: a string becomes the Decimal it spells, and a float the Decimal
+    of its text, so 1.07 is Decimal("1.07").
+    """
+    first, second = _as_number(a), _as_number(b)
+    if not isinstance(first, Decimal) and not isinstance(second, Decimal):
+        return first, second
+
+    def as_decimal(value: object, number: int | float | Decimal) -> Decimal:
+        if isinstance(number, Decimal):
+            return number
+        return Decimal(value if isinstance(value, str) else str(number))
+
+    return as_decimal(a, first), as_decimal(b, second)
+
+
 def _arithmetic(operation: Callable[[Any, Any], object], a: object, b: object) -> object:
     """Apply the operation the way Django's add filter does: to the values as numbers, then to the values as they are,
     and an empty string when both fail, such as for a value that isn't a number or a division by zero.
@@ -501,7 +518,7 @@ def _arithmetic(operation: Callable[[Any, Any], object], a: object, b: object) -
     A template can't catch an exception, so a filter that raises makes the whole page fail.
     """
     try:
-        return operation(_as_number(a), _as_number(b))
+        return operation(*_as_numbers(a, b))
     except (ArithmeticError, TypeError, ValueError):
         try:
             return operation(a, b)
