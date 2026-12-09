@@ -5,10 +5,11 @@ Command to generate the CSS for a project's own color, or new values for one of 
 # System Imports.
 import sys
 from pathlib import Path
+from typing import Any
 
 # Third-Party Imports.
 from django.conf import settings
-from django.core.management.base import BaseCommand, CommandError
+from django.core.management.base import BaseCommand, CommandError, CommandParser
 
 # Internal Imports.
 from adminlte2_pdq.generate_color_css import ALIASES, NAMES, make_color, render_color_file
@@ -22,7 +23,7 @@ class Command(BaseCommand):
         "package's CSS."
     )
 
-    def add_arguments(self, parser):
+    def add_arguments(self, parser: CommandParser) -> None:
         """Define arguments to pass into command."""
 
         parser.add_argument("name", help="The color's name, such as brand or light-blue.")
@@ -55,7 +56,7 @@ class Command(BaseCommand):
         )
         parser.add_argument("--force", action="store_true", help="Replace the file without asking if it exists.")
 
-    def handle(self, *args, **options):
+    def handle(self, *args: Any, **options: Any) -> None:
         """Entry point of command logic."""
         name = options["name"]
 
@@ -80,7 +81,7 @@ class Command(BaseCommand):
         self.stdout.write(self.loading_instructions(name, output))
 
     @staticmethod
-    def static_dirs():
+    def static_dirs() -> list[tuple[str, Path]]:
         """Return the STATICFILES_DIRS entries as (prefix, directory) pairs."""
         entries = []
         for entry in getattr(settings, "STATICFILES_DIRS", []):
@@ -88,21 +89,21 @@ class Command(BaseCommand):
             entries.append((prefix, Path(directory)))
         return entries
 
-    def default_output(self, name):
+    def default_output(self, name: str) -> Path:
         """The file to write when --output isn't given."""
         static_dirs = self.static_dirs()
         if static_dirs:
             return static_dirs[0][1] / "css" / "colors" / f"{name}.css"
         return Path(f"{name}.css")
 
-    def confirm(self, prompt):
+    def confirm(self, prompt: str) -> bool:
         """Ask the user to confirm. Without a terminal to ask, stop instead."""
         if not sys.stdin.isatty():
-            raise CommandError(f"{prompt.split(' Replace')[0]} Use --force to replace it.")
+            raise CommandError(f"{prompt.split(' Replace', maxsplit=1)[0]} Use --force to replace it.")
         return input(prompt).strip().lower() in ("y", "yes")
 
     @staticmethod
-    def package_color_notice(name):
+    def package_color_notice(name: str) -> str:
         """Explain what writing values for one of the package's colors changes."""
         lines = [f"{name} is one of the package's colors. This file gives it new values, for every {name} class."]
         if name in ALIASES:
@@ -118,7 +119,7 @@ class Command(BaseCommand):
         lines.append(f"To go back to the package's {name}, delete the file, or stop loading it.")
         return "\n".join(lines)
 
-    def loading_instructions(self, name, output):
+    def loading_instructions(self, name: str, output: Path) -> str:
         """Explain where the file goes and how to load it."""
         static_path = None
         for prefix, directory in self.static_dirs():

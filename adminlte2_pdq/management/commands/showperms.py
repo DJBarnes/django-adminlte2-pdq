@@ -2,8 +2,11 @@
 Command to list all permissions.
 """
 
+# System Imports.
+from typing import Any
+
 # Third-Party Imports.
-from django.core.management.base import BaseCommand
+from django.core.management.base import BaseCommand, CommandParser
 from django.contrib.auth.models import Permission
 from django.db.models import F, Value
 from django.db.models.functions import Concat
@@ -21,7 +24,7 @@ class Command(BaseCommand):
         "view_",
     )
 
-    def add_arguments(self, parser):
+    def add_arguments(self, parser: CommandParser) -> None:
         """Define arguments to pass into command."""
 
         parser.add_argument(
@@ -59,7 +62,7 @@ class Command(BaseCommand):
             ),
         )
 
-    def handle(self, *args, **options):
+    def handle(self, *args: Any, **options: Any) -> None:
         """Entry point of command logic."""
 
         # Structure to hold the maximum length found of each data type, for output formatting.
@@ -155,12 +158,12 @@ class Command(BaseCommand):
 
     def process_header_str(
         self,
-        include_names,
-        include_codenames,
-        include_content_types,
-        include_has_perm_text,
-        max_lengths,
-    ):
+        include_names: bool,
+        include_codenames: bool,
+        include_content_types: bool,
+        include_has_perm_text: bool,
+        max_lengths: dict[str, int],
+    ) -> tuple[str, str, dict[str, int]]:
         """Calculates header string and separator string values for nicer output."""
 
         header_str = ""

@@ -1,8 +1,13 @@
 """System checks for Django AdminLTE2 PDQ. They run with manage.py check, runserver, migrate, and tests."""
 
+# System Imports.
+from collections.abc import Sequence
+from typing import Any
+
 # Third-Party Imports.
+from django.apps import AppConfig
 from django.conf import settings
-from django.core.checks import Warning as CheckWarning, register
+from django.core.checks import CheckMessage, Warning as CheckWarning, register
 
 # Internal Imports.
 from adminlte2_pdq.view_access import view_urls
@@ -29,7 +34,7 @@ REMOVED_SETTINGS = {
 
 
 @register("adminlte2_pdq")
-def check_views_define_permissions(app_configs, **kwargs):  # noqa: ARG001
+def check_views_define_permissions(app_configs: Sequence[AppConfig] | None, **kwargs: Any) -> list[CheckMessage]:  # noqa: ARG001
     """adminlte2_pdq.W001: views that require permissions but define none.
 
     No user can access such a view. The check uses the same rules as AuthMiddleware's warnings
@@ -41,7 +46,7 @@ def check_views_define_permissions(app_configs, **kwargs):  # noqa: ARG001
     from adminlte2_pdq.middleware import AuthMiddleware  # noqa: PLC0415
 
     middleware = AuthMiddleware(lambda request: None)
-    warnings = []
+    warnings: list[CheckMessage] = []
     for url in view_urls():
         path, match = url.path, url.match
         view_data = middleware.parse_view_data(path, match, update_view=False)
@@ -67,7 +72,7 @@ def check_views_define_permissions(app_configs, **kwargs):  # noqa: ARG001
 
 
 @register("adminlte2_pdq")
-def check_removed_settings(app_configs, **kwargs):  # noqa: ARG001
+def check_removed_settings(app_configs: Sequence[AppConfig] | None, **kwargs: Any) -> list[CheckMessage]:  # noqa: ARG001
     """adminlte2_pdq.W002: settings the project sets under a name that 0.5.0 removed.
 
     The package no longer reads them, so the project gets the new setting's value (or its default) instead.

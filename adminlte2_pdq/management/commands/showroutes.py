@@ -2,8 +2,11 @@
 Command to list all URL routes in project.
 """
 
+# System Imports.
+from typing import Any
+
 # Third-Party Imports.
-from django.core.management.base import BaseCommand
+from django.core.management.base import BaseCommand, CommandParser
 
 # Internal Imports.
 from adminlte2_pdq.management.commands._url_table import (
@@ -20,7 +23,7 @@ class Command(BaseCommand):
 
     help = "List out all URL routes and their names"
 
-    def add_arguments(self, parser):
+    def add_arguments(self, parser: CommandParser) -> None:
         """Define arguments to pass into command."""
 
         parser.add_argument(
@@ -28,7 +31,7 @@ class Command(BaseCommand):
         )
         add_column_arguments(parser)
 
-    def handle(self, *args, **options):
+    def handle(self, *args: Any, **options: Any) -> None:
         """Entry point of command logic."""
 
         # The columns to show: (heading, value function of a ViewURL).

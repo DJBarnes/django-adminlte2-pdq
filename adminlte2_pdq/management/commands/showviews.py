@@ -4,9 +4,10 @@ Command to list the project's views by who can open them.
 
 # System Imports.
 from collections.abc import Callable
+from typing import Any
 
 # Third-Party Imports.
-from django.core.management.base import BaseCommand
+from django.core.management.base import BaseCommand, CommandParser
 
 # Internal Imports.
 from adminlte2_pdq.checks import AUTH_MIDDLEWARE
@@ -31,7 +32,7 @@ class Command(BaseCommand):
         "with permissions, no one), and why: the decorator or mixin, the policy, and the whitelists."
     )
 
-    def add_arguments(self, parser):
+    def add_arguments(self, parser: CommandParser) -> None:
         """Define arguments to pass into command."""
 
         parser.add_argument(
@@ -67,7 +68,7 @@ class Command(BaseCommand):
             help="Display the permissions each view requires.",
         )
 
-    def handle(self, *args, **options):
+    def handle(self, *args: Any, **options: Any) -> None:
         """Entry point of command logic."""
 
         if not auth_middleware_installed():

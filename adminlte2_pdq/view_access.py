@@ -6,7 +6,8 @@ methods, so they match what happens when the view is requested.
 """
 
 # System Imports.
-from typing import NamedTuple
+from collections.abc import Callable, Iterable, Iterator
+from typing import TYPE_CHECKING, Any, NamedTuple
 
 # Third-Party Imports.
 from django.conf import settings
@@ -20,6 +21,10 @@ from django.utils.module_loading import import_string
 # Internal Imports.
 from adminlte2_pdq.app_settings import app_settings
 from adminlte2_pdq.menu import access_sample_available
+
+if TYPE_CHECKING:
+    # Imported in the functions at run time, as the comments there say.
+    from adminlte2_pdq.middleware import AuthMiddleware
 
 
 # Who can open a view, from the most open to the least. The headings are the showviews section headings.
@@ -57,11 +62,11 @@ class ViewAccess(NamedTuple):
 
     url: ViewURL
     access: str
-    reasons: list
+    reasons: list[str]
     permissions: str
 
 
-def _route_text(pattern):
+def _route_text(pattern: object) -> str:
     """The text of a URL pattern's route, without regex anchors."""
     route = str(pattern)
     if route.startswith("^"):
@@ -71,7 +76,12 @@ def _route_text(pattern):
     return route
 
 
-def view_urls(patterns=None, prefix="", app_names=(), namespaces=()):
+def view_urls(
+    patterns: Iterable[Any] | None = None,
+    prefix: str = "",
+    app_names: tuple[str, ...] = (),
+    namespaces: tuple[str, ...] = (),
+) -> Iterator[ViewURL]:
     """Yield a ViewURL for every view in a URL configuration, the project's by default.
 
     Entries that are neither a URL pattern nor an include() are skipped.
@@ -100,7 +110,14 @@ def view_urls(patterns=None, prefix="", app_names=(), namespaces=()):
             yield ViewURL(f"/{route}", route, match, pattern)
 
 
-def _whitelist_reasons(middleware, view_data, kind, project_whitelist, full_whitelist, fuzzy_whitelist):
+def _whitelist_reasons(
+    middleware: "AuthMiddleware",
+    view_data: dict[str, Any],
+    kind: str,
+    project_whitelist: Iterable[str],
+    full_whitelist: Iterable[str],
+    fuzzy_whitelist: Iterable[str],
+) -> list[str]:
     """The whitelists the view is in, as AuthMiddleware matches them: the project's own entries, the package's own
     routes (which the package adds to the project's whitelist), and the fuzzy whitelist of path prefixes."""
     names = (view_data["path"], view_data["current_url_name"], view_data["fully_qualified_url_name"])
@@ -114,7 +131,12 @@ def _whitelist_reasons(middleware, view_data, kind, project_whitelist, full_whit
     return reasons
 
 
-def _reasons(middleware, view_data, checks_login_itself, all_whitelists=False):
+def _reasons(
+    middleware: "AuthMiddleware",
+    view_data: dict[str, Any],
+    checks_login_itself: bool | str,
+    all_whitelists: bool = False,
+) -> list[str]:
     """Why the view gets its access: its decorator or mixin, the policy, the whitelists, and the routes that
     AuthMiddleware lets through without checks.
 
@@ -171,10 +193,10 @@ def _reasons(middleware, view_data, checks_login_itself, all_whitelists=False):
     return reasons or ["loose policy"]
 
 
-def _view_wrappers(view_func):
+def _view_wrappers(view_func: Callable[..., Any]) -> Iterator[Callable[..., Any]]:
     """Yield the view function and the functions it wraps: through __wrapped__, which functools.wraps sets, and
     through the closures, a few levels deep."""
-    to_check = [(view_func, 0)]
+    to_check: list[tuple[Callable[..., Any] | None, int]] = [(view_func, 0)]
     checked = set()
     while to_check:
         func, depth = to_check.pop()
@@ -194,7 +216,7 @@ def _view_wrappers(view_func):
                     to_check.append((item, depth + 1))
 
 
-def _admin_checks_staff_login(view_func):
+def _admin_checks_staff_login(view_func: Callable[..., Any]) -> bool:
     """Whether the admin's admin_view() wrapper, which sends users who aren't logged-in staff to the admin's login page,
     protects the view. It keeps the AdminSite, or the ModelAdmin for a model's pages, in its closure, and sets no
     attributes to find it by, unlike Django's login_required."""
@@ -210,7 +232,7 @@ def _admin_checks_staff_login(view_func):
     return False
 
 
-def _permissions_text(view_data):
+def _permissions_text(view_data: dict[str, Any]) -> str:
     """The view's permissions, as "one of: ..." and "all of: ..."."""
     parts = []
     if view_data["one_of_permissions"]:
@@ -220,7 +242,7 @@ def _permissions_text(view_data):
     return "; ".join(parts)
 
 
-def view_access(middleware, url):
+def view_access(middleware: "AuthMiddleware", url: ViewURL) -> ViewAccess:
     """Who can open the view, as AuthMiddleware decides for an anonymous user and a logged-in user.
 
     The middleware's login_required_hook() and permission_required_hook() need a request, so they aren't included.
@@ -281,7 +303,7 @@ def view_access(middleware, url):
     return ViewAccess(url, ANYONE, reasons, permissions)
 
 
-def auth_middleware_installed():
+def auth_middleware_installed() -> bool:
     """Whether MIDDLEWARE lists AuthMiddleware, or a subclass of it."""
     # Imported here, as in project_view_access().
     from adminlte2_pdq.middleware import AuthMiddleware  # noqa: PLC0415
@@ -296,7 +318,7 @@ def auth_middleware_installed():
     return False
 
 
-def project_view_access():
+def project_view_access() -> Iterator[ViewAccess]:
     """Yield a ViewAccess for every view of the project, in URL configuration order.
 
     The base AuthMiddleware decides, even when MIDDLEWARE lists a subclass: a subclass's hooks need a request.

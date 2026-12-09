@@ -10,7 +10,7 @@ class AdminLte2PdqConfig(AppConfig):
     name = "adminlte2_pdq"
     verbose_name = "Django AdminLTE2 PDQ"
 
-    def ready(self):
+    def ready(self) -> None:
         # Importing the module registers its checks.
         from adminlte2_pdq import checks  # noqa: F401, PLC0415
         from adminlte2_pdq.app_settings import app_settings  # noqa: PLC0415
