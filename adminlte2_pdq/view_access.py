@@ -25,7 +25,7 @@ from adminlte2_pdq.menu import access_sample_available
 
 if TYPE_CHECKING:
     # Imported in the functions at run time, as the comments there say.
-    from adminlte2_pdq.middleware import AuthMiddleware
+    from adminlte2_pdq.middleware import AuthMiddleware, ViewData
 
 
 # Who can open a view, from the most open to the least. The headings are the showviews section headings.
@@ -114,7 +114,7 @@ def view_urls(
 
 def _whitelist_reasons(
     middleware: "AuthMiddleware",
-    view_data: dict[str, Any],
+    view_data: "ViewData",
     kind: str,
     project_whitelist: Iterable[str],
     full_whitelist: Iterable[str],
@@ -135,7 +135,7 @@ def _whitelist_reasons(
 
 def _reasons(
     middleware: "AuthMiddleware",
-    view_data: dict[str, Any],
+    view_data: "ViewData",
     admin_staff_login: bool,
     django_login_check: bool,
     all_whitelists: bool = False,
@@ -235,7 +235,7 @@ def _admin_checks_staff_login(view_func: Callable[..., Any]) -> bool:
     return False
 
 
-def _permissions_text(view_data: dict[str, Any]) -> str:
+def _permissions_text(view_data: "ViewData") -> str:
     """The view's permissions, as "one of: ..." and "all of: ..."."""
     parts = []
     if view_data["one_of_permissions"]:

@@ -15,7 +15,9 @@ Unreleased
   the management commands, and the CSS generators. ``menu.MenuNode`` is the
   type of a menu section, tree, or link, and
   ``templatetags.sidebar_menu.MenuUser`` is the type of the user that the
-  sidebar checks a node for.
+  sidebar checks a node for. ``middleware.ViewData`` is the type of the view
+  data that ``AuthMiddleware`` works out for a request, and that its methods
+  take.
 
 * **Changed: three AuthMiddleware methods no longer take a request.**
   ``check_configuration_errors(view_data)``,
