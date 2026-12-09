@@ -1,6 +1,27 @@
 Version History
 ***************
 
+Unreleased
+==========
+
+* The whole package has type hints, including the template tags, the views,
+  the management commands, and the CSS generators. ``menu.MenuNode`` is the
+  type of a menu section, tree, or link, and
+  ``templatetags.sidebar_menu.MenuUser`` is the type of the user that the
+  sidebar checks a node for.
+
+* ``AuthMiddleware.view_is_permission_exempt()`` calls
+  ``permission_required_hook()`` only when it gets a request. The
+  ``adminlte2_pdq.W001`` system check and the ``showviews`` command call it
+  without one.
+
+* ``Color.bootstrap_values()`` in ``adminlte2_pdq.generate_color_css`` raises
+  ``ValueError`` for a color with only some of a group of Bootstrap's values:
+  ``bootstrap_btn``, ``bootstrap_btn_border``, and ``bootstrap_btn_text`` go
+  together, and so do ``bootstrap_bg`` and ``bootstrap_text``. Colors from
+  ``make_color()`` and the ``generate_color_css`` command always have whole
+  groups.
+
 0.5.0 - Python 3.11+, Django 5.2+, Async Views, and Type Hints
 ==============================================================
 

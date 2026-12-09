@@ -145,6 +145,8 @@ select = [
     "UP004", "UP008", "UP025", "UP028", "UP031", "UP032", "UP034",  # useless-object-inheritance, super-with-arguments, ...
     # Ruff's preview versions of pylint checks this project uses.
     "PLC2801", "PLE0211", "PLE1141", "PLE4703", "PLR0202", "PLR0203", "PLR1712", "PLW0244", "PLW1514",
+    # Type hints on every function of the package (see per-file-ignores for the rest of the repo).
+    "ANN",
 ]
 ignore = [
     # Pylint checks this project turned off: too-many-branches, -arguments, -statements, -positional-arguments.
@@ -154,6 +156,8 @@ ignore = [
     "PLR2004", "PLR2044", "PLR5501", "PLW1641", "PLW2901",
     # The middleware's warnings point at the middleware, as before.
     "B028",
+    # Any is allowed, as in Django's own style of *args: Any, **kwargs: Any.
+    "ANN401",
 ]
 # Only the preview rules selected by their full code above, not every preview rule.
 preview = true
@@ -175,6 +179,8 @@ extend-ignore-names = ["assert*", "TestFormSets"]
 "tests/**" = ["ARG001", "PLC0415", "SLF001"]
 # The docs include the example files as they are, as a project's own files: without a module docstring.
 "docs/screenshots/examples/**" = ["D100"]
+# Only the package needs type hints: its hints are part of its API. The tests, docs scripts, and runtests.py don't.
+"!adminlte2_pdq/**" = ["ANN"]
 
 # "ty" type checker settings. It checks the whole project, with the oldest Python from requires-python.
 [tool.ty.terminal]

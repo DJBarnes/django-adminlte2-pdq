@@ -31,7 +31,7 @@ We'd also love PRs. If you're thinking of a large PR, we advise opening up an is
 Here are a few things you can do that will increase the likelihood of your pull request being accepted:
 
 - Format and lint your code with [Ruff][style] (`uv run ruff format .` and `uv run ruff check .`), check the types with [ty](https://docs.astral.sh/ty/) (`uv run ty check`), and check it with pylint (`uv run pylint adminlte2_pdq tests`). Ruff runs most checks, ty the type checks, and pylint only the ones neither has. Settings are in `pyproject.toml`.
-- Add type hints to new public functions, classes, and methods. The package ships a `py.typed` marker, so projects' type checkers read them.
+- Add type hints to new functions, classes, and methods in the package. Ruff fails for a function in `adminlte2_pdq` without them. The package ships a `py.typed` marker, so projects' type checkers read them.
 - Write and update tests.
 - Verify new functionality and tests do not reduce test coverage.
 - Keep your changes as focused as possible. If there are multiple changes you would like to make that are not dependent upon each other, consider submitting them as separate pull requests.
