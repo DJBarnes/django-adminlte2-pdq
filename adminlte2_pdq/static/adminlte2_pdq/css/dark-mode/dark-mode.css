@@ -735,6 +735,77 @@ grays in dark mode), take the lightened text colors, so they show on dark slides
     border-right-color: var(--pdq-dark-surface);
 }
 
+/*
+Dropdown menus. :where() keeps these rules below the package's colored menus (.dropdown-menu.dropdown-menu-{color}),
+which keep their own colors. The active item keeps Bootstrap's blue.
+*/
+:is(.skin-blue-dark, .skin-black-dark, .skin-purple-dark, .skin-yellow-dark, .skin-red-dark, .skin-green-dark) :where(.dropdown-menu) {
+    color: var(--pdq-dark-text);
+    background-color: var(--pdq-dark-raised);
+    border-color: var(--pdq-dark-border);
+}
+:is(.skin-blue-dark, .skin-black-dark, .skin-purple-dark, .skin-yellow-dark, .skin-red-dark, .skin-green-dark) :where(.dropdown-menu) > li > a {
+    color: var(--pdq-dark-text-soft);
+}
+:is(.skin-blue-dark, .skin-black-dark, .skin-purple-dark, .skin-yellow-dark, .skin-red-dark, .skin-green-dark) :where(.dropdown-menu) > li > a:hover,
+:is(.skin-blue-dark, .skin-black-dark, .skin-purple-dark, .skin-yellow-dark, .skin-red-dark, .skin-green-dark) :where(.dropdown-menu) > li > a:focus {
+    color: var(--pdq-dark-text);
+    background-color: var(--pdq-dark-raised-hover);
+}
+:is(.skin-blue-dark, .skin-black-dark, .skin-purple-dark, .skin-yellow-dark, .skin-red-dark, .skin-green-dark) :where(.dropdown-menu) > .disabled > a,
+:is(.skin-blue-dark, .skin-black-dark, .skin-purple-dark, .skin-yellow-dark, .skin-red-dark, .skin-green-dark) :where(.dropdown-menu) > .disabled > a:hover,
+:is(.skin-blue-dark, .skin-black-dark, .skin-purple-dark, .skin-yellow-dark, .skin-red-dark, .skin-green-dark) :where(.dropdown-menu) > .disabled > a:focus,
+:is(.skin-blue-dark, .skin-black-dark, .skin-purple-dark, .skin-yellow-dark, .skin-red-dark, .skin-green-dark) .dropdown-header {
+    color: var(--pdq-dark-text-muted);
+}
+:is(.skin-blue-dark, .skin-black-dark, .skin-purple-dark, .skin-yellow-dark, .skin-red-dark, .skin-green-dark) :where(.dropdown-menu) > .disabled > a:hover,
+:is(.skin-blue-dark, .skin-black-dark, .skin-purple-dark, .skin-yellow-dark, .skin-red-dark, .skin-green-dark) :where(.dropdown-menu) > .disabled > a:focus {
+    background-color: transparent;
+}
+:is(.skin-blue-dark, .skin-black-dark, .skin-purple-dark, .skin-yellow-dark, .skin-red-dark, .skin-green-dark) :where(.dropdown-menu) .divider {
+    background-color: var(--pdq-dark-border);
+}
+/* AdminLTE's dark text for the links of a dropdown in a box's header is !important */
+:is(.skin-blue-dark, .skin-black-dark, .skin-purple-dark, .skin-yellow-dark, .skin-red-dark, .skin-green-dark) .box-header > .box-tools .dropdown-menu > li > a {
+    color: var(--pdq-dark-text-soft) !important;
+}
+:is(.skin-blue-dark, .skin-black-dark, .skin-purple-dark, .skin-yellow-dark, .skin-red-dark, .skin-green-dark) .box-header > .box-tools .dropdown-menu > li > a:hover,
+:is(.skin-blue-dark, .skin-black-dark, .skin-purple-dark, .skin-yellow-dark, .skin-red-dark, .skin-green-dark) .box-header > .box-tools .dropdown-menu > li > a:focus {
+    color: var(--pdq-dark-text) !important;
+}
+/* On small screens, AdminLTE gives the header's dropdowns a white background and a light border */
+@media (max-width: 991px) {
+    :is(.skin-blue-dark, .skin-black-dark, .skin-purple-dark, .skin-yellow-dark, .skin-red-dark, .skin-green-dark) .navbar-custom-menu > .navbar-nav > li > .dropdown-menu {
+        background: var(--pdq-dark-raised);
+        border-color: var(--pdq-dark-border);
+    }
+}
+
+/*
+The user dropdown: its footer is a step darker than the buttons on it, which take the dark default buttons' colors.
+The background is set here too, since on small screens AdminLTE makes the header's links, such as the "Change password"
+button, transparent.
+*/
+:is(.skin-blue-dark, .skin-black-dark, .skin-purple-dark, .skin-yellow-dark, .skin-red-dark, .skin-green-dark) .navbar-nav > .user-menu > .dropdown-menu > .user-footer {
+    background-color: var(--pdq-dark-surface);
+}
+:is(.skin-blue-dark, .skin-black-dark, .skin-purple-dark, .skin-yellow-dark, .skin-red-dark, .skin-green-dark) .navbar-nav > .user-menu > .dropdown-menu > .user-footer .btn-default {
+    color: var(--pdq-dark-text);
+    background-color: var(--pdq-dark-raised);
+}
+:is(.skin-blue-dark, .skin-black-dark, .skin-purple-dark, .skin-yellow-dark, .skin-red-dark, .skin-green-dark) .navbar-nav > .user-menu > .dropdown-menu > .user-footer .btn-default:hover {
+    background-color: var(--pdq-dark-border);
+}
+/* AdminLTE's optional user-body section, between the header and the footer, has !important colors */
+:is(.skin-blue-dark, .skin-black-dark, .skin-purple-dark, .skin-yellow-dark, .skin-red-dark, .skin-green-dark) .navbar-nav > .user-menu > .dropdown-menu > .user-body a {
+    color: var(--pdq-dark-text-soft) !important;
+}
+@media (max-width: 991px) {
+    :is(.skin-blue-dark, .skin-black-dark, .skin-purple-dark, .skin-yellow-dark, .skin-red-dark, .skin-green-dark) .navbar-nav > .user-menu > .dropdown-menu > .user-body a {
+        background: transparent !important;
+    }
+}
+
 /* AdminLTE widgets */
 :is(.skin-blue-dark, .skin-black-dark, .skin-purple-dark, .skin-yellow-dark, .skin-red-dark, .skin-green-dark) .box-comments,
 :is(.skin-blue-dark, .skin-black-dark, .skin-purple-dark, .skin-yellow-dark, .skin-red-dark, .skin-green-dark) .attachment-block {
@@ -847,7 +918,6 @@ grays in dark mode), take the lightened text colors, so they show on dark slides
 :is(.skin-blue-dark, .skin-black-dark, .skin-purple-dark, .skin-yellow-dark, .skin-red-dark, .skin-green-dark) .timeline-inverse > li > .timeline-item > .timeline-header {
     border-bottom-color: var(--pdq-dark-border);
 }
-:is(.skin-blue-dark, .skin-black-dark, .skin-purple-dark, .skin-yellow-dark, .skin-red-dark, .skin-green-dark) .dropdown-menu,
 :is(.skin-blue-dark, .skin-black-dark, .skin-purple-dark, .skin-yellow-dark, .skin-red-dark, .skin-green-dark) .navbar-nav > .user-menu > .dropdown-menu > .user-body {
     border-color: var(--pdq-dark-border);
 }

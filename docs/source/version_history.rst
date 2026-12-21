@@ -1,6 +1,15 @@
 Version History
 ***************
 
+Unreleased
+==========
+
+* Fix dropdown menus in the dark skins. Dropdown menus, such as a box's tools
+  menu, were white, and the user dropdown's footer was light gray, with dark
+  buttons on it. They're now dark, with light text. Colored menus
+  (``dropdown-menu-{color}``) keep their colors, and their borders are now
+  their own color instead of dark mode's gray.
+
 0.6.0 - Type Hints Throughout, Typed Menus, and Arithmetic Filter Fixes
 =======================================================================
 
