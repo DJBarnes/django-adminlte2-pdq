@@ -28,6 +28,11 @@ We'd also love PRs. If you're thinking of a large PR, we advise opening up an is
 1. Push to your fork and [submit a pull request][pr].
 1. Pat your self on the back and wait for your pull request to be reviewed and merged.
 
+Name your branch however you like. What matters is the branch the pull request is against:
+
+- `main`: new features and fixes for the current releases.
+- `stable/0.4.x`: fixes for the 0.4.x releases, the last that support Python 3.7–3.10 and Django 3.2–5.1. Start your branch from `stable/0.4.x`, since its code differs from `main`. A fix that both need goes in a pull request against each.
+
 Here are a few things you can do that will increase the likelihood of your pull request being accepted:
 
 - Format and lint your code with [Ruff][style] (`uv run ruff format .` and `uv run ruff check .`), check the types with [ty](https://docs.astral.sh/ty/) (`uv run ty check`), and check it with pylint (`uv run pylint adminlte2_pdq tests`). Ruff runs most checks, ty the type checks, and pylint only the ones neither has. Settings are in `pyproject.toml`.
@@ -127,6 +132,8 @@ For maintainers:
 1. After it is merged, tag the merged commit with the same version, without a `v`, and push the tag: `git tag -s 0.3.0 -m "0.3.0"` and `git push origin 0.3.0`.
 1. The "Publish Release" workflow builds the package and checks that the tag matches the built version. The publish job then waits for approval in the `release` environment: open the workflow run and choose "Review deployments".
 1. After approval, it publishes to PyPI with trusted publishing, and then creates the GitHub release, with the notes and the files that went to PyPI. If only the GitHub release job fails, rerun that job; the PyPI upload doesn't run again.
+
+A 0.4.x release follows the same steps, with the pull request against `stable/0.4.x`. On that branch the version is `__version__` in `adminlte2_pdq/__init__.py`. Its workflow publishes to PyPI but doesn't create a GitHub release, since GitHub releases start at 0.5.0. Both `main` and `stable/0.4.x` require linear history and passing checks, so merge without a merge commit, and tag the commit that is on the branch after the merge.
 
 ## Resources
 
