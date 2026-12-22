@@ -1,6 +1,6 @@
 """Version declaration"""
 
-__version__ = "0.4.3"
+__version__ = "0.4.4"
 
 
 def parse_version(version):

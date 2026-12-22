@@ -1,8 +1,8 @@
 Version History
 ***************
 
-Unreleased
-==========
+0.4.4 - Dark Mode Dropdown Fix
+==============================
 
 * Fix dropdown menus in the dark skins. Dropdown menus, such as a box's tools
   menu, were white, and the user dropdown's footer was light gray, with dark
