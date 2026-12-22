@@ -3,6 +3,8 @@ on:
   push:
     branches:
       - main
+      # The maintenance branch for the 0.4.x releases, the last for Python 3.7-3.10 and Django 3.2-5.1.
+      - stable/0.4.x
       - coverage
   pull_request:
 
